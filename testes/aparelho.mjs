@@ -1,0 +1,20 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+const alvo = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(x => x.type === 'page'), ws = new WebSocket(alvo.webSocketDebuggerUrl);
+await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
+let id = 0; const esp = {}; ws.onmessage = m => { const d = JSON.parse(m.data); esp[d.id]?.(d); };
+const roda = async x => { const r = await new Promise(ok => { esp[++id] = ok; ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: x, awaitPromise: true, returnByValue: true, userGesture: true } })); }); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || 'erro na página'); return r.result?.result?.value; };
+const ate = async (x, n = 60) => { for (let i = 0; i < n; i++) { if (await roda(x)) return; await new Promise(r => setTimeout(r, 1000)); } console.log(await roda('document.body.innerText')); throw new Error('não aconteceu: ' + x); };
+const foto = n => writeFileSync(`telas/${n}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7 }));
+const q = s => JSON.stringify(s), clica = s => roda(`document.querySelector(${q(s)}).click()`), passo = process.argv[2];
+if (passo === 'usa') {
+  console.log('WebView', await roda('navigator.userAgent')); await ate(`!!document.querySelector('#etapas button')`); foto('1-edital');
+  await roda(`(()=>{const d=new DataTransfer();d.items.add(new File([${q(readFileSync('testes/edital.txt', 'utf8'))}],'edital.txt',{type:'text/plain'}));const a=document.querySelector('#arquivo');a.files=d.files;a.dispatchEvent(new Event('change',{bubbles:true}))})()`);
+  await ate(`document.querySelectorAll('#cargos .cargo').length===2`); foto('2-cargo'); await clica('#cargos .cargo'); await ate(`!!document.querySelector('.disc')`); foto('3-conteudo');
+  await clica('nav [data-v=apostila]'); await clica('[data-a=gerar]'); await ate(`!!document.querySelector('#folhas canvas')`); assert.ok(await roda(`document.documentElement.scrollWidth<=innerWidth`), 'tela mais larga que o aparelho');
+  await new Promise(r => setTimeout(r, 2500)); await clica('[data-a=baixar][data-v=pdf]');
+} else if (passo === 'salvou') await ate(`document.querySelector('#v-apostila').innerText.includes('Arquivo salvo')`, 15);
+else if (passo === 'voltou') await ate(`!document.querySelector('#v-simulado').hidden`, 10);
+else if (passo === 'reabre') { await ate(`!!document.querySelector('[data-a=abrir]')`, 20); await clica('[data-a=abrir]'); await ate(`!!document.querySelector('.disc')`, 20); }
+console.log(passo + ': ok'); ws.close();

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Instala o aplicativo no Android ligado por adb e usa cada etapa de verdade
+set -euo pipefail
+APK=$1; PACOTE=io.github.mvleitetoledo.editalapostila; mkdir -p telas
+adb install -r "$APK"
+adb logcat -c
+adb shell am start -W -n $PACOTE/.Tela
+sleep 8
+liga() { local p; p=$(adb shell pidof $PACOTE | tr -d '\r'); adb forward tcp:9333 localabstract:webview_devtools_remote_"$p"; }
+liga
+node testes/aparelho.mjs usa
+sleep 3; adb exec-out screencap -p > telas/4-salvar.png
+adb shell uiautomator dump /sdcard/t.xml >/dev/null; adb pull /sdcard/t.xml telas/salvar.xml >/dev/null
+XY=$(python3 - <<'P'
+import re
+x=open('telas/salvar.xml',encoding='utf-8').read()
+n=[m for m in re.findall(r'<node[^>]*>',x) if re.search(r'text="(SAVE|Save|Salvar|SALVAR)"',m)]
+a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n[-1]).group(1))))
+print((a[0]+a[2])//2,(a[1]+a[3])//2)
+P
+)
+adb shell input tap $XY; sleep 4
+adb exec-out screencap -p > telas/5-salvo.png
+node testes/aparelho.mjs salvou
+F=$(adb shell 'ls /sdcard/Download/*.pdf' | tr -d '\r' | head -1); adb pull "$F" telas/apostila.pdf
+test "$(head -c 5 telas/apostila.pdf)" = "%PDF-"
+# voltar: da etapa Apostila até sair do app
+adb shell input keyevent BACK; sleep 2; node testes/aparelho.mjs voltou
+adb shell am force-stop $PACOTE; adb shell cmd uimode night yes; sleep 1; adb shell am start -W -n $PACOTE/.Tela; sleep 6; liga
+node testes/aparelho.mjs reabre; sleep 1; adb exec-out screencap -p > telas/6-escuro.png
+if adb logcat -d | grep -A15 "FATAL EXCEPTION.*" | grep -q $PACOTE; then adb logcat -d | grep -A30 "FATAL EXCEPTION"; exit 1; fi
+echo "Aplicativo: tudo certo"

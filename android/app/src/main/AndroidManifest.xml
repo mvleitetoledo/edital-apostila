@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- Sem nenhuma permissão, nem a de internet: o app não tem como enviar dados. Os links abrem no navegador. -->
+    <application
+        android:label="@string/nome"
+        android:icon="@mipmap/icone"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/copia"
+        android:fullBackupContent="@xml/copia_antiga"
+        android:enableOnBackInvokedCallback="false"
+        android:theme="@style/Tema"
+        tools:targetApi="36">
+        <activity
+            android:name=".Tela"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

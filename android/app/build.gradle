@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'io.github.mvleitetoledo.editalapostila'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.mvleitetoledo.editalapostila'
+        minSdk 26
+        targetSdk 36
+        // A cada atualização, aumente os dois números
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        assinatura {
+            // Vem do ambiente de quem monta; a chave nunca fica no código
+            def arquivo = System.getenv('CHAVE_ARQUIVO')
+            if (arquivo) {
+                storeFile file(arquivo)
+                storePassword System.getenv('CHAVE_SENHA')
+                keyAlias 'edital'
+                keyPassword System.getenv('CHAVE_SENHA')
+            }
+        }
+    }
+    buildTypes {
+        release { signingConfig System.getenv('CHAVE_ARQUIVO') ? signingConfigs.assinatura : null }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true }
+}
