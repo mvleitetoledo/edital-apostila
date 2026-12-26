@@ -6,7 +6,7 @@ Funciona sem conta, sem assinatura de IA e sem internet. O aplicativo nem pede p
 
 ## Instalar
 
-1. No celular, abra a página [Releases](../../releases/latest) e baixe `edital-apostila.apk`.
+1. No celular, toque em [baixar edital-apostila.apk](https://github.com/mvleitetoledo/edital-apostila/raw/main/instalar/edital-apostila.apk) (versão 1.0).
 2. Abra o arquivo baixado. Se o Android avisar, permita a instalação por esse navegador.
 3. Para atualizar, instale a versão nova por cima. Os estudos continuam salvos.
 
@@ -35,9 +35,10 @@ Este é um aplicativo independente, sem vínculo com órgãos públicos nem com 
 | `android/` | O aplicativo que mostra as telas |
 | `ferramentas/monta.py` | Copia as telas para dentro do aplicativo |
 | `testes/` | Testes da leitura do edital e do aplicativo instalado |
+| `instalar/` | O aplicativo pronto para instalar |
 | `licencas/` | Licenças das bibliotecas e fontes usadas |
 
-Cada envio para `main` monta o aplicativo e o testa em um Android simulado. Para lançar uma versão, aumente `versionCode` e `versionName` em `android/app/build.gradle`, espere o teste passar, monte o arquivo assinado e anexe em uma nova página de Releases.
+Cada envio para `main` monta o aplicativo e o testa em um Android simulado. Para lançar uma versão, aumente `versionCode` e `versionName` em `android/app/build.gradle`, espere o teste passar, monte o arquivo assinado, troque `instalar/edital-apostila.apk` e o número da versão no começo deste texto.
 
 O arquivo assinado é montado fora do GitHub, com `CHAVE_ARQUIVO` e `CHAVE_SENHA` definidos no ambiente. A chave nunca entra neste repositório. Use sempre a mesma: com outra, quem já instalou não consegue atualizar por cima.
 
