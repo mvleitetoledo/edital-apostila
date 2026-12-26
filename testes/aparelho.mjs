@@ -20,5 +20,5 @@ if (passo === 'usa') {
 } else if (passo === 'salvou') await ate(`document.querySelector('#v-apostila').innerText.includes('Arquivo salvo')`, 15);
 else if (passo === 'imprime') { await clica('[data-a=baixar][data-v=print]'); await ate(`document.querySelector('#v-apostila').innerText.includes('Escolha a impressora')`, 60); }
 else if (passo === 'voltou') await ate(`!document.querySelector('#v-simulado').hidden`, 10);
-else if (passo === 'reabre') { await ate(`!!document.querySelector('[data-a=abrir]')`, 20); await clica('[data-a=abrir]'); await ate(`!!document.querySelector('.disc')`, 20); }
+else if (passo === 'reabre') { await ate(`!!document.querySelector('[data-a=abrir]')`, 20); await clica('[data-a=abrir]'); await ate(`!!document.querySelector('.disc')`, 20); await clica('[data-a=verlog]'); console.log(await roda(`(document.querySelector('.log')?.innerText || '').split('\\n').filter(l => /leis|verbetes|wikipedia|falhas/i.test(l)).slice(0, 5).join(' | ')`)); await clica('[data-a=verlog]'); }
 console.log(passo + ': ok'); ws.close();
