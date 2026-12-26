@@ -110,12 +110,16 @@
     const i = lerPos(ix, ini); if (i < 0) return null;
     const a = ix.pos[i]; let jan = ix.txt.slice(a, a + 7000), corte = -1;
     const f = cola(fim), j = f.length >= 4 ? ix.n.indexOf(f, i) : -1; let b = j >= 0 ? ix.pos[j + f.length - 1] + 1 - a : -1;
-    if (ce) { if (b < 0 || b > 2500) return null; while (/[.!?)"”’»]/.test(jan[b] || '')) b++; return { enunciado: jan.slice(0, b), alts: [] }; }
-    const marcas = []; let de = 0;
-    for (const L of 'ABCDE') {
+    if (ce) { if (b < 0 || b > 2500) return null; b += jan.slice(b).match(/^\s?%/)?.[0].length || 0; while (/[.!?)"”’»]/.test(jan[b] || '')) b++; return { enunciado: jan.slice(0, b), alts: [] }; }
+    let marcas = []; const acha = letras => { marcas = []; let de = 0; for (const L of letras) {
       const emLinha = new RegExp('(^|\\n)[\\s>*_-]*\\(?' + L + '\\s*[).\\]–-]\\**\\s*', 'g'), solto = new RegExp('(^|\\s)\\(?' + L + '\\)\\s*', 'g');
       emLinha.lastIndex = solto.lastIndex = de; let m = emLinha.exec(jan); if (!m || (marcas.length && m.index - de > 1500)) m = solto.exec(jan) || m; if (!m) break;
       marcas.push([m.index, m.index + m[0].length]); de = m.index + m[0].length;
+    } };
+    acha('ABCDE'); if (marcas.length < 3) acha('abcde');
+    if (marcas.length < 3) { // letra solta no começo da linha, sem parêntese ("A  texto"): parte da letra B, porque "A" também começa frase
+      const x = L => [...jan.matchAll(new RegExp('(^|\\n)[ \\t]*' + L + '[ \\t]+(?=\\S)', 'g'))], bs = x('B')[0], as = bs && x('A').filter(m => m.index < bs.index).at(-1);
+      if (as) { marcas = [as, bs]; for (const L of 'CDE') { const m = x(L).find(m => m.index > marcas.at(-1).index && m.index - marcas.at(-1).index < 1500); if (!m) break; marcas.push(m); } marcas = marcas.map(m => [m.index, m.index + m[0].length]); }
     }
     if (marcas.length < 3) return null;
     const ult = marcas.at(-1)[1];
@@ -128,8 +132,8 @@
   }
   // linhas: [{tb, ini, fim}] para textos-base e [{n, d, t, ...}] para questões
   function montar(linhas, textoProva, discs, ctx) {
-    const ix = indice(textoProva), bases = {}, boas = [], fora = { figura: 0, anulada: 0, naoConfere: 0, semTexto: 0 }, mapa = mapaGabarito(ctx.gab || '');
-    for (const t of linhas) if (t.tb != null) { const r = recorta(ix, t.ini, t.fim); if (r) bases[t.tb] = fluir(r); }
+    const ix = indice(textoProva), bases = {}, boas = [], fora = { figura: 0, anulada: 0, naoConfere: 0, semTexto: 0 }, mapa = ctx.mapa || mapaGabarito(ctx.gab || '');
+    for (const t of linhas) if (t.tb != null) { if (t.texto && presente(ix, t.texto) > 0.9) { bases[t.tb] = fluir(t.texto); continue; } const r = recorta(ix, t.ini, t.fim); if (r) bases[t.tb] = fluir(r); }
     for (const q of linhas) {
       if (q.n == null) continue; const d = discs[q.d], top = d?.topicos[q.t]; if (!top) continue;
       if (q.anulada) { fora.anulada++; continue; } if (q.figura) { fora.figura++; continue; }
@@ -137,9 +141,12 @@
       const enun = (ctx.ce && q.comando && presente(ix, q.comando) > 0.85 ? fluir(q.comando) + '\n' : '') + fluir(r.enunciado.replace(/^\s*\(correta:?\s*[A-E]\)\s*/i, ''));
       const alts = ctx.ce ? ['Certo', 'Errado'] : r.alts.map(a => fluir(a).replace(/\n/g, ' ')).filter(Boolean);
       if (!enun || (!ctx.ce && alts.length < 3)) { fora.naoConfere++; continue; }
+      // recorte com sinal de defeito não entra: alternativa dentro de outra, última alternativa comprida demais ou aspas que só fecham
+      if (!ctx.ce) { const tam = alts.map(a => a.length), ult = tam.at(-1), maior = Math.max(...tam.slice(0, -1)); if (alts.some(a => /(^|\s)\(?[A-Ea-e]\)\s/.test(a)) || (ult > 220 && ult > maior * 2.5) || /^[^“"]*”/.test(enun)) { fora.naoConfere++; continue; } }
+      if (/\bfiguras? (?:\d|abaixo|acima|a seguir|seguinte)|\b(?:mapa|gr[aá]fico|tirinha|charge|cartum|tabela|imagem|quadro) (?:abaixo|acima|a seguir|seguinte|anterior)|demarcad/i.test(enun)) { fora.figura++; continue; }
       if (/sublinhad|grifad|em destaque|em negrito/i.test(enun) && !/["“‘']/.test(enun)) { fora.figura++; continue; }
       const base = q.tx != null ? bases[q.tx] || '' : '';
-      if (!base && (q.tx != null || /\b(o|do|no|ao|pelo|deste|desse)\s+texto\b|texto (acima|anterior|precedente|a seguir|seguinte)|\d\s*[ºo°]\s*par[aá]grafo|\blinhas? \d/i.test(enun))) { fora.semTexto++; continue; }
+      if (!base && (q.tx != null || /\b(o|do|no|ao|pelo|deste|desse)\s+texto\b|texto (acima|anterior|precedente|a seguir|seguinte)|\d\s*[ºo°]\s*par[aá]grafo|\(\s*\d+\s*[ºo°]?\s*§|\bl\. ?\d+|\blinhas? \d/i.test(enun))) { fora.semTexto++; continue; }
       let gab = String(mapa?.[String(+q.n)] || q.gab || '').trim().toUpperCase(); if (gab === 'X' || /^ANUL/.test(gab)) { fora.anulada++; continue; }
       gab = gab[0] || ''; if (!(ctx.ce ? 'CE' : 'ABCDE'.slice(0, alts.length)).includes(gab)) gab = '';
       boas.push({ disc: d.nome, di: d.di, topico: top.t, base, enunciado: enun, alts, ce: ctx.ce, gab, nOrig: String(q.n), fonte: ctx.fonte, url: ctx.url, ch: cola(enun).slice(0, 160) + cola(alts[0] + (ctx.ce ? '' : alts[1])).slice(0, 80) });

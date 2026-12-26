@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
-    <!-- Sem nenhuma permissão, nem a de internet: o app não tem como enviar dados. Os links abrem no navegador. -->
+    <!-- A internet serve só para baixar documentos públicos: o edital do link, provas, leis e verbetes. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="@string/nome"
         android:icon="@mipmap/icone"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/copia"
         android:fullBackupContent="@xml/copia_antiga"
+        android:networkSecurityConfig="@xml/rede"
         android:enableOnBackInvokedCallback="false"
         android:theme="@style/Tema"
         tools:targetApi="36">
@@ -20,5 +22,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".Navegador"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>

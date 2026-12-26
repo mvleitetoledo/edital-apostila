@@ -2,4 +2,14 @@
 <resources>
     <string name="nome">Do edital à apostila</string>
     <string name="sem_navegador">Não há navegador para abrir este link.</string>
+    <string name="fechar">Fechar</string>
+    <string name="toque_no_pdf">Toque em um PDF</string>
+    <string name="baixando">Baixando</string>
+    <string name="guardado">Arquivo guardado. Toque em Usar ou escolha outro.</string>
+    <string name="nao_baixou">Este arquivo não pôde ser baixado. Tente outro.</string>
+    <plurals name="usar">
+        <item quantity="one">Usar %d arquivo</item>
+        <item quantity="many">Usar %d arquivos</item>
+        <item quantity="other">Usar %d arquivos</item>
+    </plurals>
 </resources>

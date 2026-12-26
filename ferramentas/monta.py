@@ -24,7 +24,6 @@ shutil.copytree(WEB, SAIDA)
 h = (WEB / 'index.html').read_text(encoding='utf-8')
 h = re.sub(r'<meta name="claude:search"[^>]*>\n', '', h)
 h = re.sub(r'<link rel="stylesheet" href="https://fonts\.googleapis[^>]*>\n', '', h)
-h = troca(h, 'O app lê cargos, banca, vagas, salários e data da prova', 'O app lê cargos, banca, salários e data da prova')
 botao = '<button class="b t" data-a="verlog">Ver log do app</button>'
 h = troca(h, botao, f'{botao}<p class="sub" style="font-size:14px">{AVISO}</p>')
 h = troca(h, '<script src="motor.js">', LIBS + '<script src="motor.js">')

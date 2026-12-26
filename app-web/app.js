@@ -13,7 +13,7 @@
 
   // ---------- log ----------
   // Registra etapas, tempos, tamanhos e códigos de erro. Nunca guarda o texto do edital, das provas ou das respostas.
-  const VERSAO = '4.2 (26/12/2026)', LOG = []; let logAntes = [], tLog, logPronto = false;
+  const VERSAO = '4.3 (26/12/2026)', LOG = []; let logAntes = [], tLog, logPronto = false;
   const corta = (x, n = 300) => String(x ?? '').replace(/\s+/g, ' ').slice(0, n);
   function log(tipo, txt, d = {}) {
     const l = { em: Date.now(), tipo, txt: corta(txt) }; for (const k in d) if (d[k] != null && d[k] !== '') l[k] = typeof d[k] === 'number' ? d[k] : corta(d[k], 400);
@@ -42,10 +42,12 @@
   const servSample = capa('sample').then(async s => { sample = s; const l = s && await s.limits().catch(() => null); buscaWeb = !!l?.webSearch; log(s ? 'app' : NO_CLAUDE ? 'erro' : 'app', s ? 'Claude disponível' : NO_CLAUDE ? 'Claude não disponível nesta tela' : 'Modo sem IA: tudo é feito no aparelho', { busca: buscaWeb ? 'sim' : 'não', imagens: l?.images ? 'sim' : 'não' }); return s; });
   const servMcp = capa('mcp').then(m => { mcp = m; (m || NO_CLAUDE) && log(m ? 'app' : 'erro', m ? 'Conectores disponíveis' : 'Conectores não disponíveis nesta tela'); return m; });
   // No aplicativo de Android, o próprio aparelho pergunta onde salvar
-  const noAndroid = async ({ filename, data }) => {
+  const mandaArquivo = async (filename, data) => {
     const b = data instanceof Blob ? data : new Blob([data]), u = new Uint8Array(await b.arrayBuffer()), P = 393216; Android.comeca(filename, b.type || (filename.endsWith('.epub') ? 'application/epub+zip' : 'application/octet-stream'));
     for (let i = 0; i < u.length; i += P) { let t = ''; for (let j = i; j < Math.min(i + P, u.length); j += 32768) t += String.fromCharCode.apply(null, u.subarray(j, Math.min(j + 32768, i + P))); Android.parte(btoa(t)); }
-    const ok = new Promise(f => { window.arquivoSalvo = f; }); Android.salva(); const x = await ok; if (x !== 'ok') throw { code: x === 'cancelado' ? 'declined' : 'erro' };
+  };
+  const noAndroid = async ({ filename, data }) => {
+    await mandaArquivo(filename, data); const ok = new Promise(f => { window.arquivoSalvo = f; }); Android.salva(); const x = await ok; if (x !== 'ok') throw { code: x === 'cancelado' ? 'declined' : 'erro' };
   };
   const baixaDireto = { save: window.Android ? noAndroid : async ({ filename, data }) => { const a = document.createElement('a'), u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } };
   capa('downloads').then(d => { downloads = d || (NO_CLAUDE ? null : baixaDireto); if (passo === 'apostila') desenha(); });
@@ -102,7 +104,27 @@
   }
   const raspa = (url, paginas) => firecrawl('firecrawl_scrape', { url, formats: ['markdown'], objective: 'Ler um documento público de concurso para estudo', ...(paginas ? { pdfOptions: { maxPages: paginas } } : {}) });
   // Baixa o PDF original (1 crédito) e lê no aparelho; se não der, pede o texto pronto (1 crédito por página)
-  async function textoDoLink(url, eu, paginas, soTexto) {
+  // No aplicativo: baixa o endereço. Se for uma página, procura nela o PDF do edital; na dúvida, mostra os documentos para a pessoa escolher
+  let escolhaDoc = null, ondeAbrir = null;
+  const notaDoc = l => { const x = palavras(l.texto + ' ' + decodeURIComponent(l.url.split('/').slice(-2).join(' ').replace(/%(?![\dA-F]{2})/gi, '')).replace(/[-_.+]/g, ' ')), arq = /\.pdf($|[?#])/i.test(l.url); return (/\bedita(l|is)\b/.test(x) ? 5 : 0) + (/abertura|normativo|regulament|completo|inscric/.test(x) ? 4 : 0) + (arq ? 3 : 0) + (/anexo|conteudo program/.test(x) ? 1 : 0) - (/retific|errata|resultado|convoca|gabarito|homolog|isenc|caderno|\bprovas?\b|local de|classifica|prorrog|comunicad|aviso|recurso|nomea|cronograma/.test(x) ? 6 : 0); };
+  async function abreDoc(url, eu, nivel = 0) {
+    const g = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/); if (g) url = `https://drive.google.com/uc?export=download&id=${g[1]}`;
+    ondeAbrir = url; const t0 = Date.now(); let r; try { r = await Rede.pega(url, eu.ctl.signal); } catch (e) { log('erro', 'Link não abriu', { site: hostDe(url), motivo: e?.rede || e?.code, detalhe: e?.detalhe }); throw e; }
+    log('link', 'Link aberto', { site: hostDe(r.url), forma: r.forma, bytes: r.bytes.length, segundos: +((Date.now() - t0) / 1000).toFixed(1) }); vivo(eu);
+    const arq = (b, n, tipo) => textoDoArquivo(new File([b], n, { type: tipo || '' }), eu);
+    if (r.forma === 'pdf') return arq(r.bytes, 'edital.pdf', 'application/pdf');
+    if (r.forma === 'doc') throw falha('Esse link leva a um arquivo .doc antigo, que não abre aqui. Salve como PDF ou .docx e envie.');
+    if (r.forma === 'zip') { await carrega('jszip/3.10.1/jszip.min.js'); const z = await JSZip.loadAsync(r.bytes); if (z.file('word/document.xml')) return arq(r.bytes, 'edital.docx'); const n = Object.keys(z.files).filter(n => /\.pdf$/i.test(n)).sort((a, b) => notaDoc({ texto: b, url: b }) - notaDoc({ texto: a, url: a }))[0]; if (n) return arq(await z.files[n].async('uint8array'), 'edital.pdf', 'application/pdf'); throw falha('Esse link leva a um arquivo compactado sem PDF dentro.'); }
+    const doc = Rede.pagina(r), ls = Rede.links(doc, r.url); doc.querySelectorAll('script,style,noscript,nav,header,footer').forEach(x => x.remove()); doc.querySelectorAll('p,br,div,li,tr,h1,h2,h3,h4').forEach(x => x.append('\n'));
+    const corpo = (doc.body?.textContent || '').replace(/[ \t\u00a0]+/g, ' ').replace(/ ?\n[\s]*/g, '\n').trim(); if (corpo.length > 25000 && /conte[uú]do\s+program|objetos\s+de\s+avalia/i.test(corpo) && /cargo|emprego/i.test(corpo)) return corpo;
+    const vistos = new Set([chaveURL(r.url)]), cs = ls.map(l => ({ ...l, nota: notaDoc(l) })).filter(l => l.nota >= 5 && !/^(javascript|mailto)/.test(l.url)).sort((a, b) => b.nota - a.nota).filter(l => { const k = l.url.replace(/^https?:/, ''); return !vistos.has(k) && vistos.add(k); }).slice(0, 12);
+    if (cs.length && nivel < 2 && (cs.length === 1 || cs[0].nota >= cs[1].nota + 3)) { status('Baixando o edital indicado na página'); return abreDoc(cs[0].url, eu, nivel + 1); }
+    if (cs.length) { escolhaDoc = cs.map(l => ({ url: l.url, texto: (l.texto || decodeURIComponent(l.url.split('/').pop().replace(/%(?![\dA-F]{2})/gi, ''))).slice(0, 140) })); throw falha('Essa página tem mais de um documento. Escolha abaixo o edital de abertura.'); }
+    throw falha('Essa página não mostra o arquivo do edital. Abra a página e toque no PDF do edital: o app lê o arquivo na hora.');
+  }
+  let semImagem = false, tabelas = false, emProva = false; // tabelas: lê a linha inteira, sem separar colunas, como nos gabaritos
+  async function textoDoLink(url, eu, paginas, soTexto, tabela) {
+    if (sozinho()) { semImagem = !!soTexto; tabelas = !!tabela; emProva = !tabela && soTexto !== undefined; try { return await abreDoc(url, eu); } catch (e) { if (e?.message === 'escaneado') e.escaneado = true; throw e; } finally { semImagem = tabelas = emProva = false; } }
     await servMcp; if (!mcp) throw { code: 'server_not_connected' };
     let escaneado = false, arq = null;
     if (/\.pdf($|[?#])/i.test(url) || !paginas) try {
@@ -154,26 +176,35 @@
   let retoma = null;
 
   // ---------- 1. ler o edital ----------
+  let lido = { pos: null, ocr: false }; // posição de cada texto na página, para ler tabelas; só na memória
   async function textoDoArquivo(f, eu, deLink) {
-    const n = f.name.toLowerCase();
+    const n = f.name.toLowerCase(); lido = { pos: null, ocr: false };
     if (n.endsWith('.docx')) { await carrega('mammoth/1.6.0/mammoth.browser.min.js'); return (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value; }
     if (n.endsWith('.doc')) throw falha('Arquivos .doc antigos não abrem aqui. Salve como PDF ou .docx e envie de novo.');
     if (!n.endsWith('.pdf') && f.type !== 'application/pdf') { const t = await f.text(); return /<html|<body/i.test(t) ? new DOMParser().parseFromString(t, 'text/html').body.innerText || '' : t; }
     const lib = await libPdf(); let doc;
     try { doc = await lib.getDocument({ data: await f.arrayBuffer(), isEvalSupported: false }).promise; }
     catch (e) { throw falha(e?.name === 'PasswordException' ? 'Este PDF tem senha. Envie uma versão sem senha.' : 'Este PDF não abriu. Ele pode estar corrompido.'); }
-    const pags = [];
+    const pags = [], pos = [];
+    // prova escaneada com texto invisível por baixo da imagem: esse texto costuma vir com palavras coladas
+    if (semImagem && doc.numPages > 2) { const o = await (await doc.getPage(3)).getOperatorList(); if (o.fnArray.some((f, i) => f === lib.OPS.setTextRenderingMode && o.argsArray[i][0] === 3)) throw falha('escaneado'); }
     for (let i = 1; i <= doc.numPages; i++) {
       vivo(eu); if (i % 5 === 1) status(`Lendo página ${i} de ${doc.numPages}`);
-      pags.push(textoDaPagina(await (await doc.getPage(i)).getTextContent()));
+      const tc = await (await doc.getPage(i)).getTextContent(); pags.push(textoDaPagina(tc, tabelas || /gabarito/i.test(f.name))); pos.push(Regras.posicoes(tc, pags.at(-1)));
     }
+    lido = { pos, ocr: false };
     const txt = pags.join('\n\n\f'); log('pdf', 'PDF lido no aparelho', { arquivo: f.name, paginas: doc.numPages, caracteres: txt.length });
-    if (txt.replace(/\s/g, '').length > doc.numPages * 60) return txt;
-    if (deLink) throw falha('escaneado');
+    if (txt.replace(/\s/g, '').length > doc.numPages * 60) {
+      // páginas soltas escaneadas no meio de um documento com texto
+      const vazias = pags.flatMap((x, i) => x.replace(/\s/g, '').length < 40 ? [i + 1] : []); if (semImagem && vazias.length > doc.numPages * 0.3) throw falha('escaneado'); if (!sozinho() || !OCR.pode() || !vazias.length || vazias.length > 40) return txt;
+      const OPS = lib.OPS, imagem = [OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintJpegXObject]; for (const k of vazias) { vivo(eu); if (!(await (await doc.getPage(k)).getOperatorList()).fnArray.some(o => imagem.includes(o))) continue; status(`Reconhecendo a página ${k}, que é uma imagem`); const [tc] = await OCR.le(doc, { de: k, ate: k, sinal: eu.ctl.signal }); pags[k - 1] = textoDaPagina(tc); pos[k - 1] = Regras.posicoes(tc, pags[k - 1]); lido.ocr = true; }
+      return pags.join('\n\n\f');
+    }
+    if (deLink || semImagem) throw falha('escaneado');
     return lerImagens(doc, eu);
   }
   // Remonta linhas e respeita provas em duas colunas
-  function textoDaPagina(tc) {
+  function textoDaPagina(tc, inteira) {
     const its = tc.items.filter(i => i.str && i.str.trim()).map(i => ({ s: i.str, x: i.transform[4], y: i.transform[5], w: i.width, h: Math.abs(i.transform[3]) || Math.abs(i.transform[1]) || 10 }));
     if (!its.length) return '';
     // Texto justificado tem espaços largos de verdade; coluna de tabela não tem caractere de espaço no vão
@@ -182,20 +213,29 @@
     const x0 = Math.min(...its.map(i => i.x)), x1 = Math.max(...its.map(i => i.x + i.w)), meio = (x0 + x1) / 2;
     const cruza = its.filter(i => i.x < meio - 8 && i.x + i.w > meio + 8), dir = its.filter(i => i.x >= meio - 8), esqu = its.filter(i => i.x + i.w <= meio + 8);
     const comeco = {}; dir.forEach(i => { const k = Math.round(i.x / 4); comeco[k] = (comeco[k] || 0) + 1; });
-    const duas = cruza.length < its.length * 0.08 && dir.length > its.length * 0.25 && esqu.length > its.length * 0.25 && Math.max(...Object.values(comeco)) > dir.length * (cruza.length ? 0.3 : 0.15);
+    const duas = !inteira && cruza.length < its.length * 0.08 && dir.length > its.length * 0.25 && esqu.length > its.length * 0.25 && Math.max(...Object.values(comeco)) > dir.length * (cruza.length ? 0.3 : 0.15);
+    // Prova com cabeçalho de lado a lado e duas colunas embaixo: acha a maior faixa sem nada atravessando o meio
+    let faixa = null; if (emProva && !duas && !inteira && dir.length > its.length * 0.2 && esqu.length > its.length * 0.2) { const ys = [Infinity, ...cruza.map(i => i.y).sort((a, b) => b - a), -Infinity]; let mx = 0; for (let k = 0; k + 1 < ys.length; k++) { const d = its.filter(i => i.y < ys[k] - 1 && i.y > ys[k + 1] + 1), e = d.filter(i => i.x >= meio - 8).length; if (d.length > mx && e > d.length * 0.25 && e < d.length * 0.75) { mx = d.length; faixa = d; } } if (mx < its.length * 0.4) faixa = null; }
     const linhas = l => {
       const ls = []; for (const i of l.sort((a, b) => b.y - a.y || a.x - b.x)) { const u = ls.at(-1); if (u && Math.abs(u.y - i.y) < Math.max(2.5, i.h * 0.4)) u.i.push(i); else ls.push({ y: i.y, h: i.h, i: [i] }); }
       let out = '', ant = null;
       for (const n of ls) { let t = '', fx = null; for (const i of n.i.sort((a, b) => a.x - b.x)) { if (fx != null) { const g = i.x - fx; t += g > i.h * 1.6 && (g > i.h * 3 || !espaco(i.y, fx, g)) ? ' | ' : g > i.h * 0.12 ? ' ' : ''; } t += i.s; fx = i.x + i.w; } out += (ant && ant.y - n.y > ant.h * 1.75 ? '\n\n' : '\n') + t; ant = n; }
       return out;
     };
+    if (!duas && faixa) { const a = Math.max(...faixa.map(i => i.y)), b = Math.min(...faixa.map(i => i.y)); return linhas(its.filter(i => i.y > a)) + '\n\n' + linhas(faixa.filter(i => i.x < meio - 8)) + '\n\n' + linhas(faixa.filter(i => i.x >= meio - 8)) + '\n\n' + linhas(its.filter(i => i.y < b)); }
     if (!duas) return linhas(its);
     const topo = Math.max(...dir.map(i => i.y)), alto = cruza.filter(i => i.y > topo), baixo = cruza.filter(i => i.y <= topo);
     return linhas(alto) + '\n' + linhas([...esqu, ...baixo.filter(i => !dir.includes(i))]) + '\n' + linhas(dir);
   }
   async function lerImagens(doc, eu) {
     await servSample; const lim = sample && (await sample.limits().catch(() => null))?.images;
-    if (sozinho()) throw falha('Este PDF é uma imagem escaneada, sem texto. Procure a versão com texto no site da banca ou passe o arquivo por um aplicativo que reconheça o texto (OCR).');
+    if (sozinho()) {
+      if (!OCR.pode()) throw falha('Este PDF é uma imagem escaneada, sem texto. O reconhecimento de páginas escaneadas funciona no aplicativo de Android.');
+      const t0 = Date.now(), tot = doc.numPages; status(`Documento escaneado: preparando o reconhecimento de ${tot} ${tot === 1 ? 'página' : 'páginas'}`); let tcs;
+      try { tcs = await OCR.le(doc, { sinal: eu.ctl.signal, passo: (k, n) => { const s = Math.round((Date.now() - t0) / k * (n - k) / 1000); status(`Documento escaneado: ${k} de ${n} páginas reconhecidas${n - k && s > 5 ? `, faltam cerca de ${s > 90 ? Math.round(s / 60) + ' minutos' : s + ' segundos'}` : ''}`); } }); }
+      catch (e) { if (e?.code === 'cancelled') throw e; anota('escaneado', e); throw falha('Não consegui reconhecer o texto deste documento escaneado. Tente de novo ou use uma versão com texto.'); }
+      const pags = tcs.map(tc => textoDaPagina(tc).replace(/^(\s*\(?[A-E]\)?[).]?)\s*\|\s*/gm, '$1 ')); lido = { ocr: true, pos: tcs.map((tc, i) => Regras.posicoes(tc, pags[i])) }; log('pdf', 'Páginas escaneadas reconhecidas', { paginas: tot, segundos: +((Date.now() - t0) / 1000).toFixed(1), caracteres: pags.join('').length }); return pags.join('\n\n\f');
+    }
     if (!lim) throw falha('Este PDF é uma imagem escaneada, sem texto. Se ele estiver na internet, cole o link: a leitura por link reconhece páginas escaneadas.');
     if (doc.numPages > 60) throw falha('Este PDF é escaneado e tem mais de 60 páginas. Cole o link dele: a leitura por link reconhece páginas escaneadas.');
     const lote = Math.min(4, lim.maxCount), out = [];
@@ -210,7 +250,7 @@
 
   function novo(txt, arquivo, link) {
     if (txt.replace(/\s/g, '').length < 800) throw falha('Encontrei muito pouco texto nesse documento. Confira se é o edital completo.');
-    S = { id: 'e' + Date.now().toString(36), texto: txt, arquivo, link: link || '', info: null, cargo: null, conteudo: null, sim: null, incluir: true, cfg: { ...CFG } };
+    S = { id: 'e' + Date.now().toString(36), texto: txt, arquivo, link: link || '', escaneado: lido.ocr, info: null, cargo: null, conteudo: null, sim: null, incluir: true, cfg: { ...CFG } };
     pronto = null; marcadas = {};
   }
   // Quando o Claude falta ou falha por limite, a leitura por regras assume
@@ -220,7 +260,7 @@
     try { return await comClaude(); } catch (e) { if (!SEM_VEZ.includes(e?.code) || job?.ctl.signal.aborted) throw e; const v = regras(); if (!v) throw e; anota('claude', e, 'usou a leitura por regras'); return v; }
   }
   async function analisa(eu) {
-    const v = await comRegras(() => analisaIA(eu), () => { const x = Regras.lerEdital(S.texto); return x.semConteudo && !x.banca && !x.data_prova ? null : x; });
+    const v = await comRegras(() => analisaIA(eu), () => { const x = Regras.lerEdital(S.texto, lido.pos); return x.semConteudo && !x.banca && !x.data_prova ? null : x; });
     if (!v) throw falha('Não consegui reconhecer este documento como um edital de abertura. Confira se é o edital completo, com o conteúdo programático.');
     log('etapa', 'Edital lido', { modo: v.regras ? 'regras' : 'claude', cargos: v.cargos.length, banca: v.banca_sigla || v.banca });
     S.info = v; if (v.cargos.length === 1) S.cargo = 0; vai('cargo');
@@ -263,7 +303,7 @@ ${t.txt}
   }
   function guardaConteudo(v, ds, cortado) {
       const soma = ds.reduce((s, d) => s + (+d.questoes || 0), 0); semConteudo = false;
-      S.conteudo = { regras: !!v.regras, ce: v.tipo === 'certo_errado', alternativas: +v.alternativas || 5, total: Math.round(+v.total_questoes || soma || 0), totalLido: !!(+v.total_questoes || soma), duracao: v.duracao, criterio: v.criterio, cortado, discs: ds.map(d => ({ nome: String(d.nome), grupo: d.grupo || '', questoes: +d.questoes || 0, topicos: d.topicos.map(t => ({ t: String(t).trim().replace(/^\d{1,2}(\.\d{1,2})*[.)]\s+/, ''), sel: true, link: null, txt: '' })).filter(t => t.t) })) };
+      S.conteudo = { regras: !!v.regras, aprox: !!v.aprox, ce: v.tipo === 'certo_errado', alternativas: +v.alternativas || 5, total: Math.round(+v.total_questoes || soma || 0), totalLido: !!(+v.total_questoes || soma), duracao: v.duracao, criterio: v.criterio, cortado, discs: ds.map(d => ({ nome: String(d.nome), grupo: d.grupo || '', questoes: +d.questoes || 0, topicos: d.topicos.map(t => ({ t: String(t).trim().replace(/^\d{1,2}(\.\d{1,2})*[.)]\s+/, ''), sel: true, link: null, txt: '' })).filter(t => t.t) })) };
       if (!S.conteudo.total) S.conteudo.total = 50;
       usaCatalogo(); log('etapa', 'Conteúdo lido', { modo: v.regras ? 'regras' : 'claude', materias: ds.length, topicos: ds.reduce((n, d) => n + d.topicos.length, 0) });
       vai('conteudo');
@@ -297,8 +337,16 @@ ${t.txt}
     let n = 0; for (const d of S?.conteudo?.discs || []) for (const t of d.topicos) if (t.link?.url) { const u = Catalogo.atual(t.link.url); if (u !== t.link.url) { t.link = { ...t.link, url: u, ...(u.includes('wikipedia') ? { titulo: u.endsWith('humanos') ? 'Direitos humanos' : 'Administração pública', fonte: 'Wikipédia' } : {}) }; n++; } } else { const l = Catalogo.achar(t.t, d.nome); if (l) { t.link = l; n++; } }
     if (n) { pronto = null; log('links', 'Materiais do catálogo', { topicos: n }); } return n;
   }
+  function linksSemIA(di) {
+    const fila = S.conteudo.discs.flatMap((d, i) => di != null && di !== i ? [] : d.topicos.filter(t => !t.link?.url && (di != null || !t.link))); if (!fila.length) return;
+    return trabalho('conteudo', 'Procurando material gratuito para os tópicos que faltam', async eu => {
+      const conta = S; Estudo.recomeca(); let k = 0, n = 0;
+      for (const t of fila) { vivo(eu); if (Estudo.wikiParada()) break; status(`Procurando material gratuito: ${++k} de ${fila.length}`); const v = await Estudo.verbete(t.t, eu.ctl.signal); if (S !== conta) return; if (Estudo.wikiParada()) break; t.link = v ? (n++, { url: Estudo.paginaWiki(v), titulo: v, fonte: 'Wikipédia', ok: true }) : { url: null }; if (v && passo === 'conteudo' && n % 5 === 0) desenha(); }
+      log('links', 'Materiais achados na Wikipédia', { achados: n, de: fila.length }); if (n) pronto = null;
+    });
+  }
   function buscaLinks(di) {
-    const novos = usaCatalogo(); if (sozinho()) { if (novos) { desenha(); salva(); } return; }
+    const novos = usaCatalogo(); if (sozinho()) { if (di === undefined && novos) { desenha(); salva(); } return Rede.pode() ? linksSemIA(di) : undefined; }
     return trabalho('conteudo', 'Procurando materiais gratuitos', async eu => {
       await servSample; if (!sample || !buscaWeb) return; // sem busca, cada tópico que falta já tem o botão de pesquisa pronta
       const conta = S, c = S.info.cargos[S.cargo], fila = [];
@@ -346,7 +394,7 @@ Formato: [{"i":0,"url":"https://...","titulo":"título da página","fonte":"nome
   async function extrai(eu, bruto, gabTxt, ctx) {
     const pede = metas().filter(d => d.tem < d.meta); if (!pede.length) return 0;
     const texto = semRepetidas(bruto).slice(0, 170000), ce = S.conteudo.ce;
-    const porRegras = () => Regras.apontar(texto, pede, S.info.cargos[S.cargo].nome); let regras = sozinho();
+    const porRegras = () => Regras[ce ? 'apontarCE' : 'apontar'](texto, pede, S.info.cargos[S.cargo].nome, ctx.auto ? nomeProva({ url: ctx.url || '', titulo: ctx.nome || '' }) : ''); let regras = sozinho();
     const pedido = (texto, rotulo) => pergunta(`Abaixo está uma prova real de concurso da banca ${S.info.banca}. Aponte as questões que cobram os tópicos selecionados. Não transcreva as questões inteiras e nunca crie questões: indique só onde cada uma começa e termina.
 
 MATÉRIAS E TÓPICOS (d = matéria, t = tópico):
@@ -379,19 +427,24 @@ ${gabTxt ? `\nGABARITO (pode ter vários cargos; use só o desta prova):\n<<<\n$
     if (!regras && !linhas.some(l => l.n != null) && motivo) { linhas = porRegras(); regras = true; log('prova', 'Claude não leu a prova; usou a leitura por regras', { motivo, achadas: linhas.length }); }
     const cab = linhas.find(l => l.concurso || l.cargo) || {};
     if (!linhas.length) { if (regras && !motivo) return 0; throw { code: motivo || 'invalid_json', leitura: true }; }
-    const fonte = [S.info.banca_sigla || S.info.banca, ...(regras ? [nomeProva({ url: ctx.url || '', titulo: ctx.nome || '' }).replace(/\.(pdf|docx?|txt)$/i, '').replace(/[_-]+/g, ' ')] : [cab.concurso, cab.ano, cab.cargo])].filter(Boolean).join(', ') + (ctx.ocr ? ' (prova escaneada)' : '');
-    const { boas, fora } = montar(linhas, texto, pede, { ce, fonte, url: ctx.url || '', gab: gabTxt });
+    const fonte = [S.info.banca_sigla || S.info.banca, ...(regras ? [/^20\d\d, /.test(ctx.nome || '') ? ctx.nome : nomeProva({ url: ctx.url || '', titulo: ctx.nome || '' }).replace(/\.(pdf|docx?|txt)$/i, '').replace(/[_-]+/g, ' ')] : [cab.concurso, cab.ano, cab.cargo])].filter(Boolean).join(', ') + (ctx.ocr ? ' (prova escaneada)' : '');
+    const mapa = gabTxt ? Regras.gabarito(gabTxt, texto, `${ctx.nome || ''} ${nomeProva({ url: ctx.url || '', titulo: '' })}`) : null; if (gabTxt) log('prova', mapa ? 'Gabarito lido' : 'Gabarito não identificado', { respostas: mapa ? Object.keys(mapa).length : 0 });
+    // Certo ou errado e múltipla escolha não se misturam no mesmo simulado
+    if (sozinho()) { const deCE = mapa ? !Object.values(mapa).some(v => 'ABD'.includes(v)) : (texto.match(/\bjulgue/gi) || []).length >= 4; if (deCE !== !!ce && (mapa || deCE)) throw Object.assign(falha(`as questões são de ${deCE ? 'certo ou errado' : 'múltipla escolha'}, e a prova deste edital é de ${ce ? 'certo ou errado' : 'múltipla escolha'}`), { formato: true }); }
+    const { boas, fora } = montar(linhas, texto, pede, { ce, fonte, url: ctx.url || '', gab: regras ? '' : gabTxt, mapa });
     for (const k in fora) S.sim.fora[k] = (S.sim.fora[k] || 0) + fora[k];
-    const ja = new Set([...S.sim.qs, ...S.sim.extra].map(q => q.ch)); let n = 0;
-    for (const q of boas) { if (ja.has(q.ch)) continue; ja.add(q.ch); const m = metas().find(d => d.nome === q.disc); if (m && m.tem < m.meta) { S.sim.qs.push(q); n++; } else S.sim.extra.push(q); }
+    // Poucas questões de cada prova: o que passar do limite fica de reserva e só entra se as outras provas não completarem o simulado
+    const ja = new Set([...S.sim.qs, ...S.sim.extra].map(q => q.ch)), limite = Math.max(5, Math.ceil(S.conteudo.total / 5)), porDisc = {}; let n = 0;
+    for (const q of boas) { if (ja.has(q.ch)) continue; ja.add(q.ch); const m = metas().find(d => d.nome === q.disc); if (m && m.tem < m.meta && n < limite && (q.gab || !ctx.auto) && (porDisc[q.disc] || 0) < Math.max(2, Math.ceil(m.meta / 3))) { S.sim.qs.push(q); n++; porDisc[q.disc] = (porDisc[q.disc] || 0) + 1; } else S.sim.extra.push(q); }
     log('prova', 'Prova aproveitada: ' + fonte, { modo: regras ? 'regras' : 'claude', apontadas: linhas.filter(l => l.n != null).length, conferidas: boas.length, usadas: n, figura: fora.figura, anuladas: fora.anulada, nao_conferem: fora.naoConfere, sem_texto_base: fora.semTexto, com_gabarito: boas.filter(q => q.gab).length });
     S.sim.provas.push({ nome: fonte, url: ctx.url || '', n }); pronto = null; return n;
   }
-  const nomeProva = p => /-prova\.pdf$/i.test(p.url) ? p.url.split('/').pop().replace(/-prova\.pdf$/i, '').replace(/-/g, ' ').slice(0, 70) : p.titulo.slice(0, 70);
+  const nomeProva = p => /^20\d\d, /.test(p.titulo || '') ? p.titulo : /-prova\.pdf$/i.test(p.url) ? p.url.split('/').pop().replace(/-prova\.pdf$/i, '').replace(/-/g, ' ').slice(0, 70) : p.titulo.slice(0, 70);
   const MOTIVO = { invalid_json: 'a leitura das questões voltou incompleta', upstream_error: 'a leitura demorou demais e caiu', empty_completion: 'a leitura voltou vazia', prompt_too_large: 'a prova é longa demais', response_too_large: 'o arquivo é grande demais', refused: 'o Claude não pôde ler este arquivo' };
   const temGab = t => (t.match(/\(?(correta|gabarito|resposta)\s*:\s*[A-E]\b/gi) || []).length >= 5;
 
   async function filaDeProvas(eu) {
+    if (sozinho()) { if (S.sim.fila) return false; const c = S.info.cargos[S.cargo]; S.sim.fila = Provas.lista(nomesBanca(), c.nome, c.nivel, metas().map(d => d.nome), S.conteudo.ce).slice(0, 40); log('prova', 'Provas conhecidas da banca', { banca: S.info.banca_sigla || S.info.banca, provas: S.sim.fila.length }); return true; }
     const sig = nomesBanca().filter(n => n.length <= 14), s = sig[0] || S.info.banca, c = S.info.cargos[S.cargo].nome.replace(/[:/]/g, ' ');
     const falta = metas().filter(d => d.tem < d.meta).sort((a, b) => (b.meta - b.tem) - (a.meta - a.tem));
     const antiga = ANTIGAS[palavras(s)];
@@ -412,9 +465,10 @@ ${gabTxt ? `\nGABARITO (pode ter vários cargos; use só o desta prova):\n<<<\n$
       if (S.sim.v !== 2) { S.sim.v = 2; for (const p of S.sim.fila || []) if (!S.sim.provas.some(x => x.url === p.url)) p.lida = false; if (S.sim.fila) S.sim.fila = S.sim.fila.filter(p => notaProva({ url: p.url, title: p.titulo }, nomesBanca(), '', 0) > 0); }
       S.sim.puladas = [];
       const pula = (p, motivo) => { log('prova', 'Prova não usada: ' + nomeProva(p), { motivo }); p.lida = true; S.sim.puladas.push({ nome: nomeProva(p), url: p.url, motivo }); };
-      const nomes = [...nomesBanca(), ...nomesBanca().map(n => ANTIGAS[palavras(n)]).filter(Boolean)]; let lidas = 0, secas = 0, travas = 0;
+      const nomes = [...nomesBanca(), ...nomesBanca().map(n => ANTIGAS[palavras(n)]).filter(Boolean)]; let lidas = 0, secas = 0, travas = 0, abertas = 0;
       const PARA = ['consent_required', 'selection_required', 'server_not_found', 'capability_disabled', 'user_changed', 'not_declared', 'server_not_connected', 'needs_reauth', 'not_in_manifest', 'cancelled', 'approval_required', 'blocked_by_policy', 'held_export', 'not_granted', 'sampling_disabled', 'session_expired', 'sem_claude'];
-      while (faltam() > 0 && lidas < 8 && secas < 4) {
+      const maximo = sozinho() ? 18 : 8;
+      while (faltam() > 0 && lidas < maximo && abertas < 40 && secas < (sozinho() ? 8 : 4)) {
         vivo(eu); let p = S.sim.fila?.find(x => !x.lida && !x.imagem);
         if (!p) { if (await filaDeProvas(eu)) continue; p = S.sim.fila?.find(x => !x.lida); if (!p) break; }
         status(`Abrindo a prova ${lidas + 1}: ${nomeProva(p)}`);
@@ -422,20 +476,20 @@ ${gabTxt ? `\nGABARITO (pode ter vários cargos; use só o desta prova):\n<<<\n$
           let txt; try { txt = await textoDoLink(p.url, eu, 40, !p.imagem); } catch (e) { if (e?.escaneado) { p.imagem = true; continue; } throw e; }
           if (txt.length < 4000) { pula(p, 'o arquivo quase não tem texto'); continue; }
           if (!temBanca(p.url.replace(/[-_/.%]/g, ' ') + ' ' + p.titulo + ' ' + txt, nomes)) { pula(p, 'não é da banca do edital'); continue; }
-          lidas++; let gab = '';
+          lidas++; abertas++; let gab = '';
           if (!temGab(txt)) {
             status('Procurando o gabarito desta prova'); let u = '';
             try {
               if (/arquivo_prova\/.*-prova\.pdf$/i.test(p.url)) u = p.url.replace('arquivo_prova', 'arquivo_gabarito').replace(/-prova\.pdf$/i, '-gabarito.pdf');
-              else u = (await busca(`gabarito ${nomes[0]} ${p.titulo}`, true, 6)).find(x => /gabarito/i.test(x.url + x.title))?.url || '';
-              if (u) { const g = await textoDoLink(u, eu, 12, true); if (g.length < 60000 && palavras(g).slice(200, 900) !== palavras(txt).slice(200, 900)) gab = g; }
+              else if (!sozinho()) u = (await busca(`gabarito ${nomes[0]} ${p.titulo}`, true, 6)).find(x => /gabarito/i.test(x.url + x.title))?.url || '';
+              if (u) { let g = await textoDoLink(u, eu, 12, !sozinho(), true); if (sozinho() && temGab(g)) g = await textoDoLink(u, eu, 12, false); if (temGab(g) || g.length < 60000 && palavras(g).slice(200, 900) !== palavras(txt).slice(200, 900)) gab = g; }
             } catch (e) { if (PARA.includes(e?.code)) throw e; }
           }
-          vivo(eu); const n = await extrai(eu, txt, gab, { url: p.url, nome: p.titulo, ocr: p.imagem }); p.lida = true; secas = n ? 0 : secas + 1;
+          vivo(eu); const n = await extrai(eu, txt, gab, { url: p.url, nome: p.titulo, ocr: p.imagem, auto: sozinho() }); p.lida = true; secas = n ? 0 : secas + 1;
         } catch (e) { // uma prova com problema não derruba o simulado
           if (PARA.includes(e?.code) || eu.ctl.signal.aborted) throw e; if (e?.leitura && ++travas > 1) { pula(p, MOTIVO[e.code] || cod(e)); if (!S.sim.qs.length) throw e; erro.simulado = diz(e); break; }
           if (e?.code === 'rate_limited') { p.lida = false; anota('prova', e, p.url); if (S.sim.qs.length) { erro.simulado = diz(e); break; } throw e; }
-          pula(p, MOTIVO[e?.code] || (e?.aviso ? e.message : `falha ao abrir ou ler o arquivo (código: ${cod(e)})`)); secas++; anota('prova', e, p.url);
+          if (e?.formato) { lidas--; secas--; } pula(p, MOTIVO[e?.code] || (e?.aviso ? e.message : `falha ao abrir ou ler o arquivo (código: ${cod(e)})`)); secas++; anota('prova', e, p.url);
         }
         desenha(); salva();
       }
@@ -446,8 +500,13 @@ ${gabTxt ? `\nGABARITO (pode ter vários cargos; use só o desta prova):\n<<<\n$
   }
   // Se uma matéria não tem questões suficientes, usa as que sobraram das outras matérias escolhidas
   function completa() {
+    // primeiro a reserva das matérias que ainda não fecharam, uma de cada prova por vez; depois o que houver
+    const vez = {}, ordem = S.sim.extra.map(q => [q, vez[q.fonte] = (vez[q.fonte] || 0) + 1]).sort((a, b) => !!b[0].gab - !!a[0].gab || a[1] - b[1]).map(x => x[0]), usa = new Set();
+    for (const m of metas()) { let k = m.meta - m.tem; for (const q of ordem) if (k > 0 && q.disc === m.nome && marcado(q)) { usa.add(q); k--; } }
+    S.sim.qs.push(...usa); S.sim.extra = ordem.filter(q => !usa.has(q));
     let f = S.conteudo.total - S.sim.qs.length;
-    S.sim.extra = S.sim.extra.filter(q => { if (f > 0 && marcado(q)) { S.sim.qs.push(q); f--; return false; } return true; });
+    const tem = {}; metas().forEach(m => tem[m.nome] = (m.tem + 1) / (m.meta || 1));
+    while (f-- > 0) { let k = -1; S.sim.extra.forEach((q, i) => { if (marcado(q) && (k < 0 || tem[q.disc] < tem[S.sim.extra[k].disc])) k = i; }); if (k < 0) break; const [q] = S.sim.extra.splice(k, 1); S.sim.qs.push(q); tem[q.disc] += 1 / (metas().find(m => m.nome === q.disc)?.meta || 1); }
   }
   const marcado = q => !!S.conteudo.discs.find(d => d.nome === q.disc)?.topicos.some(t => t.t === q.topico && t.sel);
   // Ao mudar os tópicos, as questões acompanham a seleção
@@ -456,14 +515,14 @@ ${gabTxt ? `\nGABARITO (pode ter vários cargos; use só o desta prova):\n<<<\n$
     return trabalho('simulado', 'Lendo a prova enviada', async eu => {
       const ps = [], ruins = [], semNome = []; S.sim ||= novoSim(); // um arquivo com problema não derruba os outros
       const fora = (nome, motivo, e) => { ruins.push(`${nome}: ${motivo}`); S.sim.puladas = [...(S.sim.puladas || []).filter(p => p.nome !== nome), { nome, url: '', motivo }]; log('prova', 'Arquivo não usado: ' + nome, { motivo, codigo: e?.code }); };
-      for (const f of fs) try { ps.push({ nome: f.name, txt: await textoDoArquivo(f, eu) }); } catch (e) { if (e?.code || eu.ctl.signal.aborted || fs.length === 1) throw e; fora(f.name, e.message, e); }
+      for (const f of fs) try { { const txt = await textoDoArquivo(f, eu); ps.push({ nome: f.name, txt, url: f.origem || '', ocr: lido.ocr }); } } catch (e) { if (e?.code || eu.ctl.signal.aborted || fs.length === 1) throw e; fora(f.name, e.message, e); }
       const eGab = p => /gabarito/i.test(p.nome) || (p.txt.length < 12000 && /gabarito/i.test(p.txt.slice(0, 800)));
       const gab = ps.filter(eGab).map(p => p.txt).join('\n\n'), provas = ps.filter(p => !eGab(p)); if (!provas.length) throw falha(ruins.length ? ruins.join(' ') : 'Envie também o caderno de questões, não só o gabarito.');
       const nomes = [...nomesBanca(), ...nomesBanca().map(n => ANTIGAS[palavras(n)]).filter(Boolean)]; let n = 0;
       if (!faltam()) throw falha('O simulado já tem todas as questões. Refaça o simulado para trocar.');
       for (const p of provas) { if (!temBanca(p.nome.replace(/[-_.]/g, ' ') + ' ' + p.txt + ' ' + gab, nomes)) { // muitas provas trazem a banca só no logotipo: recusa se o texto citar outra banca; senão vale a escolha da pessoa
         const outra = Regras.achaBanca(p.txt); if (outra) { fora(p.nome, `a prova parece ser da banca ${outra[0]}, e não da ${S.info.banca_sigla || S.info.banca}`); continue; }
-        semNome.push(p.nome); } n += await extrai(eu, p.txt, gab, { nome: p.nome }); }
+        semNome.push(p.nome); } try { n += await extrai(eu, p.txt, gab, p); } catch (e) { if (!e?.formato) throw e; fora(p.nome, e.message); } }
       completa(); if (n && semNome.length) S.sim.confirmar = [...new Set([...(S.sim.confirmar || []), ...semNome])]; if (ruins.length) erro.simulado = 'Alguns arquivos não foram usados. ' + ruins.join(' '); if (!n) throw falha(ruins.length && !S.sim.qs.length ? ruins.join(' ') : sozinho() ? 'Não encontrei neste arquivo questões dos tópicos que faltam. Confira se é o caderno de questões com texto (não escaneado) e se o cargo é parecido com o seu.' : 'Nenhuma questão deste arquivo corresponde aos tópicos que ainda faltam.');
     });
   }
@@ -473,9 +532,26 @@ ${gabTxt ? `\nGABARITO (pode ter vários cargos; use só o desta prova):\n<<<\n$
   function modelo() {
     const c = S.info.cargos[S.cargo], t = S.cfg.textos;
     return { titulo: 'Apostila', orgao: S.info.orgao || '', banca: S.info.banca || '', cargo: c.nome, dataProva: S.info.data_prova || '', edital: S.info.edital || '',
-      partes: escolhidas().map(d => ({ nome: d.nome, topicos: d.topicos.map(x => ({ t: x.t, txt: t ? x.txt : '', notas: !(t && x.txt) && S.cfg.notas !== false ? 6 : 0, links: x.link?.url ? [x.link] : [] })) })),
+      partes: escolhidas().map(d => ({ nome: d.nome, topicos: d.topicos.map(x => ({ t: x.t, txt: t ? x.txt : '', notas: !(t && x.txt) && S.cfg.notas !== false ? 6 : 0, links: [x.link, ...(t && x.fontes || [])].filter(l => l?.url) })) })),
       sim: S.incluir && S.sim?.qs.length ? { qs: S.sim.qs.map(q => ({ ...q })) } : null };
   }
+  // Sem IA: texto próprio do app; se não houver, a lei no site oficial; se não houver, o verbete da Wikipédia. O mesmo texto não se repete na apostila
+  async function textosSemIA(eu) {
+    const nv = S.cfg.nivel, ts = escolhidas().flatMap(d => d.topicos.map(t => [d, t])), usados = new Map(), rede = Rede.pode(); let k = 0, caiu = 0; Estudo.recomeca(); const conta = { proprios: 0, leis: 0, wikipedia: 0, repetidos: 0, sem: 0 };
+    for (const [d, t] of ts) {
+      vivo(eu); k++; if (k % 5 === 1 || rede) status(`Reunindo os textos de estudo: ${k} de ${ts.length}`); if (t.nv !== nv) { t.txt = ''; t.fontes = []; t.ch = null; }
+      const ja = ch => usados.get(ch), usa = (ch, titulo) => usados.set(ch, { titulo: titulo || '', t });
+      if (t.txt && t.ch) { const rep = t.ch.find(c => usados.has(c) && usados.get(c).t !== t); if (!rep) { t.ch.forEach(c => usa(c)); continue; } }
+      const ps = [], fs = [], chs = [], vistos = []; const poe = (ch, titulo, txt, f) => { const a = ja(ch); if (a) { vistos.push(a.t.t); return; } usa(ch); chs.push(ch); ps.push([titulo, txt]); if (f) fs.push(f); };
+      const pr = Estudo.proprios(t.t, d.nome); for (const p of pr) { poe('p' + p.k, p.titulo, p.txt); conta.proprios++; }
+      if (rede && (!pr.length || nv === 'completa')) try { const l = await Estudo.lei(t.t, d.nome, nv, eu.ctl.signal); if (l) { poe(l.chave, l.titulo, l.txt, { titulo: l.titulo, url: l.url, fonte: l.fonte, ok: true }); conta.leis++; } } catch (e) { if (e?.code === 'cancelled') throw e; caiu++; anota('lei', e, t.t.slice(0, 80)); }
+      if (rede && !ps.length && !vistos.length) { const w = await Estudo.wiki(t.t, nv, eu.ctl.signal); if (w) { const f = { titulo: w.titulo, url: w.url, fonte: w.fonte, ok: true }; poe(w.chave, w.titulo, w.txt, f); if (!t.link?.url) t.link = f; conta.wikipedia++; } }
+      t.txt = ps.map(([h, x]) => ps.length > 1 ? `## ${h}\n\n${x}` : x).join('\n\n'); if (!t.txt && vistos.length) { t.txt = `Este assunto está explicado no tópico "${corta(vistos[0], 110)}${vistos[0].length > 110 ? '...' : ''}".`; conta.repetidos++; } if (!t.txt) conta.sem++;
+      t.fontes = fs.filter(f => f.url !== t.link?.url); t.ch = chs; t.nv = nv; if (k % 10 === 0) salva();
+    }
+    log('texto', 'Textos de estudo reunidos', { ...conta, falhas: caiu, wikipedia_parou: Estudo.wikiParada() ? 'sim' : null }); avisoTexto = conta.sem ? `${conta.sem} de ${ts.length} tópicos ficaram só com o link e linhas para anotar, porque não achei um texto livre específico${caiu || Estudo.wikiParada() ? ' ou porque o site não respondeu. Tente gerar de novo mais tarde' : ''}.` : '';
+  }
+  let avisoTexto = '';
   function geraApostila() {
     return trabalho('apostila', 'Montando a apostila', async eu => {
       if (S.cfg.textos && !sozinho()) {
@@ -498,7 +574,8 @@ ${ts.map((t, i) => `${i + 1}. ${t.t}`).join('\n')}`, { webSearch: true, parcial:
           salva();
         }
       }
-      status('Diagramando as páginas'); await monta(); 
+      else if (S.cfg.textos) await textosSemIA(eu);
+      status('Diagramando as páginas'); await monta();
     });
   }
   async function monta(imprimir) {
@@ -519,8 +596,9 @@ ${ts.map((t, i) => `${i + 1}. ${t.t}`).join('\n')}`, { webSearch: true, parcial:
       status(tipo === 'epub' ? 'Montando o EPUB' : 'Preparando o arquivo'); let data, ext = 'pdf';
       if (tipo === 'epub') { await carrega('jszip/3.10.1/jszip.min.js'); data = await Saida.epub(modelo()); ext = 'epub'; }
       else data = tipo === 'print' ? (await monta(true)).blob : pronto.blob;
-      await downloads.save({ filename: nomeArq() + (tipo === 'print' ? '-impressao' : '') + '.' + ext, data });
-      ok = tipo === 'print' ? `Arquivo de impressão salvo. Abra o PDF e imprima em tamanho real (100%, sem "ajustar à página")${S.cfg.face === 'duplex' ? ', frente e verso, virando na borda longa' : ', só frente'}.` : 'Arquivo salvo.';
+      if (tipo === 'print' && window.Android?.imprime) { await mandaArquivo(nomeArq() + '.pdf', data); Android.imprime(S.cfg.papel, S.cfg.face !== 'simples'); log('arquivo', 'Tela de impressão aberta', { papel: S.cfg.papel }); ok = `Escolha a impressora na tela que abriu. Deixe o tamanho em 100%${S.cfg.face !== 'simples' ? ' e, se houver a opção, frente e verso virando na borda longa' : ''}.`; }
+      else await downloads.save({ filename: nomeArq() + (tipo === 'print' ? '-impressao' : '') + '.' + ext, data });
+      ok ||= tipo === 'print' ? `Arquivo de impressão salvo. Abra o PDF e imprima em tamanho real (100%, sem "ajustar à página")${S.cfg.face === 'duplex' ? ', frente e verso, virando na borda longa' : ', só frente'}.` : 'Arquivo salvo.';
     } catch (e) { log('erro', 'Não salvou o arquivo ' + tipo, detalhe(e)); if (e?.code !== 'declined') erro.baixa = e?.code === 'host_unavailable' ? 'Este aplicativo não consegue salvar arquivos. Abra o app no navegador do celular ou no computador.' : 'Não foi possível salvar o arquivo. Tente de novo.'; }
     status(''); avisoOk = ok; desenha();
   }
@@ -535,16 +613,17 @@ ${ts.map((t, i) => `${i + 1}. ${t.t}`).join('\n')}`, { webSearch: true, parcial:
 
   const T = {
     edital() {
-      $('.abre .lado').hidden = sozinho();
-      $('#edital-extra').innerHTML = eErro('edital') + (NO_CLAUDE ? `<label class="sim" style="margin-top:4px"><input type="checkbox" class="bola" id="semia" ${semIA ? 'checked' : ''}><span><b>Modo sem IA</b><br><small class="sub">Lê o edital e as provas por regras, no próprio aparelho, como na versão para baixar. Não usa o Claude nem o Firecrawl.</small></span></label>` : '<p class="sub">Tudo é lido no seu aparelho. O edital e as provas não são enviados para lugar nenhum, e não é preciso ter conta.</p>') + (salvos?.length ? `<h2 style="margin:8px 0 16px">Seus estudos</h2><div class="salvos">` + salvos.map(x => `<div class="salvo"><button class="cargo" data-a="abrir" data-v="${esc(x.id)}"><b>${esc(x.nome || 'Edital')}</b><span class="d">${esc(x.cargo || 'Cargo ainda não escolhido')}</span></button><button class="b t" data-a="apagar" data-v="${esc(x.id)}">${apaga === x.id ? 'Confirmar exclusão' : 'Excluir'}</button></div>`).join('') + '</div>' : '');
+      $('.abre .lado').hidden = sozinho() && !Rede.pode();
+      $('#edital-extra').innerHTML = eErro('edital') + (erro.edital && escolhaDoc ? `<div class="salvos">${escolhaDoc.map((d, i) => `<div class="salvo"><button class="cargo" data-a="doc" data-v="${i}"><b>${esc(d.texto)}</b><span class="d">${esc(hostDe(d.url))}</span></button></div>`).join('')}</div>` : '') + (erro.edital && ondeAbrir && Rede.pode() ? '<div class="acoes"><button class="b s" data-a="navega">Abrir a página e tocar no PDF</button></div>' : '') + (NO_CLAUDE ? `<label class="sim" style="margin-top:4px"><input type="checkbox" class="bola" id="semia" ${semIA ? 'checked' : ''}><span><b>Modo sem IA</b><br><small class="sub">Lê o edital e as provas por regras, no próprio aparelho, como na versão para baixar. Não usa o Claude nem o Firecrawl.</small></span></label>` : '<p class="sub">Tudo é lido no seu aparelho, inclusive documentos escaneados. O edital e as provas não são enviados para lugar nenhum, e não é preciso ter conta.</p>') + (salvos?.length ? `<h2 style="margin:8px 0 16px">Seus estudos</h2><div class="salvos">` + salvos.map(x => `<div class="salvo"><button class="cargo" data-a="abrir" data-v="${esc(x.id)}"><b>${esc(x.nome || 'Edital')}</b><span class="d">${esc(x.cargo || 'Cargo ainda não escolhido')}</span></button><button class="b t" data-a="apagar" data-v="${esc(x.id)}">${apaga === x.id ? 'Confirmar exclusão' : 'Excluir'}</button></div>`).join('') + '</div>' : '');
     },
     cargo() {
       const f = S.info, cr = f.cronograma || [];
       return `<h2>${esc(f.orgao || 'Edital')}</h2>
-      <dl class="fatos">${fato('Banca', f.banca_sigla && f.banca && !f.banca.includes(f.banca_sigla) ? `${f.banca} (${f.banca_sigla})` : f.banca || 'Não informada no edital')}${fato('Data da prova', f.data_prova || 'Não informada no edital')}${fato('Inscrições', f.inscricoes)}${fato('Taxa', f.taxa)}${fato('Edital', f.edital)}${fato('Validade', f.validade)}${fato('Local de prova', f.local_prova)}${fato('Benefícios', f.beneficios)}${fato('Reserva de vagas', f.cotas)}${fato('Etapas', (f.etapas || []).join('; '))}</dl>
+      <dl class="fatos">${fato('Banca', f.banca_sigla && f.banca && !f.banca.includes(f.banca_sigla) ? `${f.banca} (${f.banca_sigla})` : f.banca || 'Não informada no edital')}${fato('Data da prova', f.data_prova || 'Não informada no edital')}${fato('Inscrições', f.inscricoes)}${fato('Taxa', f.taxa)}${fato('Edital', f.edital)}${fato('Validade', f.validade)}${fato('Local de prova', f.local_prova)}${fato('Total de vagas', f.vagas_total)}${fato('Benefícios', f.beneficios)}${fato('Reserva de vagas', f.cotas)}${fato('Etapas', (f.etapas || []).join('; '))}</dl>
       ${cr.length ? `<details><summary><b>Datas do cronograma (${cr.length})</b></summary><dl class="fatos" style="margin-top:12px">${cr.map(x => fato(esc(x.evento), x.data)).join('')}</dl></details>` : ''}
       ${f.regras ? `<details ${f.banca ? '' : 'open'}><summary><b>Conferir e corrigir os dados</b></summary><p class="sub">O edital foi lido por regras, sem IA. Compare com o documento e corrija o que estiver diferente.</p><div class="opc" style="margin-top:14px">${[['orgao', 'Órgão'], ['banca', 'Banca'], ['banca_sigla', 'Sigla da banca'], ['data_prova', 'Data da prova'], ['inscricoes', 'Inscrições'], ['taxa', 'Taxa']].map(([k, n]) => `<label>${n}<input type="text" data-f="${k}" id="f-${k}" value="${esc(f[k] || '')}"></label>`).join('')}</div></details>` : ''}
       <div><h2>Escolha o cargo</h2><p class="sub">${f.cargos.length} ${f.cargos.length === 1 ? 'cargo encontrado' : 'cargos encontrados'} no edital.${f.cortado ? ' A lista pode estar incompleta: o edital é muito longo.' : ''}</p></div>
+      ${S.escaneado ? '<p class="aviso">Este edital é escaneado e o texto foi reconhecido pelo aparelho. Números pequenos em tabelas, como as vagas, podem sair errados ou faltar: confira no documento.</p>' : f.cargos.some(c => !c.vagas) && f.regras ? `<p class="aviso">Não encontrei no texto a quantidade de vagas ${f.cargos.some(c => c.vagas) ? 'de alguns cargos' : 'por cargo'}. Confira a tabela de vagas do edital.</p>` : ''}
       ${eErro('cargo')}
       ${f.cargos.length > 8 ? `<input type="text" id="filtro" aria-label="Filtrar cargos" placeholder="Filtrar cargos pelo nome" value="${esc(filtro)}">` : ''}
       <div id="cargos">${T.cargos()}</div>
@@ -557,22 +636,24 @@ ${ts.map((t, i) => `${i + 1}. ${t.t}`).join('\n')}`, { webSearch: true, parcial:
       return `<div><h2>${esc(S.info.cargos[S.cargo].nome)}</h2><p class="sub" style="margin-top:8px">Prova objetiva com ${C.total} questões${C.ce ? ' de certo ou errado' : ` de ${C.alternativas} alternativas`}${C.duracao ? `, duração de ${esc(C.duracao)}` : ''}. ${esc(C.criterio || '')}</p></div>
       ${C.totalLido ? '' : '<p class="aviso">O edital não informa a quantidade de questões de forma clara. Usei 50: ajuste na etapa do simulado.</p>'}${C.regras ? '<p class="aviso">Lista montada por regras, sem IA. Compare com o edital e desmarque o que não for do seu cargo.</p>' : ''}${C.cortado ? '<p class="aviso">A lista pode estar incompleta, porque o conteúdo é muito longo. Confira o final com o edital.</p>' : ''}
       ${eErro('conteudo')}
-      <div class="acoes"><button class="b" data-a="ir" data-v="simulado" ${sel ? '' : 'disabled'}>Continuar com ${sel} ${sel === 1 ? 'tópico' : 'tópicos'}</button><button class="b t" data-a="todos">${sel === ts.length ? 'Desmarcar todos' : 'Marcar todos'}</button>${sem && !ocupado('conteudo') && !sozinho() ? `<button class="b t" data-a="links">Procurar material para ${sem} ${sem === 1 ? 'tópico' : 'tópicos'}</button>` : ''}</div>
-      ${C.discs.map((d, i) => { const n = d.topicos.filter(t => t.sel).length, f = d.topicos.filter(t => t.link && !t.link.url).length; return `<div class="disc"><header><input type="checkbox" class="bola" id="d${i}" data-d="${i}" aria-label="Marcar ${esc(d.nome)} inteira" ${n === d.topicos.length ? 'checked' : ''} ${n && n < d.topicos.length ? 'data-meio' : ''}><button class="seta" data-a="dobra" data-v="${i}" aria-expanded="${!!aberta(i)}"><span><h3>${esc(d.nome)}</h3><small>${n} de ${d.topicos.length} tópicos${d.questoes ? ` · ${d.questoes} questões na prova` : ''}${job ? '' : ` · ${d.topicos.filter(t => t.link?.url).length} com material`}</small></span></button>${f && !job && !sozinho() ? `<button class="b t" data-a="links" data-v="${i}">Procurar melhor, um por um (${f})</button>` : ''}</header>
+      <div class="acoes"><button class="b" data-a="ir" data-v="simulado" ${sel ? '' : 'disabled'}>Continuar com ${sel} ${sel === 1 ? 'tópico' : 'tópicos'}</button><button class="b t" data-a="todos">${sel === ts.length ? 'Desmarcar todos' : 'Marcar todos'}</button>${sem && !ocupado('conteudo') && (!sozinho() || Rede.pode()) ? `<button class="b t" data-a="links">Procurar material para ${sem} ${sem === 1 ? 'tópico' : 'tópicos'}</button>` : ''}</div>
+      ${C.discs.map((d, i) => { const n = d.topicos.filter(t => t.sel).length, f = d.topicos.filter(t => t.link && !t.link.url).length; return `<div class="disc"><header><input type="checkbox" class="bola" id="d${i}" data-d="${i}" aria-label="Marcar ${esc(d.nome)} inteira" ${n === d.topicos.length ? 'checked' : ''} ${n && n < d.topicos.length ? 'data-meio' : ''}><button class="seta" data-a="dobra" data-v="${i}" aria-expanded="${!!aberta(i)}"><span><h3>${esc(d.nome)}</h3><small>${n} de ${d.topicos.length} tópicos${d.questoes ? ` · ${C.aprox ? 'cerca de ' : ''}${d.questoes} questões na prova` : ''}${job ? '' : ` · ${d.topicos.filter(t => t.link?.url).length} com material`}</small></span></button>${f && !job && !sozinho() ? `<button class="b t" data-a="links" data-v="${i}">Procurar melhor, um por um (${f})</button>` : ''}</header>
         ${!aberta(i) ? '' : d.topicos.map((t, j) => `<div class="top"><input type="checkbox" class="bola" id="t${i}-${j}" data-d="${i}" data-t="${j}" ${t.sel ? 'checked' : ''}><label for="t${i}-${j}">${esc(t.t)}</label><div class="mat">${t.link?.url ? `${lk(t.link.url, t.link.titulo)}<small>${esc(t.link.fonte)}${t.link.ok ? '' : ' · confira se o link abre'}</small>` : !t.link && ocupado('conteudo') ? '<small>Procurando material…</small>' : `${lk(Catalogo.pesquisa(t.t, d.nome), 'Pesquisar em fontes confiáveis')}<small>Abre uma busca só em sites públicos e gratuitos</small>`}</div></div>`).join('')}</div>`; }).join('')}
       <div class="acoes"><button class="b" data-a="ir" data-v="simulado" ${sel ? '' : 'disabled'}>Continuar para o simulado</button></div>`;
     },
     simulado() {
       const m = metas(), s = S.sim, n = s?.qs.length || 0, tot = S.conteudo.total, oc = ocupado('simulado'), semG = s?.qs.filter(q => !q.gab).length || 0, f = s?.fora || {}, desc = Object.values(f).reduce((a, b) => a + b, 0), b = S.info.banca_sigla || S.info.banca;
+      const autom = sozinho() && Rede.pode(), temLista = autom && Provas.tem(nomesBanca()) > 0, resta = !s?.fila || s.fila.some(p => !p.lida), semBusca = sozinho() && !temLista;
       return `<div><h2>Simulado ${b ? 'da banca ' + esc(b) : ''}</h2><p class="sub" style="margin-top:8px">Só entram questões de provas anteriores da banca, copiadas da prova original e conferidas com o texto dela. O app não inventa questões.</p></div>
-      ${sozinho() && b && n < tot ? `<div class="painel"><h3>Como montar o simulado</h3><ol style="margin:0;padding-left:22px;display:grid;gap:8px"><li>Procure provas anteriores da banca e baixe o caderno de questões e o gabarito em PDF.</li><li>Toque em "Adicionar prova em PDF" e escolha os dois arquivos juntos.</li><li>Repita com outras provas até completar as ${tot} questões.</li></ol><div class="acoes"><a class="b s" style="text-decoration:none" href="${esc(Catalogo.provas(b, S.info.cargos[S.cargo].nome))}" target="_blank" rel="noopener">Procurar provas da banca</a></div></div>` : ''}
+      ${autom && b && !oc && n < tot && (s && !resta || !temLista) ? `<div class="painel"><h3>${temLista ? 'Faltam questões?' : 'Provas desta banca'}</h3><p class="sub">${temLista ? 'O app já usou as provas que conhece desta banca.' : `O app não tem uma lista de provas da banca ${esc(b)}.`} Abra o site de provas, escolha uma prova e toque em baixar o caderno e o gabarito: ao voltar, o app lê os dois.</p><div class="acoes"><button class="b s" data-a="navega" data-v="${esc(Provas.pagina(b))}">Abrir site de provas</button></div></div>` : ''}
+      ${sozinho() && !autom && b && n < tot ? `<div class="painel"><h3>Como montar o simulado</h3><ol style="margin:0;padding-left:22px;display:grid;gap:8px"><li>Procure provas anteriores da banca e baixe o caderno de questões e o gabarito em PDF.</li><li>Toque em "Adicionar prova em PDF" e escolha os dois arquivos juntos.</li><li>Repita com outras provas até completar as ${tot} questões.</li></ol><div class="acoes"><a class="b s" style="text-decoration:none" href="${esc(Catalogo.provas(b, S.info.cargos[S.cargo].nome))}" target="_blank" rel="noopener">Procurar provas da banca</a></div></div>` : ''}
       ${b ? '' : '<p class="aviso erro">O edital não informa a banca. Sem ela não dá para montar o simulado.</p>'}
       ${eErro('simulado')}
       <div class="painel"><div class="placar"><p><strong>${n} de ${tot}</strong>questões reais encontradas</p><label for="total">Questões do simulado<input type="text" inputmode="numeric" id="total" value="${tot}" ${oc ? 'disabled' : ''}><small class="sub" style="font-weight:400">${S.conteudo.totalLido ? 'O edital prevê ' + (S.conteudo.edTotal || tot) : 'O edital não informa a quantidade'}</small></label></div>
       <div class="conta">${m.map(d => `<div><span>${esc(d.nome)}</span><b>${d.tem > d.meta ? `${d.tem} (previsto ${d.meta})` : `${d.tem} de ${d.meta}`}</b><i><u style="width:${d.meta ? Math.min(100, d.tem / d.meta * 100) : d.tem ? 100 : 0}%"></u></i></div>`).join('')}</div></div>
-      <div class="acoes">${sozinho() ? '' : !s ? `<button class="b" data-a="simular" ${b && !oc ? '' : 'disabled'}>Gerar simulado</button>` : n < tot ? `<button class="b" data-a="mais" ${oc ? 'disabled' : ''}>Buscar mais provas</button>` : ''}<label class="b ${sozinho() ? '' : 's'}" style="cursor:pointer">Adicionar prova em PDF<input type="file" class="oculto" id="prova" multiple accept=".pdf,.docx,.txt" ${oc || !b ? 'disabled' : ''}></label>${s && !oc ? `<button class="b t" data-a="${sozinho() ? 'limpasim' : 'simular'}">${sozinho() ? 'Esvaziar o simulado' : 'Refazer do zero'}</button>` : ''}</div>
-      ${sozinho() ? '<p class="sub">As provas são lidas no seu aparelho. Sem IA, o app escolhe o tópico de cada questão pelas palavras dela, e pode errar em alguns casos.</p>' : ''}<p class="sub" ${sozinho() ? 'hidden' : ''}>A busca de provas usa o seu conector Firecrawl, que cobra de 1 a 2 créditos por busca e, na maioria dos casos, 1 por prova baixada (provas escaneadas custam 1 por página). Provas em PDF que você envia não gastam créditos.</p>
-      ${s && !oc && n && n < tot ? `<p class="aviso">Encontrei ${n} de ${tot} questões reais. As ${tot - n} que faltam não foram preenchidas com questões inventadas: ${sozinho() ? '' : 'busque mais provas ou '}adicione ${sozinho() ? 'mais provas' : 'uma prova'} da banca em PDF.</p>` : ''}
+      <div class="acoes">${semBusca ? '' : !s || autom && !s.fila ? `<button class="b" data-a="${s ? 'mais' : 'simular'}" ${b && !oc ? '' : 'disabled'}>Gerar simulado</button>` : n < tot && resta ? `<button class="b" data-a="mais" ${oc ? 'disabled' : ''}>Buscar mais provas</button>` : ''}<label class="b ${semBusca ? '' : 's'}" style="cursor:pointer">Adicionar prova em PDF<input type="file" class="oculto" id="prova" multiple accept=".pdf,.docx,.txt" ${oc || !b ? 'disabled' : ''}></label>${s && !oc ? `<button class="b t" data-a="${semBusca ? 'limpasim' : 'simular'}">${semBusca ? 'Esvaziar o simulado' : 'Refazer do zero'}</button>` : ''}</div>
+      ${sozinho() ? `<p class="sub">${temLista ? 'O app baixa provas públicas da banca e tira poucas questões de cada uma, sempre com a fonte. ' : ''}As provas são lidas no seu aparelho. O app escolhe o tópico de cada questão pelas palavras dela, e pode errar em alguns casos.</p>` : ''}<p class="sub" ${sozinho() ? 'hidden' : ''}>A busca de provas usa o seu conector Firecrawl, que cobra de 1 a 2 créditos por busca e, na maioria dos casos, 1 por prova baixada (provas escaneadas custam 1 por página). Provas em PDF que você envia não gastam créditos.</p>
+      ${s && !oc && n && n < tot ? `<p class="aviso">Encontrei ${n} de ${tot} questões reais. As ${tot - n} que faltam não foram preenchidas com questões inventadas: ${semBusca || !resta ? '' : 'busque mais provas ou '}adicione ${sozinho() ? 'mais provas' : 'uma prova'} da banca em PDF.</p>` : ''}
       ${s?.provas.some(p => / \(prova escaneada\)$/.test(p.nome) && p.n) ? '<p class="aviso">Algumas questões vêm de provas escaneadas, marcadas na fonte. O reconhecimento do texto pode trocar letras ou a ordem de palavras: em caso de dúvida, abra a prova original pelo link.</p>' : ''}
       ${s?.confirmar?.length && n ? `<p class="aviso">O texto de ${esc(s.confirmar.join(', '))} não cita a banca. Usei porque você enviou: confira na capa se a prova é mesmo da ${esc(b)}.</p>` : ''}
       ${semG ? `<p class="aviso">${semG} ${semG === 1 ? 'questão está' : 'questões estão'} sem gabarito localizado. Elas aparecem assim também no gabarito final.</p>` : ''}
@@ -584,16 +665,16 @@ ${ts.map((t, i) => `${i + 1}. ${t.t}`).join('\n')}`, { webSearch: true, parcial:
     questoes: () => Saida.ordenar({ qs: S.sim.qs }).map(q => { const m = marcadas[q.ch]; return (q.novaDisc ? `<h3 style="margin-top:26px;font-size:22px">${esc(q.disc)}</h3>` : '') + `<article class="q"><div><h3>Questão ${q.num}</h3><small>${q.url ? lk(q.url, Saida.fonteQ(q)) : esc(Saida.fonteQ(q))}</small></div>${q.base ? `<details ${q.abre ? 'open' : ''}><summary>Texto de apoio</summary>${q.base.split('\n').map(p => `<p>${esc(p)}</p>`).join('')}</details>` : ''}${q.enunciado.split('\n').map(p => `<p>${esc(p)}</p>`).join('')}<div>${q.alts.map((a, i) => { const l = Saida.letra(q, i); return `<button class="alt ${m === l ? 'm' : ''} ${m && q.gab === l ? 'c' : ''}" data-a="marca" data-q="${esc(q.ch)}" data-v="${l}" aria-pressed="${m === l}"><b>${l}</b><span>${esc(a)}</span></button>`; }).join('')}</div>${m ? `<p role="status"><b>${!q.gab ? 'Gabarito não localizado para esta questão.' : m === q.gab ? 'Resposta certa.' : `Resposta errada. O gabarito é ${q.gab}.`}</b></p>` : ''}</article>`; }).join(''),
     apostila() {
       const c = S.cfg, ts = escolhidas().flatMap(d => d.topicos), feitos = ts.filter(t => t.txt && t.nv === c.nivel).length, oc = ocupado('apostila'), n = S.sim?.qs.length || 0, mg = Saida.margens(c);
-      const op = (id, rot, os) => `<label>${rot}<select id="c-${id}" data-c="${id}" ${oc ? 'disabled' : ''}>${os.map(([v, t]) => `<option value="${v}" ${String(id === 'notas' ? +(c.notas !== false) : c[id]) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+      const op = (id, rot, os) => `<label>${rot}<select id="c-${id}" data-c="${id}" ${oc ? 'disabled' : ''}>${os.map(([v, t]) => `<option value="${v}" ${String(id === 'notas' ? +(c.notas !== false) : id === 'nivel' && !c.textos ? 'sem' : c[id]) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
       return `<div><h2>Sua apostila</h2><p class="sub" style="margin-top:8px">${ts.length} tópicos${n ? S.incluir ? `, simulado com ${n} questões, cartão-resposta e gabarito` : ', sem o simulado' : ', sem simulado'}.</p></div>
       ${eErro('apostila')}
-      <div class="painel"><div class="opc">${op('papel', 'Papel', [['a4', 'A4 (21 × 29,7 cm)'], ['a5', 'A5 (14,8 × 21 cm)'], ['carta', 'Carta (21,6 × 27,9 cm)']])}${op('enc', 'Encadernação', [['espiral', 'Espiral ou wire-o'], ['colada', 'Lombada colada'], ['grampo', 'Grampo ou pasta'], ['nenhuma', 'Sem encadernação']])}${op('face', 'Impressão', [['duplex', 'Frente e verso'], ['simples', 'Só frente']])}${op('corpo', 'Tamanho da letra', [[10, 'Menor (10)'], [11, 'Normal (11)'], [12.5, 'Maior (12,5)']])}${sozinho() ? op('notas', 'Espaço para anotações', [['1', 'Com linhas para escrever'], ['0', 'Sem linhas']]) : op('nivel', 'Textos de estudo', Object.entries(NIVEL).map(([k, v]) => [k, `${v[0]}: ${v[1]} palavras por tópico`]).concat([['sem', 'Sem textos, só tópicos e links']]))}</div>
+      <div class="painel"><div class="opc">${op('papel', 'Papel', [['a4', 'A4 (21 × 29,7 cm)'], ['a5', 'A5 (14,8 × 21 cm)'], ['carta', 'Carta (21,6 × 27,9 cm)']])}${op('enc', 'Encadernação', [['espiral', 'Espiral ou wire-o'], ['colada', 'Lombada colada'], ['grampo', 'Grampo ou pasta'], ['nenhuma', 'Sem encadernação']])}${op('face', 'Impressão', [['duplex', 'Frente e verso'], ['simples', 'Só frente']])}${op('corpo', 'Tamanho da letra', [[10, 'Menor (10)'], [11, 'Normal (11)'], [12.5, 'Maior (12,5)']])}${op('nivel', 'Textos de estudo', Object.entries(NIVEL).map(([k, v]) => [k, sozinho() ? { resumo: 'Resumida: trechos curtos de leis e verbetes', padrao: 'Padrão', completa: 'Completa: trechos longos, com a lei junto' }[k] : `${v[0]}: ${v[1]} palavras por tópico`]).concat([['sem', 'Sem textos, só tópicos e links']]))}${sozinho() ? op('notas', 'Tópicos sem texto', [['1', 'Com linhas para escrever'], ['0', 'Sem linhas']]) : ''}</div>
       <p class="sub">Margem da encadernação: ${(mg.dentro / 10).toLocaleString('pt-BR')} cm. Margem de fora: ${(mg.fora / 10).toLocaleString('pt-BR')} cm.${c.face === 'duplex' ? ' Elas se alternam entre frente e verso, e cada matéria começa em uma página da direita.' : ''}</p></div>
       ${n ? `<label class="sim"><input type="checkbox" class="bola" id="inc2" ${S.incluir ? 'checked' : ''}>Incluir o simulado na apostila</label>` : ''}
       <div class="acoes"><button class="b ${pronto ? 's' : ''}" data-a="gerar" ${oc ? 'disabled' : ''}>${pronto ? 'Gerar de novo' : c.textos && !sozinho() && feitos && feitos < ts.length ? `Continuar (${feitos} de ${ts.length} textos prontos)` : 'Gerar apostila'}</button></div>
       ${pronto && !oc ? `<div class="acoes">${downloads ? '<button class="b" data-a="baixar" data-v="pdf">Baixar PDF</button><button class="b" data-a="baixar" data-v="epub">Baixar EPUB</button><button class="b" data-a="baixar" data-v="print">Imprimir</button>' : '<p class="aviso">Para salvar arquivos, abra este app no navegador ou no aplicativo do Claude, com a sua conta.</p>'}</div>${eErro('baixa')}${avisoOk ? `<p class="aviso" role="status">${esc(avisoOk)}</p>` : ''}
       <div class="prev"><div class="folhas" id="folhas"></div><div class="acoes"><button class="b s" data-a="folha" data-v="-1">Anterior</button><span id="n-folha"></span><button class="b s" data-a="folha" data-v="1">Próxima</button></div></div>` : ''}
-      ${sozinho() ? '<p class="sub">A apostila reúne os tópicos do edital, os links de estudo, o espaço para anotações e o simulado. O texto de cada tópico fica nos materiais indicados.</p>' : c.textos ? '<p class="sub">Os textos de estudo são escritos pelo Claude com consulta à internet. Confira leis e prazos na fonte oficial antes da prova.</p>' : ''}`;
+      ${sozinho() ? `${avisoTexto && pronto ? `<p class="aviso">${esc(avisoTexto)}</p>` : ''}<p class="sub">Os textos vêm de três fontes livres: resumos escritos para este app, leis no site oficial do Planalto e verbetes da Wikipédia, sempre com o crédito. Os resumos foram revistos em dezembro de 2026: confira leis e prazos na fonte oficial antes da prova.</p>` : c.textos ? '<p class="sub">Os textos de estudo são escritos pelo Claude com consulta à internet. Confira leis e prazos na fonte oficial antes da prova.</p>' : ''}`;
     }
   };
   let filtro = '', apaga = null, abertas = {};
@@ -609,9 +690,17 @@ ${ts.map((t, i) => `${i + 1}. ${t.t}`).join('\n')}`, { webSearch: true, parcial:
     $('#etapas [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
-  const leEdital = (onde, fn) => trabalho('edital', onde, async eu => { await fn(eu); vivo(eu); await analisa(eu); });
+  const leEdital = (onde, fn) => (escolhaDoc = ondeAbrir = null, trabalho)('edital', onde, async eu => { await fn(eu); vivo(eu); await analisa(eu); });
+  const leLink = u => leEdital('Abrindo o link', async eu => novo(await textoDoLink(u, eu), hostDe(u), u));
+  // PDFs que a pessoa tocou no navegador do aplicativo
+  window.arquivosDoNavegador = async j => {
+    const l = JSON.parse(j); if (!l.length) return; const fs = [];
+    for (const x of l) { const f = new File([await (await fetch('rede/' + x.id)).arrayBuffer()], x.nome && /\.\w{3,4}$/.test(x.nome) ? x.nome : (x.nome || 'documento') + '.pdf', { type: 'application/pdf' }); f.origem = x.url; fs.push(f); Android.esquece(x.id); }
+    if (passo === 'simulado' && S?.conteudo) provaDoArquivo(fs); else leEdital('Abrindo o arquivo', async eu => novo(await textoDoArquivo(fs[0], eu), fs[0].name, fs[0].origem));
+  };
   const doArquivo = f => f && leEdital('Abrindo o arquivo', async eu => novo(await textoDoArquivo(f, eu), f.name));
   const ACAO = {
+    doc: v => leLink(escolhaDoc[v].url), navega: v => Android.navega(v || ondeAbrir),
     ir: v => { avisoOk = ''; vai(v); }, parar: () => job?.ctl.abort(), abrir: v => abre(v), cargo: v => S.conteudo && S.cargo === +v ? vai('conteudo') : lerConteudo(+v),
     apagar: async v => { if (apaga !== v) { apaga = v; return desenha(); } apaga = null; const x = salvos.find(s => s.id === v); salvos = salvos.filter(s => s.id !== v); if (S?.id === v) { clearTimeout(tSalva); S = null; } desenha(); try { for (let i = 0; i < (x.n || 0); i++) await base.doc(v).collection('c').doc('p' + i).delete(); await base.doc(v).delete(); } catch { erro.edital = 'Não foi possível excluir. Tente de novo.'; salvos.unshift(x); desenha(); } },
     verlog: () => { logAviso = ''; desenhaLog(); $('#log').showModal(); $('#log').scrollTop = 0; }, fechalog: () => $('#log').close(),
@@ -642,7 +731,7 @@ ${ts.map((t, i) => `${i + 1}. ${t.t}`).join('\n')}`, { webSearch: true, parcial:
   $('#f-edital').addEventListener('submit', e => {
     e.preventDefault(); let u = $('#link').value.trim(); if (!u) return; if (!/^https?:/i.test(u)) u = 'https://' + u;
     if (!hostDe(u)) { erro.edital = 'Este link não parece válido.'; return desenha(); }
-    leEdital('Abrindo o link', async eu => novo(await textoDoLink(u, eu), hostDe(u), u));
+    leLink(u);
   });
   const solta = $('#solta');
   for (const [ev, on] of [['dragover', 1], ['dragleave', 0], ['drop', 0]]) solta.addEventListener(ev, e => { e.preventDefault(); solta.classList.toggle('em', !!on); if (ev === 'drop') doArquivo(e.dataTransfer.files[0]); });

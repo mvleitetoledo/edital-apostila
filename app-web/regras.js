@@ -13,7 +13,7 @@
     return v >= 3 ? m : null;
   }
   // junta palavras partidas no fim da linha e tira números de página soltos
-  const arruma = t => t.replace(/\f/g, '\n').replace(/([a-zà-ÿ])-\n(?=[a-zà-ÿ])/g, '$1').split('\n').map(l => l.trim()).filter(l => l && !/^(p[aá]gina\s*)?\d{1,3}$/i.test(l) && !/^https?:\/\/\S+$/.test(l));
+  const arruma = t => t.replace(/\f/g, '\n').replace(/([a-zà-ÿ])-\n+(?=[a-zà-ÿ])/g, '$1').split('\n').map(l => l.trim()).filter(l => l && !/^(p[aá]gina\s*)?\d{1,3}$/i.test(l) && !/^https?:\/\/\S+$/.test(l));
 
   // ---------- conteúdo programático ----------
   const SEC_BAS = /conhecimentos\s+(b[aá]sicos|gerais|comuns)|comum\s+a\s+todos|comuns\s+a\s+todos|m[oó]dulo\s+(i|1|b[aá]sico)\b|parte\s+geral/i, SEC_ESP = /conhecimentos?\s+espec[ií]ficos?|m[oó]dulo\s+(ii|2|espec)/i;
@@ -258,12 +258,16 @@
   const termos = s => [...new Set(palavras(s).split(' ').filter(w => w.length > 3 && !VAZIAS.has(w)).map(w => w.slice(0, 7)))];
   function apontar(texto, discs, cargo = '') {
     // em prova de outra profissão, os Conhecimentos Específicos só entram quando a semelhança é grande
-    const area = termos(cargo.split(':').pop()).filter(w => !/^(analist|tecnico|engenha|enghenh|auxilia|assiste|agente|profess|especia|medicin)$/.test(w)), topo = new Set(termos(texto.slice(0, 8000))), afim = !area.length || area.some(w => topo.has(w)), minEsp = afim ? 0.3 : 0.9;
-    const comQ = (texto.match(/(^|\n)\W*quest[aã]o\s+0*\d+/gi) || []).length >= 8, pos = []; let de = 0;
-    for (let n = 1; n <= 130; n++) {
-      const r = comQ ? new RegExp('(^|\\n)\\W*quest[aã]o\\s+0*' + n + '\\b[^\\n]*\\n(?:\\s*\\(?(?:correta|gabarito)[^\\n]*\\n)?', 'gi') : new RegExp('(^|\\n)[\\s*#]*0*' + n + '\\s*\\\\?[.)|–-][\\s*|]*(?=["“(\\[A-ZÀ-Ý])', 'g'); r.lastIndex = de;
-      let m; while ((m = r.exec(texto)) && !comQ && !/\(?[A-Ea-e]\s*[).]\s/.test(texto.slice(m.index, m.index + 3500))) { } if (!m || (pos.length && m.index - de > 12000)) { if (n > 3 && !pos.length) break; continue; }
-      pos.push([n, m.index, m.index + m[0].length]); de = m.index + m[0].length;
+    const area = termos(cargo.split(':').pop()).filter(w => !COMUNS.test(w)), topo = new Set(termos(texto.slice(0, 8000))), afim = !area.length || area.some(w => topo.has(w)), minEsp = afim ? 0.3 : 0.9;
+    // o número pode vir como "Questão 12", "12." ou sozinho na linha: fica a forma que acha mais questões em sequência
+    const formas = [n => '(^|\\n)\\W*quest[aã]o\\s+0*' + n + '\\b[^\\n]*\\n(?:\\s*\\(?(?:correta|gabarito)[^\\n]*\\n)?', n => '(^|\\n)[\\s*#]*0*' + n + '\\s*\\\\?[.)|–-][\\s*|]*(?=["“‘\'(\\[A-ZÀ-Ý])', n => '(^|\\n)[\\s*#]*0*' + n + '[ \\t]*\\n\\s*(?=["“‘\'(\\[A-ZÀ-Ý])', n => '(^|\\n)[ \\t]*0*' + n + '[ \\t]+(?=["“‘\'(\\[A-ZÀ-Ý])'];
+    let pos = []; for (const [k, f] of formas.entries()) {
+      const ps = []; let de = 0; for (let n = 1; n <= 130; n++) {
+        const r = new RegExp(f(n), k ? 'g' : 'gi'); r.lastIndex = de; let m;
+        while ((m = r.exec(texto)) && k && !/(^|[\s(])[A-Ea-e]\s*[).]\s|\n[ \t]*B[ \t]+\S[^]*\n[ \t]*C[ \t]+\S/.test(texto.slice(m.index + m[0].length, m.index + 3500))) { } if (!m || (ps.length && m.index - de > 12000)) { if (n > 3 && !ps.length) break; continue; }
+        ps.push([n, m.index, m.index + m[0].length]); de = m.index + m[0].length;
+      }
+      if (ps.length > pos.length * (k === 3 ? 1.5 : 1.15)) pos = ps; if (!k && ps.length >= 8) break;
     }
     // seções da prova ("Língua Portuguesa", "Conhecimentos Específicos") dizem a matéria
     const secoes = []; { let k = 0; for (const l of texto.split('\n')) { const x = palavras(l.replace(/[#*|]/g, ' ')); if (x && x.length < 90) discs.forEach((d, i) => { const n = palavras(d.nome); if (x === n || (x.length < n.length + 12 && x.startsWith(n)) || (n.startsWith('conhecimentos especificos') && x.startsWith('conhecimentos especificos'))) secoes.push([k, i]); }); if (/^\W*(conhecimentos gerais|conhecimentos b[aá]sicos)\W*$/i.test(l)) secoes.push([k, -1]); else if (x && x.length < 60 && !secoes.some(s => s[0] === k) && l.trim().split(/\s+/).length < 8 && !/[.:;,?]$/.test(l.trim()) && /^[#\s*]*[A-ZÀ-Ý]/.test(l)) { const w = termos(x), i = discs.findIndex(d => { const y = termos(d.nome); return w.length && y.length && w.every(z => y.includes(z)); }); if (i >= 0 && (w.length > 1 || termos(discs[i].nome).length < 3)) secoes.push([k, i]); }
@@ -279,14 +283,93 @@
     }
     pos.forEach(([n, a, b], i) => {
       let s = texto.slice(b, pos[i + 1]?.[1] ?? b + 3000); const corte = s.search(/\n\W*(aten[cç][aã]o\s*:|instru[cç][aã]o\s*:|(leia )?o texto (seguinte|a seguir)|as quest[oõ]es)/i); if (corte > 60) s = s.slice(0, corte);
+      { const u = [...s.matchAll(/\n[\s*]*(?:\(?[C-Ec-e]\s*[).][^\n]|[DE][ \t]+\S)/g)].at(-1), v = u ? s.slice(u.index + 3).search(/\S[^\n]*\n\s*(?:\n|\d{1,3}\s*\n)/) : -1; if (v >= 0) { const r = s.slice(u.index + 3 + v), x = r.search(/\n\s*(?:\n|\d{1,3}\s*\n)/); s = s.slice(0, u.index + 3 + v + x); } } // rodapé da página depois da última alternativa
       const w = s.trim().split(/\s+/); if (w.length < 8) return; const sec = secoes.filter(x => x[0] < a).at(-1)?.[1] ?? -1; // -2: matéria que não está no edital; só vale se o assunto bater mesmo com um tópico
       const q = new Set(termos(s)); let m = null;
       TT.forEach((ts, d) => { if (sec >= 0 ? d !== sec : sec === -2 && /portugu|racioc|matem/i.test(discs[d].nome)) return; ts.forEach((x, t) => { const v = nota(x, q); if (!m || v > m.v) m = { d, t, v }; }); });
       if (!m || m.v < (sec === -2 ? 0.9 : sec < 0 ? 0.75 : /espec[ií]fic/i.test(discs[sec].nome) ? minEsp : 0)) return;
-      const g = texto.slice(a, b + s.length).match(/\((?:correta|gabarito|resposta)\s*:\s*([A-E])\)/i)?.[1], tb = bases.findIndex(x => n >= x[0] && n <= x[1]);
+      if (alheia(s, discs[m.d].topicos[m.t].t)) return; const g = texto.slice(a, b + s.length).match(/\((?:correta|gabarito|resposta)\s*:\s*([A-E])\)/i)?.[1], tb = bases.findIndex(x => n >= x[0] && n <= x[1]);
       linhas.push({ n, d: m.d, t: m.t, aprox: m.v < 0.45, ini: w.slice(0, 8).join(' '), fim: w.slice(-7).join(' '), gab: g || null, tx: tb >= 0 ? tb + 1 : null });
     });
     return linhas;
   }
-  window.Regras = { posicoes, vagasNasTabelas, lerEdital, conteudoDoCargo, lerConteudo, conteudoColado, apontar, termos, achaBanca, titulo };
+  const COMUNS = /^(analist|tecnico|engenha|enghenh|auxilia|assiste|agente|profess|especia|medicin)$/;
+  // Norma própria de outro órgão ("Código de Ética do IBAMA", "Lei Municipal n.º 10") só interessa se o edital também a cita
+  const alheia = (s, topico) => { const m = s.match(/regimento interno|\bportaria\b|\bresolu[cç][aã]o (?:n|conjunta|tj|tr[et])|lei org[aâ]nica|lei (?:complementar )?(?:estadual|municipal|distrital)|estatuto dos servidores|(?:c[oó]digo de (?:conduta|[eé]tica)[^.;]{0,60}|citado c[oó]digo de [eé]tica )\bd[ao] [A-Z]{3,}/i); return !!m && (/^c/i.test(m[0]) ? /\bd[ao] [A-Z]{3,}$/.test(m[0]) : true) && !palavras(topico).includes(palavras(m[0]).split(' ').slice(0, 2).join(' ')); };
+  // Provas de certo ou errado: "julgue os itens" seguido de itens numerados. O comando e a situação descrita vão junto com cada item
+  function apontarCE(texto, discs, cargo = '', nome = '') {
+    const area = termos(cargo.split(':').pop()).filter(w => !COMUNS.test(w)), topo = new Set(termos(nome || texto.slice(0, 6000))), espec = texto.search(/conhecimentos espec[ií]ficos\s*(--|\n)/i), afim = !area.length || area.some(w => topo.has(w));
+    const TT = discs.map(d => d.topicos.map(t => termos(t.t))), freq = {}; TT.flat().flat().forEach(w => freq[w] = (freq[w] || 0) + 1);
+    const nota = (w, q) => w.reduce((s, x) => s + (q.has(x) ? 1 / Math.sqrt(freq[x]) : 0), 0) / Math.sqrt(Math.max(1, w.length));
+    const pt = discs.findIndex(d => /portugu/i.test(d.nome)), linhas = [], pos = []; let de = 0;
+    for (let n = 1; n <= 200; n++) { const r = new RegExp('(^|\\n)[ \\t|]*' + n + '[ \\t]+(?=["“‘(]?[A-ZÀ-Ý])', 'g'); r.lastIndex = de; const m = r.exec(texto); if (!m || pos.length && m.index - de > 9000) continue; if (!pos.length && !/julgue/i.test(texto.slice(Math.max(0, m.index - 900), m.index))) continue; pos.push([n, m.index, m.index + m[0].length]); de = m.index + m[0].length; }
+    let grupo = null, fimAnt = 0, tb = 0; const limpo = x => x.replace(/\n[^\n]*(?:cebraspe|cespe)[^\n]*(?=\n|$)/gi, '\n').replace(/(^|\n)\s*(?:espaço livre|rascunho)\s*(?=\n|$)/gi, '\n'), pal = x => x.trim().split(/\s+/);
+    pos.forEach(([n, a, b], i) => {
+      const antes = texto.slice(fimAnt, a), j = [...antes.matchAll(/julgue/gi)].at(-1);
+      if (j || !i) { // novo grupo: separa o comando (último parágrafo) da situação descrita antes dele
+        grupo = null; let x = i ? antes : antes.slice(-9000); if (!i) { const k = [...x.matchAll(/provas? objetivas?\s*--|conhecimentos (?:b[aá]sicos|gerais)\s*(?:--|\n)|\n\s*\W*l[ií]ngua portuguesa\W*\n/gi)].at(-1); if (k) x = x.slice(k.index + k[0].length); } const ps = limpo(x).split(/\n\s*\n/).map(p => p.replace(/\s+/g, ' ').trim()).filter(p => p && !(!i && /^[•-]?\s*(?:cada um dos itens|nos itens que|eventuais espa|em sua|ao receber)|folha de respostas/i.test(p)) && !/^\W*(?:conhecimentos (?:espec|b[aá]s|gerais)[^.]*|provas? objetivas?|texto \w+)\W*$/i.test(p)); const k = ps.findLastIndex(p => /julgue/i.test(p));
+        if (k >= 0) { let cmd = ps[k].replace(/^\W*conhecimentos (?:espec[ií]ficos|b[aá]sicos|gerais)\s*-*\s*/i, '').replace(/^\W*(?:l[ií]ngua portuguesa|provas? objetivas?)\s*--\s*/i, ''); let sit = ps.slice(0, k).filter(p => p.length > 40 || /^[A-Z]:|^•/.test(p)).join('\n'); if (cmd.length > 700) { const c = cmd.search(/[^.!?]*julgue/i); sit += '\n' + cmd.slice(0, c); cmd = cmd.slice(c).trim(); }
+          const precisa = /situa[cç][aã]o|precedente|anterior|text|apresentad|acima|proposi|figura|tabela|gr[aá]fic|hipot[eé]tic|informa[cç][oõ]es|nesse caso|caso/i.test(cmd); grupo = { cmd, tx: null, cai: (cmd.match(/julgue/gi) || []).length > 1 || precisa && (sit.length < 120 || !i && sit.length < 400) || /figura|gr[aá]fico|tabela|imagem|mapa/i.test(cmd) };
+          if ((precisa || sit.length > 80) && !grupo.cai) { const w = pal(sit); grupo.tx = ++tb; linhas.push({ tb, texto: sit, ini: w.slice(0, 8).join(' '), fim: w.slice(-8).join(' ') }); } }
+      }
+      let s = texto.slice(b, pos[i + 1]?.[1] ?? b + 900); const br = s.search(/\n\s*\n/), jul = /julgue/i.test(s); if (br > 0) s = s.slice(0, br);
+      const cola = s.match(/[.!?”"]\s*\n(?=(?:Julgue|Com |Considerando|Acerca|A respeito|A partir|A propósito|No |Na |Nos |Nas |Em |À |Ao |Quanto|Sobre|Tendo|De acordo|Relativ|Ainda|Segundo|Conforme|Ante)[^.!?]*julgue)/); if (cola) s = s.slice(0, cola.index + 1); fimAnt = b + s.length; if (cola && /situa[cç][aã]o|hipot|precedente|caso|text/i.test(texto.slice(fimAnt, fimAnt + 260))) return;
+      if (!grupo || grupo.cai || !cola && jul && br < 0 || /\bfigura|\bgr[aá]fico|\btabela/i.test(s) || (s.match(/\b(?:the|of|and|is|to|los|las|el|una)\b/g) || []).length > 2 || s.length < 40 || s.length > 900 || !/[.!?”"»)]\s*$/.test(s) || / \| /.test(s) || /\b(?:a seguir|seguinte)\b(?!.*[:“])/.test(s)) return;
+      const q = new Set(termos(s)), c = new Set(termos(grupo.cmd)), ling = pt >= 0 && /ideias|lingu[ií]stic|gramatica|sentidos|textua/i.test(grupo.cmd) && grupo.tx; let m = null;
+      TT.forEach((ts, d) => { if (ling ? d !== pt : d === pt) return; ts.forEach((x, k) => { const v = nota(x, q) + nota(x, c); if (!m || v > m.v) m = { d, t: k, v }; }); });
+      if (!m || !ling && m.v < (!afim && (espec >= 0 && a > espec || /espec[ií]fic/i.test(discs[m.d].nome)) ? 1.4 : 0.75)) return; if (alheia(s + ' ' + grupo.cmd, discs[m.d].topicos[m.t].t)) return;
+      const w = pal(s); linhas.push({ n, d: m.d, t: m.t, aprox: m.v < 0.6, ini: w.slice(0, 8).join(' '), fim: w.slice(-7).join(' '), gab: null, tx: grupo.tx, comando: grupo.cmd });
+    });
+    return linhas;
+  }
+  // ---------- gabarito ----------
+  // Um arquivo de gabarito pode ter vários cargos e vários tipos de prova. Só vale o quadro que é com certeza o da prova; na dúvida, fica sem gabarito
+  const LETRA = '[A-EX*#]|ANULAD[AO]|NUL[AO]|anulad[ao]', normaLetra = l => /^[A-E]$/.test(l) ? l : 'X';
+  function quadros(txt) {
+    const ls = txt.split(/[\n\f]+/).map(l => l.replace(/\s+/g, ' ').trim()).map(l => /^(?:[a-ex*] ){7,}[a-ex*]$/.test(l) ? l.toUpperCase() : /^(?:\d{1,3}[A-EX*] ?)+$/.test(l) ? l.replace(/(\d)([A-EX*])/g, '$1 $2') : l).filter(Boolean), out = []; let cab = [], atual = [], nums = null, solto = null, respondeu = false;
+    const novo = (k, rot) => { const b = { cab: rot, mapa: {}, coluna: k }; out.push(b); return b; };
+    const poe = (k, n, l, cols) => {
+      if (n < 1 || n > 200) return; let b = atual[k];
+      if (!b || b.mapa[n] || cols !== atual.cols) { if (!respondeu && b && cols === atual.cols && b.mapa[n]) { /* mesmo cabeçalho, outro quadro */ } if (cols !== atual.cols) atual = Object.assign([], { cols }); const nomes = cols > 1 ? [...cab].reverse().map(c => c.split(/ \| |\s(?=\d{3} - )/)).find(c => c.length === cols) : null; b = atual[k] = novo(k, nomes ? [nomes[k]] : cols > 1 ? [] : cab.slice(-8)); }
+      b.mapa[n] = normaLetra(l); respondeu = true;
+    };
+    for (let i = 0; i < ls.length; i++) {
+      const l = ls[i];
+      if (nums) { // linha de respostas embaixo da linha de números
+        const v = l.replace(/\|/g, ' ').trim().split(/\s+/), r = v.slice(-nums.length); if (v.length >= nums.length && r.every(x => new RegExp(`^(?:${LETRA}|0|-)$`).test(x)) && v.slice(0, -nums.length).every(x => !/^\d+$/.test(x))) { nums.forEach((n, k) => /^[0-]$/.test(r[k]) || poe(0, n, r[k], 1)); nums = null; cab = []; continue; }
+        if (!/\d/.test(l) && l.length < 60) { cab.push(l); continue; } nums = null;
+      }
+      const v = l.replace(/\|/g, ' ').trim().split(/\s+/), num = []; for (let k = v.length - 1; k >= 0 && /^\d{1,3}$/.test(v[k]); k--) num.unshift(+v[k]); const uteis = num.filter(n => n);
+      if (uteis.length >= 2 && uteis.every((n, k) => !k || n === uteis[k - 1] + 1) && v.slice(0, v.length - num.length).every(x => !/\d/.test(x))) { nums = num; continue; }
+      if (/^\d{1,3}$/.test(l)) { solto = +l; continue; } if (solto && new RegExp(`^(?:${LETRA})$`).test(l)) { poe(0, solto, l, 1); solto = null; cab = []; continue; } solto = null;
+      const ps = [...l.matchAll(new RegExp(`(?:^|[\\s|])0*(\\d{1,3})(?:\\s*[-–.:)|]\\s*|\\s+)+(${LETRA})(?=$|[\\s|,;])`, 'g'))].map(m => [+m[1], m[2]]), resto = l.replace(new RegExp(`(?:^|[\\s|])0*\\d{1,3}(?:\\s*[-–.:)|]\\s*|\\s+)+(?:${LETRA})(?=$|[\\s|,;])`, 'g'), '');
+      if (ps.length && (ps.length > 1 || resto.length < 40) && !/tipo|quest[aã]o \d+ tipo/i.test(l)) { const rep = ps.filter(p => p[0] === ps[0][0]).length; const vezes = {}, larg = Math.max(...ps.map(p => ps.filter(x => x[0] === p[0]).length)); if (rep > 1 && rep === ps.length) ps.forEach((p, k) => poe(k, p[0], p[1], rep)); else if (larg > 1) { if (atual.vistos && atual.cols === larg && ps.some(p => atual[0]?.mapa[p[0]])) atual = Object.assign([], { cols: 0 }); ps.forEach(p => { const k = vezes[p[0]] = (vezes[p[0]] ?? -1) + 1; if (ps.filter(x => x[0] === p[0]).length === larg) poe(k, p[0], p[1], larg); }); atual.vistos = true; } else ps.forEach(p => poe(0, p[0], p[1], 1)); cab = []; continue; }
+      if (respondeu && l.length < 160 && /tipo|vers[aã]o|cargo|c[oó]digo|gabarito \d|^\d{1,3}(\.\d+)? ?[-–.]? ?[A-ZÀ-Ý]{4}|^[A-Z]\d{2} - /i.test(l)) atual = Object.assign([], { cols: atual.cols }); // começou outro quadro
+      cab.push(l); respondeu = false;
+    }
+    // quadro que só repete o cargo no primeiro tipo herda o nome
+    let cargo = []; for (const b of out) { const x = b.cab.filter(c => /[a-zà-ý]{4}/i.test(c.replace(/tipo|vers[aã]o|branca|verde|amarela|azul|rosa|cinza|prova|gabarito|preliminar|definitivo/gi, ''))); if (x.length) cargo = x; else b.cab = [...cargo, ...b.cab]; }
+    return out.filter(b => Object.keys(b.mapa).length >= 5);
+  }
+  const tipoDe = t => { const m = t.match(/(?:^|\n|[-–] )\W*prova\s*:?\s*(?:tipo\s*)?[“"']?0*(\d|[A-DX-Z])\W*(?=\n|$|\(data)/im) || t.match(/(?:tipo(?:\s+de)?(?:\s+(?:gabarito|prova))?|vers[aã]o|gabarito|modelo)\s*:?\s*[-–−]?\s*[“"']?0*(\d{1,2}|[A-D])(?=\b|tipo)(?!\s*(?:\/|de\s+\d|quest))/i); return m ? m[1].toUpperCase() : null; };
+  function gabarito(txt, prova, nome) {
+    // caderno já respondido: "Questão 01 (Correta: D)"
+    const resp = [...txt.matchAll(/quest[aã]o\s+0*(\d{1,3})\b[^\n(]{0,40}\s*\(?\s*(?:correta|gabarito|resposta)\s*:\s*([A-E]|anulada)\b/gi)]; if (resp.length >= 5) return Object.fromEntries(resp.map(x => [x[1], x[2].length > 1 ? 'X' : x[2].toUpperCase()]));
+    let qs = quadros(txt); if (!qs.length) return null; const capa = prova.slice(0, 4500), t0i = tipoDe(capa.replace(/quadro.*gabarito/gi, '')) || (prova.match(/tipo\s*[“"']?0*([1-9A-D])[”"']?\s*[-–|]\s*[^\n]{0,40}p[aá]gina/i) || capa.match(/tipo de prova\s*\n[^]{0,420}?(?:\s|\|)([1-4])\s*(?:\||\n)/i) || capa.match(/c[oó]digo da prova[^]{0,120}?\b[A-Z]\d{2}\s+([W-Z])\b/i) || [])[1]?.toUpperCase() || null, quem = new Set(palavras(nome + ' ' + capa.slice(0, 1800)).split(' ').filter(w => w.length > 3)), noNome = new Set(palavras(nome).split(' ').filter(w => w.length > 3));
+    const vazias = new Set('concurso publico prova objetiva gabarito definitivo preliminar oficial edital cargo cargos nivel superior medio aplicacao aplicada tipo questao questoes conhecimentos resposta respostas provas para data publicacao divulgacao branca branco verde amarela amarelo azul rosa cinza laranja'.split(' '));
+    const ORGAO = /^(tribunal|prefeitura|c[aâ]mara|minist[eé]rio|governo|estado|munic[ií]pio|secretaria|universidade|conselho|funda[cç]|instituto|companhia|empresa|concurso|edital|gabarito|banco)/i;
+    const nota = b => { let mx = 0; if (b.cab.some(c => (c.match(/\b\d{2,3} ?[-–] ?[A-ZÀ-Ý]/g) || []).length > 1)) return 0; for (const c of b.cab) { if (qs.length > 1 && ORGAO.test(c.trim())) continue; const cod = c.match(/\b([A-Z]{1,2}\d{2}|\d+_\w+_\w+|[A-Z]+_\d+)\b/)?.[1]; if (cod && new RegExp(`['’‘"\\s(]${cod}['’"\\s),]`).test(capa)) return 9; const w = [...new Set(palavras(c).split(' ').filter(x => x.length > 3 && !vazias.has(x) && !/^\d+$/.test(x)))]; if (!w.length) continue; const a = w.filter(x => quem.has(x)).length, n = w.filter(x => noNome.has(x)).length; mx = Math.max(mx, a ? a / w.length + 0.1 * a + 0.2 * n / w.length : 0); } return mx; };
+    qs = qs.map(b => ({ ...b, tipo: tipoDe(b.cab.join(' \n ')) })); const tipos = new Set(qs.map(b => b.tipo).filter(Boolean));
+    const t0 = t0i && !tipos.has(t0i) && /^[A-D]$/.test(t0i) && [...tipos].some(x => /^\d$/.test(x)) ? String('ABCD'.indexOf(t0i) + 1) : t0i; if (t0 && tipos.has(t0)) qs = qs.filter(b => b.tipo === t0); else if (tipos.size > 1 || t0 && t0 !== '1' && tipos.size === 1) return null;
+    if (qs.length > 2) { const c = {}; for (const b of qs) for (const w of new Set(palavras(b.cab.join(' ')).split(' '))) c[w] = (c[w] || 0) + 1; for (const w in c) if (c[w] > qs.length / 2) vazias.add(w); }
+    for (const b of qs) b.nota = nota(b);
+    const mx = Math.max(...qs.map(b => b.nota)); const combina = l => l.every((b, i) => l.every((c, j) => j <= i || Object.keys(b.mapa).every(k => !c.mapa[k] || c.mapa[k] === b.mapa[k]))); let bons = combina(qs) ? qs : mx >= 0.7 ? qs.filter(b => b.nota >= mx - 0.001) : [];
+    // conhecimentos básicos em um quadro e específicos em outro
+    const n = b => Object.keys(b.mapa).map(Number); if (bons.length > 1 && combina(bons)) bons = [{ mapa: Object.assign({}, ...bons.map(b => b.mapa)) }];
+    if (!bons.length || bons.some(b => JSON.stringify(b.mapa) !== JSON.stringify(bons[0].mapa))) return null;
+    const m = { ...bons[0].mapa }, min = Math.min(...Object.keys(m).map(Number)); if (min > 1) { const antes = qs.filter(b => Math.max(...n(b)) < min && b.mapa[1]); if (antes.length === 1) Object.assign(m, antes[0].mapa); }
+    return m;
+  }
+
+  window.Regras = { apontarCE, gabarito, quadros, posicoes, vagasNasTabelas, lerEdital, conteudoDoCargo, lerConteudo, conteudoColado, apontar, termos, achaBanca, titulo };
 })();
