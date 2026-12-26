@@ -10,7 +10,10 @@ liga() { local p; p=$(adb shell pidof $PACOTE | tr -d '\r'); adb forward tcp:933
 liga
 node testes/aparelho.mjs usa
 sleep 3; adb exec-out screencap -p > telas/4-salvar.png
-adb shell uiautomator dump /sdcard/t.xml >/dev/null; adb pull /sdcard/t.xml telas/salvar.xml >/dev/null
+for _ in $(seq 1 15); do # a tela de salvar pode demorar a abrir
+  adb shell uiautomator dump /sdcard/t.xml >/dev/null || true; adb pull /sdcard/t.xml telas/salvar.xml >/dev/null || true
+  grep -qiE 'text="(save|salvar)"' telas/salvar.xml && break; sleep 2
+done
 XY=$(python3 - <<'P'
 import re
 x=open('telas/salvar.xml',encoding='utf-8').read()
