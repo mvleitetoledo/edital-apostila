@@ -11,3 +11,16 @@ const p = `Língua Portuguesa\n\n` + [1, 2, 3, 4].map(n => `${n}. Assinale a fra
 const ds = c.disciplinas.map((d, di) => ({ ...d, di, topicos: d.topicos.map(t => ({ t })) }));
 assert.equal(Motor.montar(Regras.apontar(p, ds), p, ds, { ce: false, fonte: 'teste', url: '', gab: '' }).boas.length, 4);
 console.log('Leitura por regras: ok');
+// provas: gabarito com vários cargos e tipos, número sozinho na linha, certo ou errado
+for (const f of ['textos', 'estudo', 'provas']) (0, eval)(le(new URL(`../app-web/${f}.js`, import.meta.url), 'utf8'));
+const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i + 1)), letra = (n, k) => 'ABCDE'[(n * k) % 5];
+const gab = ['Analista', 'Técnico'].map((c, i) => [1, 2].map(t => `${c} de Informática\nPROVA ${t}\n${seq(20, n => n).join(' ')}\n${seq(20, n => letra(n, i * 2 + t)).join(' ')}`).join('\n')).join('\n');
+const m = Regras.gabarito(gab, 'Concurso\nTÉCNICO DE INFORMÁTICA\nPROVA 2\n', 'tecnico de informatica'); assert.equal(m[1], letra(1, 4)); assert.equal(m[7], letra(7, 4));
+assert.equal(Regras.gabarito(gab, 'Concurso\nTÉCNICO DE INFORMÁTICA\n', 'tecnico de informatica'), null); // sem saber o tipo, não arrisca
+const soNumero = 'Língua Portuguesa\n' + seq(6, n => `${n}\nAssinale a frase em que o emprego da crase está correto na situação ${n}.\n(A) opção um\n(B) opção dois\n(C) opção três\n(D) opção quatro\n(E) opção cinco\n`).join('\nBANCA Página 3\n\n');
+const q = Motor.montar(Regras.apontar(soNumero, ds), soNumero, ds, { ce: false, fonte: 'teste', url: '', gab: '' }).boas; assert.equal(q.length, 6); assert.ok(q.every(x => x.alts.length === 5 && x.alts[4] === 'opção cinco'));
+const ceTxt = 'A respeito do emprego da crase e da ortografia, julgue os itens a seguir.\n' + seq(6, n => `${n} O emprego do sinal indicativo de crase é obrigatório na situação de número ${n} descrita na gramática.`).join('\n') + '\n\nCom relação à crase, julgue os próximos itens.\n7 O emprego do sinal indicativo de crase é facultativo antes de nomes próprios femininos.\n';
+const dsCE = [{ nome: 'Gramática', di: 0, topicos: [{ t: 'Emprego do sinal indicativo de crase' }] }], ce = Motor.montar(Regras.apontarCE(ceTxt, dsCE), ceTxt, dsCE, { ce: true, fonte: 'teste', url: '', gab: '', mapa: { 7: 'C' } }).boas;
+assert.equal(ce.length, 7); assert.match(ce[6].enunciado, /^Com relação à crase, julgue os próximos itens\.\nO emprego/); assert.equal(ce[6].gab, 'C');
+const l = Provas.lista(['Cebraspe'], 'Agente Administrativo', 'Médio', ['Língua Portuguesa'], true); assert.ok(l.length > 20 && l.every(p => /^https:\/\/arquivos\.qconcursos\.com\/prova\/arquivo_prova\/\d+\/cespe.*-prova\.pdf$/.test(p.url)));
+console.log('Provas e gabaritos: ok');

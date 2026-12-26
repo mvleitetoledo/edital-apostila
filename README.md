@@ -2,11 +2,11 @@
 
 Aplicativo de Android para quem estuda para concurso público. Você envia o edital, escolhe o cargo, vê o que estudar com materiais gratuitos, monta um simulado com provas anteriores e gera a apostila em PDF ou EPUB.
 
-Funciona sem conta, sem assinatura de IA e sem internet. O aplicativo nem pede permissão de acesso à internet: os links de estudo abrem no navegador.
+Funciona sem conta e sem assinatura de IA. A leitura é feita no próprio aparelho. A internet só é usada para baixar documentos públicos: o edital do link, as provas da banca e os textos de estudo.
 
 ## Instalar
 
-1. No celular, toque em [baixar edital-apostila.apk](https://github.com/mvleitetoledo/edital-apostila/raw/main/instalar/edital-apostila.apk) (versão 1.0).
+1. No celular, toque em [baixar edital-apostila.apk](https://github.com/mvleitetoledo/edital-apostila/raw/main/instalar/edital-apostila.apk) (versão 1.1).
 2. Abra o arquivo baixado. Se o Android avisar, permita a instalação por esse navegador.
 3. Para atualizar, instale a versão nova por cima. Os estudos continuam salvos.
 
@@ -14,16 +14,18 @@ Precisa de Android 8 ou mais novo, com o Android System WebView atualizado pela 
 
 ## O que o aplicativo faz
 
-- **Edital:** lê PDF, Word ou texto e mostra a banca, as datas e os cargos. Dá para corrigir o que for lido errado.
-- **Conteúdo:** separa as matérias e os tópicos do cargo e indica materiais gratuitos. Quando não há um no catálogo, abre uma pesquisa em sites públicos.
-- **Simulado:** usa só questões reais, tiradas das provas em PDF que você adicionar. Nunca inventa questões.
-- **Apostila:** gera PDF ou EPUB com sumário, espaço para anotações, margem de encadernação, cartão-resposta e gabarito.
+- **Edital:** lê PDF, Word, texto ou link, inclusive documento escaneado. Mostra banca, datas, benefícios e, em cada cargo, vagas e salário. Dá para corrigir o que for lido errado.
+- **Conteúdo:** separa as matérias e os tópicos do cargo em lista e indica um material gratuito para cada um. Quando não há um no catálogo, abre uma pesquisa em sites públicos.
+- **Simulado:** baixa provas públicas da mesma banca e junta poucas questões de cada uma até completar o número de questões do edital. Cada questão leva a fonte. Nunca inventa questões. Também dá para adicionar provas em PDF.
+- **Apostila:** traz textos de estudo (resumos próprios, leis do Planalto e verbetes da Wikipédia, com o crédito), simulado, cartão-resposta e gabarito. Sai em PDF, em EPUB ou direto para a impressora, com margem de encadernação.
 
 ## Limites
 
-- PDFs escaneados, que são só imagem, não são lidos.
 - A leitura é automática e pode errar. Confira os dados no edital oficial.
-- Não há provas dentro do aplicativo, porque muitas bancas proíbem a divulgação. Respeite as regras da banca ao usar as provas.
+- O aplicativo conhece mais de 360 provas de cerca de 35 bancas. Para as outras, abre o site de provas dentro do aplicativo e lê o PDF que você tocar.
+- Algumas questões ficam sem gabarito, quando o arquivo da banca não deixa claro qual é o da prova. Elas aparecem assim no gabarito final.
+- Em editais escaneados com pouca definição, parte dos dados pode não ser lida.
+- Não há provas dentro do aplicativo, porque muitas bancas proíbem a divulgação. Use as questões só para o seu estudo e respeite as regras da banca.
 
 Este é um aplicativo independente, sem vínculo com órgãos públicos nem com bancas. Veja a [política de privacidade](PRIVACIDADE.md).
 

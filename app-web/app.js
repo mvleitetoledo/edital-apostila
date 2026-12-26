@@ -106,7 +106,7 @@
   // Baixa o PDF original (1 crédito) e lê no aparelho; se não der, pede o texto pronto (1 crédito por página)
   // No aplicativo: baixa o endereço. Se for uma página, procura nela o PDF do edital; na dúvida, mostra os documentos para a pessoa escolher
   let escolhaDoc = null, ondeAbrir = null;
-  const notaDoc = l => { const x = palavras(l.texto + ' ' + decodeURIComponent(l.url.split('/').slice(-2).join(' ').replace(/%(?![\dA-F]{2})/gi, '')).replace(/[-_.+]/g, ' ')), arq = /\.pdf($|[?#])/i.test(l.url); return (/\bedita(l|is)\b/.test(x) ? 5 : 0) + (/abertura|normativo|regulament|completo|inscric/.test(x) ? 4 : 0) + (arq ? 3 : 0) + (/anexo|conteudo program/.test(x) ? 1 : 0) - (/retific|errata|resultado|convoca|gabarito|homolog|isenc|caderno|\bprovas?\b|local de|classifica|prorrog|comunicad|aviso|recurso|nomea|cronograma/.test(x) ? 6 : 0); };
+  const notaDoc = l => { const x = palavras(l.texto + ' ' + decodeURIComponent(l.url.split('/').slice(-2).join(' ').replace(/%(?![\dA-F]{2})/gi, '')).replace(/[-_.+]/g, ' ')), arq = /\.pdf($|[?#])/i.test(l.url); return (/\bedita(l|is)\b/.test(x) ? 5 : 0) + (/abertura|normativo|inicio das inscric|regulament|completo|inscric/.test(x) ? 4 : 0) + (arq ? 3 : 0) + (/anexo|conteudo program/.test(x) ? 1 : 0) - (/retific|errata|resultado|convoca|gabarito|homolog|isenc|caderno|\bprovas?\b|local de|classifica|prorrog|deferid|candidat|lista |comunicad|aviso|recurso|nomea|cronograma/.test(x) ? 6 : 0); };
   async function abreDoc(url, eu, nivel = 0) {
     const g = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/); if (g) url = `https://drive.google.com/uc?export=download&id=${g[1]}`;
     ondeAbrir = url; const t0 = Date.now(); let r; try { r = await Rede.pega(url, eu.ctl.signal); } catch (e) { log('erro', 'Link não abriu', { site: hostDe(url), motivo: e?.rede || e?.code, detalhe: e?.detalhe }); throw e; }
@@ -596,10 +596,10 @@ ${ts.map((t, i) => `${i + 1}. ${t.t}`).join('\n')}`, { webSearch: true, parcial:
       status(tipo === 'epub' ? 'Montando o EPUB' : 'Preparando o arquivo'); let data, ext = 'pdf';
       if (tipo === 'epub') { await carrega('jszip/3.10.1/jszip.min.js'); data = await Saida.epub(modelo()); ext = 'epub'; }
       else data = tipo === 'print' ? (await monta(true)).blob : pronto.blob;
-      if (tipo === 'print' && window.Android?.imprime) { await mandaArquivo(nomeArq() + '.pdf', data); Android.imprime(S.cfg.papel, S.cfg.face !== 'simples'); log('arquivo', 'Tela de impressão aberta', { papel: S.cfg.papel }); ok = `Escolha a impressora na tela que abriu. Deixe o tamanho em 100%${S.cfg.face !== 'simples' ? ' e, se houver a opção, frente e verso virando na borda longa' : ''}.`; }
+      if (tipo === 'print' && window.Android?.imprime) { await mandaArquivo(nomeArq() + '.pdf', data); const abriu = new Promise(f => { window.arquivoSalvo = f; }); Android.imprime(S.cfg.papel, S.cfg.face !== 'simples'); if (await abriu !== 'ok') throw { code: 'impressao' }; log('arquivo', 'Tela de impressão aberta', { papel: S.cfg.papel }); ok = `Escolha a impressora na tela que abriu. Deixe o tamanho em 100%${S.cfg.face !== 'simples' ? ' e, se houver a opção, frente e verso virando na borda longa' : ''}.`; }
       else await downloads.save({ filename: nomeArq() + (tipo === 'print' ? '-impressao' : '') + '.' + ext, data });
       ok ||= tipo === 'print' ? `Arquivo de impressão salvo. Abra o PDF e imprima em tamanho real (100%, sem "ajustar à página")${S.cfg.face === 'duplex' ? ', frente e verso, virando na borda longa' : ', só frente'}.` : 'Arquivo salvo.';
-    } catch (e) { log('erro', 'Não salvou o arquivo ' + tipo, detalhe(e)); if (e?.code !== 'declined') erro.baixa = e?.code === 'host_unavailable' ? 'Este aplicativo não consegue salvar arquivos. Abra o app no navegador do celular ou no computador.' : 'Não foi possível salvar o arquivo. Tente de novo.'; }
+    } catch (e) { log('erro', 'Não salvou o arquivo ' + tipo, detalhe(e)); if (e?.code !== 'declined') erro.baixa = e?.code === 'host_unavailable' ? 'Este aplicativo não consegue salvar arquivos. Abra o app no navegador do celular ou no computador.' : e?.code === 'impressao' ? 'Não foi possível abrir a tela de impressão. Toque em Baixar PDF e imprima o arquivo.' : 'Não foi possível salvar o arquivo. Tente de novo.'; }
     status(''); avisoOk = ok; desenha();
   }
   let avisoOk = '';

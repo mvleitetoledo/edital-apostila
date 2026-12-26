@@ -24,9 +24,11 @@ adb exec-out screencap -p > telas/5-salvo.png
 node testes/aparelho.mjs salvou
 F=$(adb shell 'ls /sdcard/Download/*.pdf' | tr -d '\r' | head -1); adb pull "$F" telas/apostila.pdf
 test "$(head -c 5 telas/apostila.pdf)" = "%PDF-"
+node testes/aparelho.mjs imprime; sleep 8; adb exec-out screencap -p > telas/6-imprimir.png
+adb shell dumpsys activity activities | grep -q printspooler && echo 'Tela de impressão aberta'; adb shell input keyevent BACK; sleep 3
 # voltar: da etapa Apostila até sair do app
 adb shell input keyevent BACK; sleep 2; node testes/aparelho.mjs voltou
 adb shell am force-stop $PACOTE; adb shell cmd uimode night yes; sleep 1; adb shell am start -W -n $PACOTE/.Tela; sleep 6; liga
-node testes/aparelho.mjs reabre; sleep 1; adb exec-out screencap -p > telas/6-escuro.png
+node testes/aparelho.mjs reabre; sleep 1; adb exec-out screencap -p > telas/7-escuro.png
 if adb logcat -d | grep -A15 "FATAL EXCEPTION.*" | grep -q $PACOTE; then adb logcat -d | grep -A30 "FATAL EXCEPTION"; exit 1; fi
 echo "Aplicativo: tudo certo"
