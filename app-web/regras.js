@@ -19,13 +19,16 @@
   const SEC_BAS = /conhecimentos\s+(b[aá]sicos|gerais|comuns)|comum\s+a\s+todos|comuns\s+a\s+todos|m[oó]dulo\s+(i|1|b[aá]sico)\b|parte\s+geral/i, SEC_ESP = /conhecimentos?\s+espec[ií]ficos?|m[oó]dulo\s+(ii|2|espec)/i;
   const MATERIA = /l[ií]ngua\s|portugu[eê]s|matem[aá]tica|racioc[ií]nio|inform[aá]tica|direito|administra[cç][aã]o p|atualidades|[eé]tica|legisla[cç][aã]o|hist[oó]ria|geografia|ingl[eê]s|espanhol|sa[uú]de p|sus\b|estat[ií]stica|contabil|economia|arquivologia|reda[cç][aã]o|pedag|no[cç][oõ]es|conhecimentos|realidade|tecnologia da informa/i;
   function blocoConteudo(texto) {
-    const re = /(^|\n)[^\n]{0,60}conte[uú]dos?\s+program[aá]ticos?[^\n]{0,50}(?=\n)/gi; let m, melhor = null;
+    const re = /(^|\n)[^\n]{0,60}(?:conte[uú]dos?\s+program[aá]ticos?|objetos?\s+de\s+avalia[cç][aã]o)[^\n]{0,50}(?=\n)/gi; let m, melhor = null;
     while (m = re.exec(texto)) {
-      const lin = m[0].trim(); if (/[a-z]{3,}.*(consta|conforme|previst|deste edital|contido)/i.test(lin) || !maiusc(lin) && !/^(anexo|conte)/i.test(lin)) continue;
+      const lin = m[0].trim(); if (/[a-z]{3,}.*(consta|conforme|previst|deste edital|contido)/i.test(lin) || !maiusc(lin) && !/^(anexo|conte)/i.test(lin) || /^(do |dos )?objeto/i.test(lin) && !maiusc(lin)) continue;
       const a = m.index + m[0].length, resto = texto.slice(a), f = resto.slice(600).search(/\n[^\S\n]*ANEXO\s+[IVX\d]+\b/), b = f < 0 ? texto.length : a + 600 + f, s = texto.slice(a, b);
       const nota = (s.match(/portugu|racioc|constitui|inform[aá]tica|conhecimentos|legisla/gi) || []).length + Math.min(20, s.length / 2000); if (s.length > 800 && (!melhor || nota > melhor.nota)) melhor = { nota, s };
     }
     if (melhor) return melhor.s;
+    // anexo sem o título "conteúdo programático": vale o que tem mais nomes de matérias em linhas próprias
+    let mais = null; for (const s of texto.split(/\n(?=[^\S\n]*ANEXO\s+[IVX\d]+\b)/)) { const n = s.split('\n').filter(l => l.length < 90 && maiusc(l) && MATERIA.test(l) && !/\||[.;]\s*$/.test(l)).length; if (n >= 3 && s.length > 3000 && (!mais || n > mais.n)) mais = { n, s }; }
+    if (mais) return mais.s.replace(/^[^\n]*\n/, '');
     const p = texto.search(/\n[^\S\n]*(\d+[.)]?\s*)?L[IÍ]NGUA PORTUGUESA[^\n]{0,30}:?[^\n]*\n(?=[^\n]*(interpreta|ortografia|compreens))/i); return p < 0 ? '' : texto.slice(p);
   }
   // "1. Tema. 2. Outro tema" ou "Tema. Outro tema."
@@ -33,75 +36,221 @@
     t = t.replace(/\s+/g, ' ').trim(); if (!t) return [];
     const cortes = []; let n = 1, de = 0;
     for (;;) { const r = new RegExp('(^|[\\s.;])' + n + '\\s?[.)-]\\s*(?=[A-ZÀ-Ý"“(])', 'g'); r.lastIndex = de; const m = r.exec(t); if (!m || (n > 1 && m.index - de > 2500)) break; cortes.push([m.index, m.index + m[0].length]); de = m.index + m[0].length; n++; }
-    let ps = cortes.length >= 3 && cortes[0][0] < 200 ? cortes.map((c, i) => t.slice(c[1], cortes[i + 1]?.[0])) : t.split(/(?<!\b(?:n|art|arts|inc|dr|sr|etc|ex|cf|p|pág|fls|al|S\.A|S)|\b[A-ZÀ-Ý])\.\s+(?=[A-ZÀ-Ý0-9"“])/);
+    if (cortes.length < 3) { const c = []; n = 1; de = 0; for (;;) { const r = new RegExp('(^|[\\s.;])' + n + '\\s+(?=[A-ZÀ-Ý"“])', 'g'); r.lastIndex = de; const m = r.exec(t); if (!m || (n > 1 && m.index - de > 2500)) break; c.push([m.index, m.index + m[0].length]); de = m.index + m[0].length; n++; } if (c.length >= 3 && c[0][0] < 60) cortes.splice(0, cortes.length, ...c); }
+    const frases = t => t.split(/(?<!\b(?:n|art|arts|inc|dr|sr|etc|ex|cf|p|pág|fls|al|S\.A|S)|\b[A-ZÀ-Ý])\.\s+(?=[A-ZÀ-Ý0-9"“])/);
+    let ps = cortes.length >= 3 && (cortes[0][0] < 200 || cortes.length > 4) ? [...(cortes[0][0] < 200 ? [] : frases(t.slice(0, cortes[0][0]))), ...cortes.map((c, i) => t.slice(c[1], cortes[i + 1]?.[0]))] : frases(t);
     ps = ps.flatMap(p => p.length > 700 ? p.split(/;\s+/) : [p]).map(p => p.replace(/^[\s\d.)•·*–-]+(?=[A-ZÀ-Ýa-zà-ÿ])/, '').replace(/[\s.;:]+$/, '').trim()).filter(p => p.length > 2);
     return [...new Set(ps)];
   }
+  const CARGO = /^(analista\b|t[eé]cnic[oa]s?\b|engenheir|advogad[oa]|agente\b|auxiliar\b|assistente\b|professor|docente|m[eé]dic[oa]\b|enfermeir|psic[oó]log[oa]\b|psiquiatra|contador|auditor(a|es)?\b|fiscal\b|procurador|consultor(a|es)?\b|escriv[aã]|escritur[aá]ri|investigador|delegad[oa]|guarda\b|motorista|operador|assessor|especialista|economista|administrador|arquitet[oa]\b|arquivista|bibliotec[aá]ri|nutricionista|farmac[eê]utic|odont[oó]log[oa]\b|dentista|cirurgi[aã]|fisioterapeuta|fonoaudi[oó]log[oa]\b|terapeuta|pedagog[oa]\b|jornalista|publicit[aá]ri|soldado|oficial\b|perit[oa]\b|inspetor|monitor|secret[aá]ri[oa]\b(?!.*(municipal|estadual))|recepcionista|cozinheir|merendeir|eletricista|pedreiro|vigia\b|vigilante|servente|zelador|mec[aâ]nic[oa] d|bi[oó]log[oa]\b|bioqu[ií]mic[oa]\b|biom[eé]dic[oa]\b|qu[ií]mico\b|veterin[aá]ri|zootecnista|ge[oó]log[oa]\b|ge[oó]graf[oa]\b|historiador|soci[oó]log[oa]\b|estat[ií]stico\b|programador|designer|fot[oó]graf[oa]\b|rep[oó]rter|defensor|juiz|ju[ií]za|promotor|conselheir|coordenador|diretor|supervisor|orientador|educador|instrutor|tradutor|int[eé]rprete|top[oó]graf[oa]\b|desenhista|tesoureir|almoxarife|telefonista|gari\b|jardineir|encanador|pintor|carpinteir|bombeir|policial\b|agr[oô]nom[oa]\b|atendente|cuidador|profissional\b|revisor|taqu[ií]graf[oa]\b|gestor|controlador|ouvidor|tecn[oó]log[oa]\b)/i;
+  const COD = /^(?:(?:CARGO|EMPREGO|FUN[CÇ][AÃ]O)\s+[A-Z]?\d{1,3}\s*[:–-]\s*|(?:C[oó]d\.?\s*)?[A-Z]{0,3}\d{2,3}(?:\.\d{1,2})?\s*[–-]\s*)([A-ZÀ-Ý].{3,150})$/;
+  const codCargo = l => { const m = l.match(COD); return m && !/[.;,]$/.test(l) && (CARGO.test(m[1]) || /^(cargo|emprego|fun[cç])/i.test(l) || maiusc(m[1])) ? m[1].replace(/:$/, '') : null; };
+  const semNum = l => l.replace(/^[\d.]+[.)]?\s*[-–]?\s*(?=\D)/, '');
   function lerConteudo(texto, colado) {
-    const ls = arruma(colado ? texto : blocoConteudo(texto)), rep = {}; ls.forEach(l => { const k = l.replace(/\d+/g, ''); rep[k] = (rep[k] || 0) + 1; });
-    const bas = [], esp = []; let sec = '', grupo = null, mat = null, cargo = null;
+    const cru = colado ? texto : blocoConteudo(texto), ls = arruma(cru), rep = {}; ls.forEach(l => { const k = l.replace(/\d+/g, ''); rep[k] = (rep[k] || 0) + 1; });
+    const fixo = l => rep[l.replace(/\d+/g, '')] >= 4 && maiusc(l) && !MATERIA.test(l), larg = ls.map(l => l.length).sort((a, b) => a - b)[Math.floor(ls.length * 0.8)] || 90;
+    const vazia = new Set(); { let v = false; for (const l of cru.replace(/\f/g, '\n').split('\n')) { const x = l.trim(); if (!x) v = true; else { if (v) vazia.add(x); v = false; } } }
+    const tipoCab = l => l.length < 160 && maiusc(l) && !/[.;]$/.test(l) && !/\d{4,}|NBR|ISO/.test(l) && !/^(obs|anexo|total)\b|[.;]\s+\d/i.test(l);
+    // nos específicos, os títulos podem ser cargos ("ANALISTA: ...") ou matérias de um cargo só ("DIREITO CIVIL")
+    const temEsp = ls.some(l => SEC_ESP.test(l) && l.length < 130 && tipoCab(l) || /^[\d.\s-]*conhecimentos?\s+espec/i.test(l) && l.length < 60), k0 = temEsp ? ls.findIndex(l => SEC_ESP.test(l) && l.length < 130) : 0;
+    const cabs = ls.slice(k0).filter(l => tipoCab(l) && !fixo(l) && !SEC_ESP.test(l) && !SEC_BAS.test(l)).map(semNum), porCod = !colado && ls.filter(codCargo).length > 0, nCar = cabs.filter(l => CARGO.test(l)).length, nMat = cabs.filter(l => MATERIA.test(l) && !CARGO.test(l)).length, nOut = cabs.length - nCar - nMat, porCab = nCar > 0 && (nCar >= nMat * 0.15 || nOut > nMat), formacao = nOut > nCar; // formação: os cargos aparecem pela área ("ENGENHARIA CIVIL", "GEOGRAFIA")
+    const bas = [], esp = []; let sec = '', aposTitulo = false, grupo = null, mat = null, cargo = null, ignora = false;
     const novoGrupo = t => { grupo = { titulo: t, mats: [] }; bas.push(grupo); mat = null; };
-    const semNum = l => l.replace(/^[\d.]+[.)]?\s*[-–]?\s*/, '');
+    const novoCargo = n => { cargo = { nome: n, linhas: [], mats: [] }; esp.push(cargo); mat = null; };
+    const novaMat = (nome, linhas = [], cab = true) => { if (sec === 'esp' && !cargo) novoCargo(''); if (sec !== 'esp' && !grupo) novoGrupo(''); mat = { nome, linhas, cab }; if (sec === 'esp') { cargo.mats.push(mat); } else { grupo.mats.push(mat); sec ||= 'bas'; } };
+    const junta = i => { let j = i; while (j + 1 < ls.length && maiusc(ls[j + 1]) && ls[j + 1].length < 100 && !/^[\d.]+\s/.test(ls[j + 1]) && !/[.:;]$/.test(ls[j]) && !SEC_ESP.test(ls[j + 1]) && !(MATERIA.test(ls[j + 1]) && sec !== 'esp') && /([–\-/,]|\b(DE|DA|DO|DOS|DAS|E|EM|A|À|ÀS|AO))$/.test(ls[j])) j++; return j; };
     for (let i = 0; i < ls.length; i++) {
-      let l = ls[i]; if (rep[l.replace(/\d+/g, '')] >= 4 && maiusc(l) && !MATERIA.test(l)) continue;
-      const fimAnt = !i || /[.;:]$/.test(ls[i - 1]) || maiusc(ls[i - 1]) || rep[ls[i - 1].replace(/\d+/g, '')] >= 4;
-      const cab = l.length < 160 && maiusc(l) && !/[.;]$/.test(l) && !/\d{4,}|NBR|ISO/.test(l), nu = semNum(l).replace(/:$/, '');
-      if (SEC_ESP.test(l) && l.length < 130 && (cab || /^[\d.\s-]*conhecimentos?\s+espec/i.test(l) && l.length < 60)) { sec = 'esp'; cargo = mat = null; const r = nu.replace(SEC_ESP, '').replace(/^[\s:–-]+|[\s:–-]+$/g, ''); if (r.length > 4 && !/^(para|dos?|por|comuns?)\b.*cargos?$/i.test(r)) { cargo = { nome: r, linhas: [] }; esp.push(cargo); } continue; }
-      if (SEC_BAS.test(l) && l.length < 130 && (cab || l.length < 50)) { sec = 'bas'; novoGrupo(nu); continue; }
+      let l = ls[i]; if (fixo(l)) continue;
+      const fimAnt = !i || aposTitulo || /[.;:]$/.test(ls[i - 1]) || maiusc(ls[i - 1]) || rep[ls[i - 1].replace(/\d+/g, '')] >= 4;
+      aposTitulo = false; const cab = tipoCab(l), nu = semNum(l).replace(/:$/, '');
+      if (cab && /^(d?[ao]?s?\s*)?(habilidades|conhecimentos|objetos? de avalia[cç][aã]o.*)$/i.test(nu)) { mat = null; cargo = null; grupo = null; ignora = /habilid/i.test(nu); continue; }
+      if (ignora && !cab) continue; if (cab) ignora = false;
+      if (SEC_ESP.test(l) && l.length < 130 && !/\|/.test(l) && (cab || /^[\d.\s-]*conhecimentos?\s+espec/i.test(l) && l.length < 60)) { sec = 'esp'; mat = null; const r = nu.replace(SEC_ESP, '').replace(/^[\s:–-]+|[\s:–-]+$/g, ''); if (r.length > 4 && !/^(para|dos?|por|comuns?)\b.*cargos?$/i.test(r)) novoCargo(r); else if (!porCod || !cargo) cargo = null; continue; }
+      if (SEC_BAS.test(l) && l.length < 200 && !/\|/.test(l) && (cab || l.length < 50 || /^conhecimentos/i.test(l) && maiusc(l.slice(0, 40)))) { let j = i; while (maiusc(ls[j + 1] || '') && !MATERIA.test(ls[j + 1].slice(0, 30)) && !/[.:]$/.test(ls[j]) && j < i + 3) j++; sec = 'bas'; cargo = null; novoGrupo(semNum(ls.slice(i, j + 1).join(' ')).replace(/:$/, '')); i = j; continue; }
+      const c = porCod && codCargo(l); if (c) { let nome = c; while (/[–\-/,]$|\b(de|da|do|e|em)$/i.test(nome) && ls[i + 1]?.length < 80) nome += ' ' + ls[++i]; sec = 'esp'; novoCargo(nome); aposTitulo = true; continue; }
       if (cab) {
-        let j = i; while (j + 1 < ls.length && maiusc(ls[j + 1]) && ls[j + 1].length < 100 && !/^[\d.]+\s/.test(ls[j + 1]) && !/[.:;]$/.test(ls[j]) && !SEC_ESP.test(ls[j + 1]) && !(MATERIA.test(ls[j + 1]) && sec !== 'esp') && /([–\-/,]|\b(DE|DA|DO|E|EM))$/.test(ls[j])) j++;
-        const nome = semNum(ls.slice(i, j + 1).join(' ')).replace(/:$/, ''); i = j;
-        if (sec === 'esp') { cargo = { nome, linhas: [] }; esp.push(cargo); continue; }
-        if (!grupo) novoGrupo(''); mat = { nome, linhas: [], cab: true }; grupo.mats.push(mat); sec ||= 'bas'; continue;
+        const j = junta(i), nome = semNum(ls.slice(i, j + 1).join(' ')).replace(/:$/, ''), resto = (ls[j + 1] || '').match(/^([^:]{3,80}):\s+\S/); i = j;
+        if (!porCod && (sec === 'esp' || !temEsp) && porCab && (CARGO.test(nome) || sec === 'esp' && (formacao || !MATERIA.test(nome)))) { sec = 'esp'; novoCargo(nome); continue; }
+        if (nome.length > 40 && resto && maiusc(resto[1]) && !MATERIA.test(resto[1].slice(0, 12))) { ls[i + 1] = nome + ' ' + ls[i + 1]; continue; } // título partido em duas linhas
+        novaMat(nome); continue;
       }
-      const r = sec !== 'esp' && fimAnt && !mat?.cab && l.match(/^((?:[\d.]+[.)]?\s*)?[A-ZÀ-Ý][^:.;]{3,90}):\s*(.*)$/);
-      if (r && MATERIA.test(r[1])) { if (!grupo) novoGrupo(''); mat = { nome: semNum(r[1]), linhas: [r[2]] }; grupo.mats.push(mat); sec ||= 'bas'; continue; }
+      // "DIREITO CIVIL: 1. Das pessoas..."
+      const mc = l.match(/^((?:[\d.]+[.)]?\s*)?[^:]{4,170}):\s+(\S.*)$/); if (mc && maiusc(mc[1]) && !/\d{4,}|[.;](\s|$)/.test(semNum(mc[1])) && (fimAnt || vazia.has(l))) { const n = semNum(mc[1]); if (!porCod && sec === 'esp' && porCab && CARGO.test(n)) { novoCargo(n); cargo.linhas.push(mc[2]); } else novaMat(n, [mc[2]]); continue; }
+      const curta = !i || ls[i - 1].length < larg * 0.8 || vazia.has(l) || maiusc(ls[i - 1]), r = sec !== 'esp' && fimAnt && (!mat?.cab || curta) && l.match(/^((?:[\d.]+[.)]?\s*)?[A-ZÀ-Ý][^:.;]{3,90}):\s*(.*)$/);
+      if (r && MATERIA.test(r[1]) && !(mat?.cab && /^\d/.test(l)) && (!mat?.cab || semNum(r[1]).split(/\s+/).every(w => w.length < 4 || /^[A-ZÀ-Ý]/.test(w)) && !mat.linhas.length && !palavras(mat.nome).includes(palavras(semNum(r[1]))))) { novaMat(semNum(r[1]), [r[2]], false); continue; }
       // texto colado: uma linha curta, sem ponto final, com nome de matéria conhecida, abre a matéria
-      if (colado && l.length < 70 && !/[.;,]$/.test(l) && MATERIA.test(l) && l.split(' ').length < 8) { mat = { nome: semNum(l).replace(/:$/, ''), linhas: [], cab: true }; if (!grupo) novoGrupo(''); grupo.mats.push(mat); sec = 'bas'; continue; }
-      if (colado && !mat && !cargo) { novoGrupo(''); mat = { nome: 'Conteúdo do edital', linhas: [] }; grupo.mats.push(mat); }
-      (sec === 'esp' ? cargo : mat)?.linhas.push(l);
+      if (colado && l.length < 70 && !/[.;,]$/.test(l) && MATERIA.test(l) && l.split(' ').length < 8) { sec = 'bas'; novaMat(semNum(l).replace(/:$/, '')); continue; }
+      if (colado && !mat && !cargo) { novoGrupo(''); sec = 'bas'; novaMat('Conteúdo do edital', [], false); }
+      (mat || (sec === 'esp' ? cargo : null))?.linhas.push(l);
     }
-    const fecha = x => ({ nome: maiusc(x.nome) ? titulo(x.nome) : x.nome.trim().replace(/(?<=\s)(De|Da|Do|Das|Dos|E|Em)(?=\s)/g, w => w.toLowerCase()), topicos: topicos(x.linhas.join(' ')) });
-    return { bas: bas.map(g => ({ titulo: g.titulo, mats: g.mats.map(fecha).filter(m => m.topicos.length) })).filter(g => g.mats.length), esp: esp.map(fecha).filter(m => m.topicos.length) };
+    const nome = x => maiusc(x) ? titulo(x) : x.trim().replace(/\s+[–-]\s+/g, ': ').replace(/(?<=\s)(De|Da|Do|Das|Dos|E|Em)(?=\s)/g, w => w.toLowerCase());
+    const fecha = x => ({ nome: nome(x.nome), topicos: topicos(x.linhas.join(' ')) });
+    // lista muito longa em texto corrido: "Direito Constitucional: ... Direito Penal: ..." vira uma matéria para cada assunto
+    const porAssunto = (txt, t) => { const tudo = [{ nome: 'Conhecimentos Específicos', topicos: t }]; if (t.length < 60) return tudo; const cs = [...txt.matchAll(/(?:^|\.\s+)([A-ZÀ-Ý][^:.;]{5,90}):\s+(?=[A-ZÀ-Ý])/g)].filter(m => MATERIA.test(m[1].slice(0, 30)) || CARGO.test(m[1])).map(m => [m.index, m.index + m[0].length, m[1]]); if (cs.length < 3) return tudo; const ps = [{ nome: 'Conhecimentos Específicos', topicos: topicos(txt.slice(0, cs[0][0])) }, ...cs.map((c, i) => ({ nome: nome(c[2]), topicos: topicos(txt.slice(c[1], cs[i + 1]?.[0])) }))].filter(m => m.topicos.length); return ps; };
+    const especificos = esp.map(x => { const mats = x.mats.map(fecha).filter(m => m.topicos.length), t = topicos(x.linhas.join(' ')); if (t.length) mats.unshift(...porAssunto(x.linhas.join(' '), t)); return { nome: nome(x.nome), mats, topicos: mats.flatMap(m => m.topicos) }; }).filter(m => m.topicos.length);
+    return { bas: bas.map(g => ({ titulo: g.titulo, mats: g.mats.map(fecha).filter(m => m.topicos.length && !/^observa/i.test(m.nome)) })).filter(g => g.mats.length), esp: especificos };
+  }
+
+  // ---------- tabelas do edital, pela posição de cada texto na página ----------
+  const posicoes = (tc, txt) => /vagas?\b|\bCR\b|\bPCD\b|diploma|escolaridade|cadastro/i.test(txt) || (txt.match(/\d\/\d{1,2}\/20\d\d/g) || []).length > 3 ? tc.items.filter(i => i.str && i.str.trim()).map(i => ({ s: i.str.trim(), x: i.transform[4], y: i.transform[5], w: i.width, h: Math.abs(i.transform[3]) || Math.abs(i.transform[1]) || 10 })) : null;
+  const VAZ = new Set('de da do das dos e em no na a o ao para com ou cargo'.split(' ')), nomePal = n => palavras(n).split(' ').filter(w => w && !VAZ.has(w));
+  function vagasNasTabelas(pags, cargos) {
+    const pc = cargos.map(c => nomePal(c.nome)), out = cargos.map(() => null), meio = i => i.x + i.w / 2;
+    const combina = (textos, livre) => { const q = new Set(nomePal(textos)); let m = null; pc.forEach((w, k) => { if (!w.length || !livre(k)) return; const v = w.filter(x => q.has(x)).length / w.length + w.length / 1000; if (v >= 0.8 && (!m || v > m.v)) m = { k, v }; }); return m; };
+    let antes = null;
+    for (const its of pags || []) {
+      const veio = antes; antes = null; if (!its) continue;
+      const tots = its.filter(i => /^(PCD |AC PCD )?total$/i.test(i.s) || /total/i.test(i.s) && i.s.length < 24), linhasTot = {}; for (const i of tots) if (/^total$|pcd total$/i.test(i.s)) { const k = Object.keys(linhasTot).find(y => Math.abs(y - i.y) < 4) ?? i.y; (linhasTot[k] ||= []).push(i); }
+      const matriz = Object.entries(linhasTot).filter(([y, l]) => l.length > 1 && its.some(i => Math.abs(i.y - y) < 4 && /^(ac|pcd|ampla|a\.? ?c\.?|ppp|pp|cr)\b/i.test(i.s))).map(([y, l]) => [+y, l.sort((a, b) => a.x - b.x)]).sort((a, b) => b[0] - a[0]);
+      if (matriz.length) { // cada cargo é um grupo de colunas (AC, PCD, Total)
+        const usado = new Set();
+        matriz.forEach(([y, l], n) => {
+          const cx = l.map(i => i.x + i.w - Math.min(i.w, i.h * 2.2) / 2), passo = Math.min(...cx.slice(1).map((x, k) => x - cx[k])), base = matriz[n + 1]?.[0] ?? -1, teto = n ? matriz[n - 1][0] : 1e9;
+          cx.forEach((x, k) => {
+            const cab = its.filter(i => i.y > y + 3 && i.y < Math.min(teto, y + 130) && meio(i) > x + 14 - passo && meio(i) < x + 14).sort((a, b) => Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x).map(i => i.s).join(' ').replace(/([a-zà-ÿ])-\s+(?=[a-zà-ÿ])/g, '$1'), m = combina(cab, z => !usado.has(z)); if (!m) return;
+            const v = its.filter(i => i.y < y && i.y > base + (base > 0 ? 20 : 0) && Math.abs(meio(i) - x) < 11 && /^\d{1,4}$/.test(i.s) && its.some(j => j !== i && Math.abs(j.y - i.y) < 3 && /^(\d{1,4}|[–-])$/.test(j.s))).map(i => +i.s); usado.add(m.k); if (v.length) out[m.k] = { mz: true, n: (out[m.k]?.mz && out[m.k].n || 0) + v.reduce((a, b) => a + b, 0) }; else if (!out[m.k]?.mz) out[m.k] = { mz: true, cr: true };
+          });
+        }); continue;
+      }
+      const cabs = its.filter(i => /\bvagas?\b/i.test(i.s) && i.s.length < 40 && !/[.,;]$/.test(i.s)); if (!cabs.length && veio) cabs.push({ s: 'Total de vagas', x: veio.x, w: 0, y: Math.max(...its.map(i => i.y)), h: 10, lim: veio.lim }); if (!cabs.length) continue; // tabela que segue na outra página
+      const usados = [];
+      for (const c of cabs.filter(c => { const t = tots.find(t => t !== c && Math.abs(t.y - c.y) < 34 && Math.abs(meio(t) - meio(c)) < 30); return /total/i.test(c.s) || t || !tots.some(t => Math.abs(t.y - c.y) < 60) && !/reserv/i.test(c.s); }).sort((a, b) => b.y - a.y || a.x - b.x)) {
+        if (usados.some(u => Math.abs(u.y - c.y) < 45)) continue; usados.push(c);
+        const x = meio(c), prox = Math.max(0, ...cabs.filter(z => z.y < c.y - 60).map(z => z.y)), lim = c.lim || Math.max(20, c.w / 2 + 6);
+        const cand = its.filter(i => i.y < c.y - 6 && i.y > prox && (Math.abs(meio(i) - x) < lim || i.x < x && i.x + i.w > x && i.w < 90) && /^(\(?\d{1,4}\)?(\s*\+\s*(CR)?)?|\+|\+?\s*CR|[–-]|\+?\s*cadastro( de)?( reserva)?|(de )?reserva)(\s*\(\d\))?( [\d–-]+)*$/i.test(i.s)).sort((a, b) => b.y - a.y), cels = [];
+        for (const i of cand) { const u = cels.at(-1); if (u && u.y1 - i.y < i.h * 1.9 && !(/^\d/.test(i.s) && /\d/.test(u.t))) { u.t += ' ' + i.s; u.y1 = i.y; } else cels.push({ t: i.s, y0: i.y, y1: i.y }); }
+        cels.forEach((u, k) => { u.y = (u.y0 + u.y1) / 2; }); const pares = []; if (cels.length) antes = { x, lim };
+        cels.forEach((u, k) => { const hi = k ? (cels[k - 1].y + u.y) / 2 : Math.min(c.y - 4, u.y + 110), lo = cels[k + 1] ? (cels[k + 1].y + u.y) / 2 : u.y - 110, q = its.filter(i => i.y <= hi + 2 && i.y >= lo - 2 && i.x < x - 5).map(i => i.s).join(' '); const s = new Set(nomePal(q)); pc.forEach((w, z) => { const v = w.filter(p => s.has(p)).length / Math.max(1, w.length); if (v >= 0.75) pares.push({ k, z, v: v + w.length / 1000 }); }); });
+        const uc = new Set(); for (const p of pares.sort((a, b) => b.v - a.v)) { if (uc.has(p.k) || out[p.z]) continue; uc.add(p.k); const t = cels[p.k].t.replace(/\(\d\)/g, ''), n = t.match(/\d+/)?.[0], cr = /cr\b|cadastro|reserva/i.test(t); out[p.z] = { n: n == null ? undefined : +n, cr: cr || n == null }; }
+        if (cargos.length === 1 && !out[0] && cels.length) { const t = cels[0].t.replace(/\(\d\)/g, ''), n = t.match(/\d+/)?.[0]; if (n) out[0] = { n: +n, cr: /cr\b|cadastro|reserva/i.test(t) }; }
+      }
+    }
+    return out.map(v => !v ? null : v.n ? v.n + (v.cr ? ' + cadastro de reserva' : '') : 'cadastro de reserva');
   }
 
   // ---------- dados do edital ----------
   const DATA = '(?:\\d{1,2}/\\d{1,2}\\s+a\\s+)?\\d{1,2}[/.]\\d{1,2}[/.]\\d{4}|\\d{1,2}º?\\s+de\\s+[a-zç]+\\s+de\\s+\\d{4}';
   const perto = (t, re, n = 260) => { const m = re.exec(t); if (!m) return ''; const d = t.slice(m.index, m.index + n).match(new RegExp(DATA, 'i')); return d ? d[0].replace(/\s+/g, ' ') : ''; };
-  function lerEdital(texto) {
-    const t = texto.replace(/\f/g, '\n'), cab = t.slice(0, 6000), linhas = t.split('\n').map(l => l.trim()), b = achaBanca(t), c = lerConteudo(texto);
-    const edital = (cab.match(/edital[^\n]{0,40}?n[.ºo°]*\s*(\d{1,4}\s*\/\s*\d{4})/i) || cab.match(/n[ºo°]\s*(\d{1,4}\s*\/\s*20\d\d)/i) || [])[1]?.replace(/\s/g, '') || '';
+  const DT = '(?:' + DATA + ')', soData = new RegExp('^' + DT + '$', 'i');
+  // Datas em "evento | data", "data evento" ou com o período partido em duas linhas
+  function lerCronograma(linhas) {
+    const crono = [], poe = (ev, dt) => { ev = ev.replace(/\s*\|\s*/g, ' ').trim().replace(/^\d{1,2}[.)]?\s+(?=\D)/, '').replace(/\s+/g, ' ').trim(); dt = dt.replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim(); if (ev.length >= 8 && ev.length < 260 && crono.length < 60 && !crono.some(x => x.evento === ev && x.data === dt)) crono.push({ evento: ev, data: dt }); };
+    const ks = linhas.flatMap((l, i) => /cronograma/i.test(l) && l.length < 90 && maiusc(l) ? [i] : []);
+    const fimEv = new RegExp('^(.{8,150}?)\\s*\\|\\s*(' + DT + '(?:.{0,60}' + DT + ')?.{0,20})$', 'i'), abre = new RegExp('^(?:\\d{1,2}\\s*\\|\\s*)?(' + DT + '\\s+[ae])(?:\\s+(.*))?$', 'i'), abreFim = new RegExp('^(.{8,200}?)\\s*\\|\\s*(' + DT + '\\s+[ae])$', 'i'), ini = new RegExp('^(' + DT + ')\\s*\\|?\\s+(\\D.{6,})$', 'i'), dataIni = new RegExp('^(' + DT + ')(?:\\s*\\|?\\s*(.*))?$', 'i'), dataFim = new RegExp('^(.*?)\\s*\\|\\s*(' + DT + ')$', 'i');
+    for (let i = 0; i < linhas.length; i++) {
+      const l = linhas[i], dentro = ks.some(k => i > k && i - k < 250); let m;
+      if (dentro && (m = l.match(abre))) { const meio = [m[2] || '']; let j = i + 1; for (; j < Math.min(i + 5, linhas.length); j++) { const f = linhas[j].match(dataIni); if (f) { poe([...meio, f[2] || ''].join(' '), m[1] + ' ' + f[1]); break; } meio.push(linhas[j]); } if (j < i + 5) i = j; continue; }
+      if (dentro && (m = l.match(abreFim))) { const meio = [m[1]]; let j = i + 1; for (; j < Math.min(i + 4, linhas.length); j++) { const f = linhas[j].match(dataFim), so = soData.test(linhas[j]); if (f || so) { poe([...meio, f?.[1] || ''].join(' '), m[2] + ' ' + (f?.[2] || linhas[j])); break; } if (!/^\d{1,2}$/.test(linhas[j])) meio.push(linhas[j]); } if (j < i + 4) i = j; continue; }
+      if (m = l.match(fimEv)) { poe(m[1], m[2]); continue; }
+      if (dentro && (m = l.match(ini))) { let ev = m[2]; for (let j = i + 1; j < i + 4 && linhas[j] && !new RegExp('^' + DT, 'i').test(linhas[j]) && !maiusc(linhas[j]); j++) ev += ' ' + linhas[j]; poe(ev, m[1]); }
+    }
+    return crono;
+  }
+  // Tabela de duas colunas com o texto de cada linha centrado na altura: o meio da data dá a altura da linha
+  function cronogramaPosicoes(pags) {
+    const D = /^(?:de\s+)?(?:\d{1,2}º?(?:\/\d{1,2})?(?:\/\d{4})?\s*(?:a|e|até)\s*)?\d{1,2}º?\/\d{1,2}\/20\d\d$/i, out = [];
+    for (const its of pags || []) {
+      if (!its) continue; const lin = []; for (const i of its.slice().sort((a, b) => b.y - a.y || a.x - b.x)) { const u = lin.at(-1); if (u && Math.abs(u.y - i.y) < 3 && i.x - u.fim < 12) { u.s += (i.x - u.fim > 1 ? ' ' : '') + i.s; u.fim = i.x + i.w; } else lin.push({ s: i.s, x: i.x, y: i.y, fim: i.x + i.w }); }
+      const ds = lin.filter(l => D.test(l.s.replace(/\s+/g, ' '))), c = l => (l.x + l.fim) / 2; if (ds.length < 3) continue; const m = ds.map(c).sort((a, b) => a - b)[ds.length >> 1], col = ds.filter(l => Math.abs(c(l) - m) < 30), esq = Math.min(...col.map(l => l.x)); if (col.length < 3 || esq < 200) continue;
+      const dir = lin.filter(l => l.x > esq - 90 && Math.abs(c(l) - m) < 60), txt = lin.filter(l => !dir.includes(l) && l.fim < esq + 20), blocos = col.map((d, k) => { const ls = dir.filter(l => l.y <= d.y && l.y > (col[k + 1]?.y ?? -1) && d.y - l.y < 60); return { d: d.s, m: (d.y + Math.min(...ls.map(l => l.y))) / 2 }; });
+      let p = txt.findIndex(l => l.y <= blocos[0].m + 32 && !/^(atividades?|eventos?|datas?( previstas?)?|cronograma.*)$/i.test(l.s)); if (p < 0) continue;
+      blocos.forEach((b, k) => { const ev = []; if (!txt[p]) return; const base = Math.min(b.m, 2 * b.m - txt[p].y) - 3; while (txt[p] && txt[p].y >= base && !(k + 1 < blocos.length && txt[p].y < blocos[k + 1].m)) ev.push(txt[p++].s); if (ev.length) out.push({ evento: ev.join(' ').replace(/\s+/g, ' '), data: b.d.replace(/\s+/g, ' ') }); });
+    }
+    return out;
+  }
+  const melhorCrono = (a, b) => { const ruim = c => c.filter(x => /^[a-zà-ÿ]|^.{0,7}$|\s\d{1,2}\s*(\)|$|[A-ZÀ-Ý][a-zà-ÿ]{3})|[a-zà-ÿ]\d{1,2}\s[a-z]|\/20\d\d\D/.test(x.evento)).length / Math.max(1, c.length); return b.length > 3 && ruim(b) < 0.25 && ruim(a) > 0.12 ? b.filter(x => !ruim([x])) : a; };
+  const dinheiro = v => +v.replace(/\./g, '').replace(',', '.');
+  function achaOrgao(t, linhas, b) {
+    const TIPO = /prefeitura|c[aâ]mara|tribunal|instituto|secretaria|companhia|universidade|minist[eé]rio|assembleia|pol[ií]cia|conselho|empresa|banco|funda[cç]|ag[eê]ncia|departamento|servi[cç]o\b|autarquia|defensoria|procuradoria|munic[ií]pio|corpo|hospital|\s-\s/i, daBanca = l => (b || []).some(n => palavras(l).includes(palavras(n)));
     const peso = l => 2 * /\(|\s[-–]\s/.test(l) - /^secretaria/i.test(l);
-    const orgao = linhas.slice(0, 45).filter(l => maiusc(l) && l.length > 8 && l.length < 130 && !/edital|concurso|anexo|^governo d|^estado d|retific|processo|instru[cç]|cap[ií]tulo|provimento|abertura/i.test(l) && /prefeitura|c[aâ]mara|tribunal|instituto|secretaria|companhia|universidade|minist[eé]rio|assembleia|pol[ií]cia|conselho|empresa|banco|funda[cç]|ag[eê]ncia|departamento|servi[cç]o\b|autarquia|defensoria|procuradoria|munic[ií]pio|corpo|hospital|\s-\s/i.test(l)).sort((x, y) => peso(y) - peso(x))[0] || (cab.match(/munic[ií]pio de [A-ZÀ-Ý][^\n,.]{3,50}/) || [])[0] || '';
-    const crono = []; for (const l of linhas) { const m = l.match(new RegExp('^(?:\\d+[.)]?\\s*)?(.{8,150}?)\\s*\\|\\s*((?:' + DATA + ')(?:.{0,60}(?:' + DATA + '))?.{0,20})$', 'i')); if (m && crono.length < 60 && !crono.some(x => x.evento === m[1])) crono.push({ evento: m[1].replace(/\s*\|\s*/g, ' '), data: m[2].trim() }); }
-    const evento = re => crono.find(x => re.test(x.evento))?.data || '';
-    const prova = perto(t, new RegExp('provas?\\s+(?:objetivas?|escritas?)[^.\\n]{0,80}(?:\\n[^.\\n]{0,60})?(?:previst|realizad|aplicad|ser[aã]o|dia)', 'i')) || evento(/(aplica|realiza)[cç]?[aã]?o?[^|]*provas?|^provas?\s+objetiva|dia da prova/i);
-    const taxas = [...new Set([...t.matchAll(/(?:taxa|valor|inscri[cç][aã]o)[^R$]{0,160}R\$\s?(\d{2,3},\d{2})/gi)].map(m => 'R$ ' + m[1]))].slice(0, 4);
+    const c = linhas.slice(0, 45).map(l => l.replace(/^quadro de (servidores|pessoal)\S*\s+d[aoe]s?\s+/i, '')).filter(l => maiusc(l) && l.length > 8 && l.length < 130 && !daBanca(l) && !/^[AO]\s|tendo em vista|torna p|edital|concurso|anexo|^governo d|^estado d|retific|processo|instru[cç]|cap[ií]tulo|provimento|abertura|reserva/i.test(l) && TIPO.test(l)).sort((x, y) => peso(y) - peso(x))[0];
+    if (c) return c;
+    const f = {}; for (const m of t.slice(0, 9000).replace(/\s+/g, ' ').matchAll(/(?:Defensoria P[uú]blica|Tribunal|Assembleia Legislativa|C[aâ]mara Municipal|Prefeitura|Universidade|Instituto|Secretaria|Companhia|Pol[ií]cia|Minist[eé]rio|Conselho Regional|Procuradoria|Banco|Empresa|Funda[cç][aã]o|Munic[ií]pio)(?: (?:d[aeo]s?|e|[-–]|[A-ZÀ-Ý][\wÀ-ÿ]*))+/g)) { const n = m[0].replace(/( (d[aeo]s?|e|[-–]))+$/, ''), k = palavras(n).split(' ').slice(0, 2).join(' '); if (n.split(' ').length < 2 || daBanca(n)) continue; const g = f[k] ||= { v: 0, n: {} }; g.v++; g.n[n] = (g.n[n] || 0) + 1; }
+    const g = Object.values(f).sort((x, y) => y.v - x.v)[0]; if (!g) return ''; const ns = Object.entries(g.n).sort((x, y) => y[1] - x[1]), topo = ns[0][0]; return ns.filter(([n, v]) => n.startsWith(topo) && (v > 1 || ns[0][1] < 3)).sort((x, y) => y[0].length - x[0].length)[0]?.[0] || topo;
+  }
+  // Cargo único: o nome mais citado depois de "cargo de"
+  function cargoCitado(t) {
+    const f = {}; for (const m of t.replace(/\s+/g, ' ').matchAll(/(?:cargos?|empregos?|carreira)\s+de\s+([A-ZÀ-Ý][\wÀ-ÿ-]+(?:\s+(?:(?:de|da|do|das|dos|e|em|ou|–|-)\s+)?[A-ZÀ-Ý][\wÀ-ÿ-]*)*)/g)) { const n = m[1].replace(/\s+d[ao]\s+(Classe|Carreira|Quadro|Estado|Munic|Prefeit|Defensoria|Tribunal|C[aâ]mara).*$/, '').trim(), k = palavras(n); if (n.length > 4 && CARGO.test(n) && !/^\S+s$/.test(n)) (f[k] ||= { n, v: 0 }).v++; }
+    return Object.values(f).sort((a, b) => b.v * (b.n.includes(' ') ? 2 : 1) - a.v * (a.n.includes(' ') ? 2 : 1) || b.n.length - a.n.length)[0]?.n || '';
+  }
+  const BENEF = [[/aux[ií]lio[\s-]+alimenta[cç][aã]o|vale[\s-]+alimenta[cç][aã]o/gi, 'Auxílio-alimentação'], [/(?:aux[ií]lio|vale)[\s-]+refei[cç][aã]o/gi, 'Auxílio-refeição'], [/(?:aux[ií]lio|vale)[\s-]+transporte/gi, 'Vale-transporte'], [/aux[ií]lio[\s-]+sa[uú]de/gi, 'Auxílio-saúde'], [/(?:plano|assist[eê]ncia)\s+(?:de\s+)?(?:sa[uú]de|m[eé]dica)(?!\s+complementar\s+da)/gi, 'Assistência médica'], [/(?:plano|assist[eê]ncia)\s+odontol[oó]gic[oa]/gi, 'Assistência odontológica'], [/aux[ií]lio[\s-]+(?:creche|pr[eé][\s-]escolar)/gi, 'Auxílio-creche'], [/cesta\s+b[aá]sica|vale[\s-]+cesta/gi, 'Cesta básica'], [/previd[eê]ncia\s+complementar/gi, 'Previdência complementar'], [/participa[cç][aã]o\s+nos\s+lucros/gi, 'Participação nos lucros'], [/seguro\s+de\s+vida/gi, 'Seguro de vida']];
+  function achaBeneficios(t, corpo) {
+    const out = [], soma = corpo.match(/R\$\s?[\d.]+,\d{2}\s*\+?\s*(?:\|[^\n]{0,60})?\s*[^\n]{0,60}\n[^\n]{0,60}\+\s*R\$\s?([\d.]+,\d{2})/)?.[1];
+    for (const [re, n] of BENEF) { let achou = false, val = ''; for (const m of corpo.matchAll(re)) { const v = corpo.slice(Math.max(0, m.index - 200), m.index + 260); if (/isen[cç]|per capita|cad[uú]nico|assistenciais/i.test(v)) continue; if (!/remunera|vencimento|sal[aá]rio|subs[ií]dio|benef[ií]cio|vantage|R\$/i.test(v)) continue; achou = true; val ||= corpo.slice(m.index, m.index + 170).match(/R\$\s?([\d.]+,\d{2})/)?.[1] || ''; } if (achou) { if (!val && /alimenta/.test(n) && soma) val = soma; out.push(n + (val ? ` (R$ ${val})` : '')); } }
+    if (!out.some(x => /alimenta/.test(x)) && /aux[ií]lio-?\s*\|[^\n]*\n\s*alimenta[cç][aã]o/i.test(corpo)) { const v = soma || corpo.match(/\|\s*\+\s*R\$\s?([\d.]+,\d{2})/)?.[1]; out.unshift('Auxílio-alimentação' + (v ? ` (R$ ${v})` : '')); }
+    return out.join(', ');
+  }
+  const ETAPAS = [[/provas?\s+(?:escritas?\s+)?objetivas?/gi, 'prova objetiva'], [/provas?\s+(discursivas?|dissertativas?)|estudo\s+de\s+caso/gi, 'prova discursiva'], [/prova\s+de\s+reda[cç][aã]o/gi, 'redação'], [/prova\s+oral/gi, 'prova oral'], [/prova\s+pr[aá]tica/gi, 'prova prática'], [/(teste|prova|exame)\s+de\s+(aptid[aã]o|capacidade)\s+f[ií]sica/gi, 'teste físico'], [/avalia[cç][aã]o\s+psicol[oó]gica/gi, 'avaliação psicológica'], [/investiga[cç][aã]o\s+social/gi, 'investigação social'], [/(avalia[cç][aã]o|prova)\s+de\s+t[ií]tulos/gi, 'avaliação de títulos'], [/curso\s+de\s+forma[cç][aã]o/gi, 'curso de formação']];
+  function lerEdital(texto, pags) {
+    const t = texto.replace(/\f/g, '\n'), cab = t.slice(0, 6000), linhas = t.split('\n').map(l => l.trim()).filter(Boolean), b = achaBanca(t), c = lerConteudo(texto), bl = blocoConteudo(texto).replace(/\f/g, '\n'), iBl = bl.length > 800 ? t.indexOf(bl.slice(0, 200)) : -1, corpo = iBl > 0 ? t.slice(0, iBl) + t.slice(iBl + bl.length) : t, regras = iBl > 0 ? t.slice(0, iBl) : t;
+    const edital = (cab.match(/edital[^\n]{0,40}?n[.ºo°]*\s*(\d{1,4}\s*\/\s*\d{4})/i) || cab.match(/n[ºo°]\s*(\d{1,4}\s*\/\s*20\d\d)/i) || [])[1]?.replace(/\s/g, '') || '';
+    const org0 = achaOrgao(t, linhas, b), uf = /\bestado$/i.test(org0) && t.match(/Estado (d[eoa] [A-ZÀ-Ý][a-zà-ÿ]+(?: (?:d[eoa] )?[A-ZÀ-Ý][a-zà-ÿ]+){0,3})/)?.[1], orgao = org0 + (uf ? ' ' + uf : ''), crono = melhorCrono(lerCronograma(linhas), cronogramaPosicoes(pags)), evento = (re, nao = /^$/) => crono.find(x => re.test(x.evento) && !nao.test(x.evento))?.data || '';
+    const prova = evento(/^(aplica|realiza)[cç][aã]o[^|]*\bprovas?\b(?!.*(discursiva|oral|pr[aá]tica))|^provas?\s+(escritas?\s+)?\(?objetivas?|dia da prova/i, /recurso|convoca|gabarito|resultado|divulga/i) || perto(t, new RegExp('provas?\\s+(?:objetivas?|escritas?)[^.\\n]{0,80}(?:\\n[^.\\n]{0,60})?(?:previst|realizad|aplicad|ser[aã]o|dia)', 'i')) || evento(/(aplica|realiza)[cç]?[aã]?o?[^|]*provas?/i, /recurso|convoca|gabarito|resultado|divulga/i);
+    const tx0 = t.match(/\n[\d.\s]*TAXAS?\s*:?[^\n]*\n((?:[a-z]\)[^\n]*R\$[^\n]*\n)+)/)?.[1];
+    const taxas = tx0 ? tx0.trim().split('\n').map(l => l.replace(/^[a-z]\)\s*/, '').replace(/[;.]$/, '')) : [...new Set([...t.matchAll(/(?:taxa|valor|inscri[cç][aã]o)[^R$]{0,160}R\$\s?(\d{2,3},\d{2})/gi)].map(m => 'R$ ' + m[1]))].slice(0, 4);
     if (!taxas.length) { const k = t.search(/(taxa|valor)[^\n]{0,40}\binscri/i); if (k >= 0) taxas.push(...new Set([...t.slice(k, k + 3000).matchAll(/R\$\s?(\d{2,3},\d{2})/g)].map(m => 'R$ ' + m[1]).slice(0, 4))); }
     const carga = (t.match(/carga\s+hor[aá]ria[^.]{0,60}?(\d{2})\s*(?:\([^)]*\)\s*)?(?:h|horas)/i) || [])[1];
     const val = [...t.matchAll(/[^.]{0,90}validade[^.]{0,140}?((?:\d{1,2}\s*(?:\([^)]*\))?|um|dois|tr[eê]s|quatro|seis|doze|dezoito|vinte e quatro)\s+(?:anos?|meses))/gi)].find(m => /concurso|sele[cç]|certame/i.test(m[0]) && !/laudo|atestado|defici|documento/i.test(m[0]))?.[1]?.replace(/\s+/g, ' ');
-    // salário e vagas: só quando aparecem na mesma linha do cargo; tabelas partidas ficam para conferência
-    const dados = nome => { const ch = palavras(nome.split(':').pop()); if (ch.length < 5) return {}; for (const l of linhas) if (palavras(l).includes(ch) && /R\$\s?\d/.test(l)) { const v = [...l.matchAll(/R\$\s?([\d.]+,\d{2})/g)].map(m => +m[1].replace(/\./g, '').replace(',', '.')).filter(x => x > 900); if (v.length) return { salario: 'R$ ' + Math.max(...v).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) }; } return {}; };
-    const sal = [...new Set([...t.matchAll(/(?:sal[aá]rio|remunera[cç][aã]o|vencimento|subs[ií]dio)[^R$]{0,200}R\$\s?([\d.]+,\d{2})/gi)].map(m => m[1]).filter(v => +v.replace(/\./g, '').replace(',', '.') > 900))], todos = [...t.matchAll(/\|\s*R\$\s?([\d.]+,\d{2})/g)].map(m => m[1]).filter(v => +v.replace(/\./g, '').replace(',', '.') > 900), mais = todos.sort((a, b) => todos.filter(x => x === b).length - todos.filter(x => x === a).length)[0], unico = sal.length === 1 ? { salario: 'R$ ' + sal[0] } : mais && todos.filter(x => x === mais).length >= todos.length * 0.8 ? { salario: 'R$ ' + mais } : {}; let ant = '';
-    const nivel = n => /t[eé]cnic[oa]/i.test(n) ? 'Técnico' : /m[eé]dio|auxiliar|assistente|agente|guarda|soldado/i.test(n) ? 'Médio' : /analista|engenh|advogad|m[eé]dic|psic[oó]l|contador|professor|enferm|auditor|procurador|fiscal/i.test(n) ? 'Superior' : '';
-    const cargos = (c.esp.length ? c.esp : [{ nome: 'Cargo do edital', topicos: [] }]).map((e, i) => ({ nome: e.nome, nivel: ant = nivel(e.nome) || ant, carga: carga ? carga + 'h semanais' : null, ...unico, ...dados(e.nome), esp: i }));
-    return { orgao: maiusc(orgao) ? titulo(orgao).replace(/^([^\s:]{2,10}): /, (_, x) => x.toUpperCase() + ' - ').replace(/\(([^)]+)\)/, (_, x) => `(${x.toUpperCase()})`) : orgao, edital, banca: b ? b[1] : '', banca_sigla: b ? b[0] : '', banca_nomes: b || [], data_prova: prova, inscricoes: evento(/per[ií]odo.*inscri|^inscri[cç][oõ]es/i), taxa: taxas.join(', '), validade: val || '', etapas: [], cronograma: crono, cargos, regras: true, semConteudo: !c.bas.length && !c.esp.length };
+    const nivel = n => /\bt[eé]cnic[oa]\b(?!.*(superior))/i.test(n) ? 'Técnico' : /m[eé]dio|\bauxiliar|\bassistente (?!social|jur)|\bagente|\bguarda|\bsoldado/i.test(n) ? 'Médio' : /analista|engenh|advogad|m[eé]dic|psic[oó]l|contador|professor|enferm|auditor|procurador|fiscal|consultor|defensor|assistente social/i.test(n) ? 'Superior' : '';
+    let ant = ''; const base = c.esp.length && !(c.esp.length === 1 && !c.esp[0].nome) ? c.esp : [{ nome: cargoCitado(t) || 'Cargo do edital', topicos: [] }];
+    const cargos = base.map((e, i) => ({ nome: e.nome, nivel: ant = nivel(e.nome) || ant, carga: carga ? carga + 'h semanais' : null, esp: i }));
+    // salário: na linha do cargo; ou o valor anunciado para a família do cargo; ou o último anunciado antes da linha dele
+    const RS = /R\$\s?([\d.]+,\d{2})/g, lc = corpo.split('\n').map(l => l.trim()).filter(Boolean), pl = lc.map(palavras), avisos = []; lc.forEach((l, k) => { const v = [...(l + ' ' + (/R\$/.test(l) ? '' : lc[k + 1] || '')).matchAll(RS)].map(m => dinheiro(m[1])).filter(x => x > 900); if (v.length && /remunera|vencimento|sal[aá]rio|subs[ií]dio|tod[ao]s\s+(as|os)/i.test(l) && !/taxa|inscri/i.test(l)) avisos.push({ k, v: Math.max(...v), fam: /tod[ao]s\s+(as|os)/i.test(l) ? nomePal(l.split(/\s[–-]\s|tod[ao]s/i)[0]) : null }); });
+    const todos = [...corpo.matchAll(/\|\s*R\$\s?([\d.]+,\d{2})/g)].map(m => dinheiro(m[1])).filter(v => v > 900), mais = todos.slice().sort((x, y) => todos.filter(z => z === y).length - todos.filter(z => z === x).length)[0];
+    const fmt = v => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+    for (const x of cargos) {
+      if (cargos.length === 1 && avisos.length) { x.salario = fmt(avisos[0].v); continue; }
+      const w = nomePal(x.nome), fim = nomePal(x.nome.split(':').pop()), junto = fim.join(' '); let v = 0;
+      if (junto.length > 4) for (const l of lc) if (/R\$\s?\d/.test(l) && fim.every(p => palavras(l).split(' ').includes(p))) { const z = [...l.matchAll(RS)].map(m => dinheiro(m[1])).filter(z => z > 900); if (z.length) { v = Math.max(...z); break; } }
+      if (!v) { const f = avisos.find(a => a.fam?.length && a.fam.every(p => w.some(q => q.startsWith(p.replace(/s$/, '').slice(0, 6))))); if (f) v = f.v; }
+      if (!v && avisos.length) { let k = -1; for (let i = 0; i < pl.length && k < 0; i++) if (pl[i].split(' ').includes(w[0])) { const j = new Set(pl.slice(Math.max(0, i - 6), i + 12).join(' ').split(' ')); if (w.every(p => j.has(p)) && avisos.some(a => a.k < i && i - a.k < 160)) k = i; } const a = avisos.filter(a => a.k < k).at(-1); if (a) v = a.v; }
+      if (!v && todos.length) { const rs = lc.flatMap((l, k) => [...l.matchAll(/(?:^|\|)\s*R\$\s?([\d.]+,\d{2})/g)].map(m => [k, dinheiro(m[1])]).filter(z => z[1] > 900)); let d = 100; pl.forEach((l, i) => { if (!w.every(p => l.split(' ').concat((pl[i + 1] || '').split(' ')).includes(p))) return; for (const [k, z] of rs) if (Math.abs(k - i) < d) { d = Math.abs(k - i); v = z; } }); }
+      if (!v && mais && todos.filter(z => z === mais).length >= todos.length * 0.8) v = mais; if (!v && new Set(avisos.map(a => a.v)).size === 1) v = avisos[0].v; if (!v && cargos.length === 1 && avisos.length) v = avisos[0].v; if (v) x.salario = fmt(v);
+    }
+    for (const x of cargos) if (!x.salario) { const v = new Set(cargos.filter(y => y.nivel === x.nivel && y.salario).map(y => y.salario)); if (v.size === 1) x.salario = [...v][0]; }
+    // "Cargo 1: Administrador": o número do cargo liga o conteúdo, a escolaridade, o salário e a tabela de vagas
+    const num = l => +(l.match(/^cargo\s+(\d{1,3})\s*[:–-]/i) || [])[1] || 0, marcas = lc.flatMap((l, k) => num(l) ? [[num(l), k]] : []), porNum = marcas.length >= cargos.length && marcas.length > 1 ? cargos.map(c => marcas.find(([, k]) => { const p = pl[k] + ' ' + (pl[k + 1] || ''), w = nomePal(c.nome); return w.every(x => p.split(' ').includes(x)) && !marcas.some(([, z]) => z === k + 1); })?.[0]) : [];
+    const vagasNum = {}; let abertas = 0, iv = lc.findIndex(l => /^[\d.]*\s*(das?\s+)?vagas/i.test(l) && maiusc(l)); if (porNum.some(Boolean) && iv >= 0) for (let k = iv + 1; k < lc.length && k < iv + 900; k++) { if (/^\d+\s+D[AEO]S?\s/.test(lc[k])) break; const n = num(lc[k]); if (n) abertas = n; if (!abertas || !/\|/.test(lc[k])) continue; const v = lc[k].split('|').slice(1).join(' ').replace(/\([^)]*\)/g, '').split(/\s+/).filter(x => /^(\d{1,4}|\*+|[–-])$/.test(x)).map(x => +x || 0); if (!v.length) continue; let q = v.at(-1), s = v[0]; for (let z = 1; z < v.length; z++) { if (z > 1 && s && v[z] === s) { q = s; break; } s += v[z]; } vagasNum[abertas] = (vagasNum[abertas] || 0) + q; }
+    cargos.forEach((c, i) => { const n = porNum[i]; if (!n) return; if (vagasNum[n] != null) c.vagas = vagasNum[n] ? String(vagasNum[n]) : 'cadastro de reserva'; const v = marcas.filter(m => m[0] === n).map(([, k]) => { const f = marcas.find(m => m[1] > k)?.[1] || k + 40, tr = lc.slice(k, Math.min(f, k + 45)).join(' '); return [...tr.matchAll(RS)].map(m => dinheiro(m[1])).filter(z => z > 900); }).find(z => z.length); if (v) c.salario = fmt(v[1] > v[0] && v.length === 2 ? v[1] : v[0]); const k0 = marcas.find(m => m[0] === n)[1], h = lc.slice(0, k0).filter(l => /n[ií]vel\s+(superior|m[eé]dio|intermedi|fundamental)/i.test(l) && maiusc(l) && l.length < 60 && !/\be\b.*n[ií]vel/i.test(l)).at(-1); if (h) c.nivel = /superior/i.test(h) ? 'Superior' : /fundam/i.test(h) ? 'Fundamental' : 'Médio'; });
+    const tab = porNum.filter(Boolean).length === cargos.length && cargos.every(c => c.vagas) ? [] : vagasNasTabelas(pags, cargos); tab.forEach((v, i) => { if (v) cargos[i].vagas = v; });
+    const tot = regras.replace(/\s+/g, ' ').match(/(?:provimento|preenchimento|total)\s+(?:efetivo\s+)?(?:de|das)\s+(\d{1,4}(?:\.\d{3})?)\s*(?:\([^)]{3,60}\)\s*)?(?:vagas|cargos|empregos)/i)?.[1] || ''; if (cargos.length === 1 && !cargos[0].vagas && tot) cargos[0].vagas = tot;
+    const cotas = [], lim = regras.replace(/\s+/g, ' '); for (const [re, n] of [[/(\d{1,2})\s?%[^.%]{0,160}?(?:defici[eê]ncia|PcD)|(?:defici[eê]ncia|PcD)[^.%]{0,160}?(\d{1,2})\s?%/i, 'pessoas com deficiência'], [/(\d{1,2})\s?%[^.%]{0,160}?negr|\bnegr[ao]s?[^.%]{0,160}?(\d{1,2})\s?%/i, 'pessoas negras'], [/(\d{1,2})\s?%[^.%]{0,120}?ind[ií]gen|ind[ií]gen[^.%]{0,120}?(\d{1,2})\s?%/i, 'indígenas']]) { const m = lim.match(re), v = m && +(m[1] || m[2]); if (v && v <= 40) cotas.push(`${v}% para ${n}`); }
+    const etapas = ETAPAS.filter(([re]) => (regras.match(re) || []).length >= 3).map(x => x[1]);
+    return { orgao: maiusc(orgao) ? titulo(orgao).replace(/^([^\s:]{2,10}): /, (_, x) => x.toUpperCase() + ' - ').replace(/\(([^)]+)\)/, (_, x) => `(${x.toUpperCase()})`) : orgao, edital, banca: b ? b[1] : '', banca_sigla: b ? b[0] : '', banca_nomes: b || [], data_prova: prova, inscricoes: evento(/^per[ií]odo de (solicita[cç][aã]o de )?inscri/i, /^[^,]{0,45}isen/i) || evento(/per[ií]odo.*inscri|^inscri[cç][oõ]es/i, /isen/i), taxa: taxas.join(', '), validade: val || '', vagas_total: tot, beneficios: achaBeneficios(t, corpo), cotas: cotas.join('; '), etapas, cronograma: crono, cargos, regras: true, semConteudo: !c.bas.length && !c.esp.length };
+  }
+  // Quais conhecimentos gerais valem para o cargo: "para todos os cargos de consultor", "exceto para o cargo de..."
+  function gruposDoCargo(grupos, nome) {
+    if (grupos.length < 2 || !nome) return grupos;
+    const raiz = s => [...new Set(nomePal(s).map(w => w.replace(/(oes|ao|[aeo]?s|[aeo])$/, '').slice(0, 9)).filter(w => w.length > 1 && !/^(conhec|gera|geral|basic|todo|tod|area|carg|para|nive|excet|exc|comu)/.test(w)))], c = raiz(nome), fr = s => { const g = raiz(s); return g.length ? g.filter(w => c.includes(w)).length / g.length : null; };
+    const TODOS = -0.5, notas = grupos.map(g => { const [sim, nao] = g.titulo.split(/\bexceto\b/i); if (nao && fr(nao) === 1 && raiz(nao).length >= c.length) return -1; const s = sim.replace(/\([^)]*\)/g, ''), v = fr(s); return v === null ? TODOS : Math.max(v, ...s.split(/\s+e\s+|[,;]/i).filter(x => raiz(x).includes(c[0])).map(fr)); }), max = Math.max(...notas);
+    const fam = grupos.filter((_, i) => max > 0.5 && notas[i] === max || notas[i] === TODOS); return fam.length ? fam : grupos;
+  }
+  // "4 horas e 30 minutos", na linha da tabela mais próxima do cargo ou na frase que fala da duração
+  function duracaoDa(ls, ondes) {
+    const H = /(?<!\d)([1-9]\s*(?:\([^)]*\)\s*)?horas(?:\s*e\s*(?:30|trinta)\s*(?:\([^)]*\)\s*)?min(?:utos)?)?|\d\s?h\s?\d{2}\s?min(?:utos)?|[2-6]h(?:30)?)(?![\dh])/i, ok = l => !/decorrid|anteced|semana|in[ií]cio|ap[oó]s|hor[aá]rio|[uú]ltim/i.test(l), x = [];
+    ls.forEach((l, k) => { const tabela = (/\|/.test(l) || l.length < 28) && /horas[\s.]*$|\dh\d*(min)?[\s.]*$/i.test(l), frase = /dura[cç][aã]o/i.test(l), v = tabela || frase ? (l + (frase ? ' ' + (ls[k + 1] || '') : '')).match(H) : null; if (v && ok(l)) x.push({ k, v: v[1], tabela }); });
+    if (!x.length) return ls.join(' ').match(/(?:provas?)[^.]{0,120}?((?<!\d)[1-9]\s*(?:\([^)]*\)\s*)?horas(?:\s*e\s*30[^.]{0,12}minutos)?)/i)?.[1] || '';
+    const tb = x.filter(z => z.tabela), d = z => Math.min(...ondes.map(o => Math.abs(o - z.k))); if (tb.length && ondes.length) { const p = tb.sort((a, b) => d(a) - d(b))[0]; if (d(p) < 12) return p.v; } return x.sort((a, b) => a.k - b.k)[0].v;
   }
   function conteudoDoCargo(texto, i) {
     const c = lerConteudo(texto), t = texto.replace(/\f/g, '\n'), e = c.esp[i];
-    let g = c.bas; if (g.length > 1) { const n = /superior/i, k = e && /t[eé]cnic|m[eé]dio/i.test(e.nome) ? /m[eé]dio|t[eé]cnico/i : n, f = g.filter(x => /todos/i.test(x.titulo) || k.test(x.titulo)); g = f.length ? f : g.slice(0, 1); }
+    let g = gruposDoCargo(c.bas, e?.nome); if (g.length > 1) { const n = /superior/i, k = e && /t[eé]cnic|m[eé]dio/i.test(e.nome) ? /m[eé]dio|t[eé]cnico/i : n, f = g.filter(x => /todos/i.test(x.titulo) || k.test(x.titulo)); g = f.length ? f : g.every(x => /cargo|para/i.test(x.titulo)) || !e ? g : g.slice(0, 1); }
     const mats = g.flatMap(x => x.mats).filter((m, k, a) => a.findIndex(y => palavras(y.nome) === palavras(m.nome)) === k).map(m => ({ ...m }));
-    if (e) mats.push({ nome: 'Conhecimentos Específicos', topicos: e.topicos });
+    if (e) mats.push(...e.mats.map(m => ({ ...m, esp: true })));
     // quantidade de questões: "Língua Portuguesa | 12"; usa a tabela mais próxima do nome do cargo
     const tab = t.split('\n').map(l => l.trim()), ch = e ? palavras(e.nome.split(':').pop()) : '', ondes = tab.flatMap((l, k) => ch && palavras(l).includes(ch) ? [k] : []);
-    const qtd = nome => { const p = palavras(nome).split(' ').slice(0, 5).join(' '), cs = []; tab.forEach((l, k) => { const m = palavras(l).includes(p) && l.match(/\|\s*(\d{1,3})\s*(\||$)/); if (m && +m[1] > 0 && +m[1] <= 120) cs.push([k, +m[1]]); }); if (!cs.length) return 0; return ondes.length ? cs.sort((x, y) => Math.min(...ondes.map(o => Math.abs(o - x[0]))) - Math.min(...ondes.map(o => Math.abs(o - y[0]))))[0][1] : cs[0][1]; };
-    const disciplinas = mats.map(m => ({ nome: m.nome, questoes: qtd(m.nome), topicos: m.topicos })), soma = disciplinas.every(d => d.questoes) ? disciplinas.reduce((s, d) => s + d.questoes, 0) : 0;
+    const qtd = nome => { const p = palavras(nome).split(' ').slice(0, 5).join(' '), cs = []; tab.forEach((l, k) => { const m = palavras(l).includes(p) && (l.match(/\|\s*(\d{1,3})\s*(\||$)/) || !/\d/.test(l) && l.length < 60 && (tab[k + 1] || '').match(/^(\d{1,3})\s*\|/)); if (m && +m[1] > 0 && +m[1] <= 120) cs.push([k, +m[1]]); }); if (!cs.length) return 0; return ondes.length ? cs.sort((x, y) => Math.min(...ondes.map(o => Math.abs(o - x[0]))) - Math.min(...ondes.map(o => Math.abs(o - y[0]))))[0][1] : cs[0][1]; };
+    // muitos editais só dizem quantas questões são de gerais e de específicos: reparte entre as matérias de cada parte
+    const parte = re => { const xs = tab.flatMap((l, k) => { const m = l.match(re); return m && +m[1] > 0 && +m[1] <= 200 ? [[k, +m[1]]] : []; }); if (!xs.length) return 0; if (xs.every(x => x[1] === xs[0][1])) return xs[0][1]; if (xs.length === c.esp.length && i != null) return xs[i][1]; return ondes.length ? xs.sort((x, y) => Math.min(...ondes.map(o => Math.abs(o - x[0]))) - Math.min(...ondes.map(o => Math.abs(o - y[0]))))[0][1] : xs[0][1]; };
+    const disciplinas = mats.map(m => ({ nome: m.nome, questoes: m.nome === 'Conhecimentos Específicos' ? 0 : qtd(m.nome), topicos: m.topicos, esp: !!m.esp })); let aprox = false;
+    for (const [lado, re] of [[false, /conhecimentos\s+(?:gerais|b[aá]sicos|comuns)[^|\n]{0,30}\|\s*(\d{1,3})\s*(?:\||$)/i], [true, /conhecimentos\s+espec[ií]ficos[^|\n]{0,30}\|\s*(\d{1,3})\s*(?:\||$)/i]]) { const ds = disciplinas.filter(d => d.esp === lado); if (!ds.length || ds.every(d => d.questoes)) continue; const n = parte(re); if (n) { const r = Motor.repartir(n, ds.map(d => Math.sqrt(d.topicos.length))); ds.forEach((d, k) => { d.questoes = Math.max(1, r[k]); }); if (ds.length > 1) aprox = true; } }
+    const soma = disciplinas.every(d => d.questoes) ? disciplinas.reduce((s, d) => s + d.questoes, 0) : 0;
     const tot = t.match(/(\d{2,3})\s*(?:\([^)]*\)\s*)?quest[oõ]es\s+(?:objetivas|de\s+m[uú]ltipla)|total[^\n|]{0,20}\|\s*(\d{2,3})\s*(?:\||\n)/i)?.[1], ce = /julgad[oa]s?\s+(?:como\s+)?c(?:erto|orret)|CERTO\s+ou\s+ERRADO/i.test(t);
-    const alt = /quatro\s+alternativas|\(?A,\s*B,\s*C\s*e\s*D\)?/i.test(t) && !/cinco\s+alternativas|C,\s*D\s*e\s*E/i.test(t) ? 4 : 5, dur = t.match(/\b(\d\s?h\s?\d{2}\s?min)/i)?.[1] || t.match(/(?:dura[cç][aã]o|prova)[^.]{0,120}?(\d\s*(?:\([^)]*\)\s*)?horas(?:\s*e\s*(?:30|trinta)\s*(?:\([^)]*\)\s*)?min(?:utos)?)?)/i)?.[1] || '';
-    return { tipo: ce ? 'ce' : 'multipla', alternativas: alt, total_questoes: soma || +tot || 0, duracao: dur.replace(/\s+/g, ' ').trim(), disciplinas };
+    const alt = /quatro\s+alternativas|\(?A,\s*B,\s*C\s*e\s*D\)?/i.test(t) && !/cinco\s+alternativas|C,\s*D\s*e\s*E/i.test(t) ? 4 : 5, dur = duracaoDa(tab, ondes) || '';
+    return { tipo: ce ? 'ce' : 'multipla', alternativas: alt, total_questoes: soma || +tot || 0, aprox, duracao: dur.replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim(), disciplinas };
   }
 
-  function conteudoColado(texto) { const c = lerConteudo(texto, true); return { regras: true, alternativas: 5, total_questoes: 0, duracao: '', disciplinas: [...c.bas.flatMap(g => g.mats), ...c.esp.map(e => ({ nome: 'Conhecimentos Específicos', topicos: e.topicos }))].map(m => ({ ...m, questoes: 0 })) }; }
+  function conteudoColado(texto) { const c = lerConteudo(texto, true); return { regras: true, alternativas: 5, total_questoes: 0, duracao: '', disciplinas: [...c.bas.flatMap(g => g.mats), ...c.esp.flatMap(e => e.mats)].map(m => ({ ...m, questoes: 0 })) }; }
 
   // ---------- provas ----------
   // Encontra cada questão pelo número e devolve os mesmos apontamentos que a leitura com IA: {n, d, t, ini, fim, tx}
@@ -139,5 +288,5 @@
     });
     return linhas;
   }
-  window.Regras = { lerEdital, conteudoDoCargo, lerConteudo, conteudoColado, apontar, termos, achaBanca, titulo };
+  window.Regras = { posicoes, vagasNasTabelas, lerEdital, conteudoDoCargo, lerConteudo, conteudoColado, apontar, termos, achaBanca, titulo };
 })();
