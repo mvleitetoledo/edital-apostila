@@ -12,7 +12,12 @@ node testes/aparelho.mjs usa
 sleep 3; adb exec-out screencap -p > telas/4-salvar.png
 for _ in $(seq 1 15); do # a tela de salvar pode demorar a abrir
   adb shell uiautomator dump /sdcard/t.xml >/dev/null || true; adb pull /sdcard/t.xml telas/salvar.xml >/dev/null || true
-  grep -qiE 'text="(save|salvar)"' telas/salvar.xml && break; sleep 2
+  grep -qiE 'text="(save|salvar)"' telas/salvar.xml && break
+  grep -oE 'text="[^"]+"' telas/salvar.xml | sort -u | tr '\n' ' '; echo
+  # aviso do próprio Android simulado ("não está respondendo"): escolhe esperar
+  W=$(grep -oE '<node[^>]*text="Wait"[^>]*>' telas/salvar.xml | grep -oE 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ' || true)
+  if [ -n "$W" ]; then set -- $W; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)); fi
+  sleep 2
 done
 XY=$(python3 - <<'P'
 import re
