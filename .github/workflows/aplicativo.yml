@@ -1,7 +1,7 @@
 name: Aplicativo de Android
 on:
   push:
-    branches: [main]
+    branches: [main, teste-abrir-pdf]
   pull_request:
 permissions:
   contents: read
@@ -27,6 +27,7 @@ jobs:
   testa:
     needs: monta
     runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { api: [35, 36] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,12 +40,12 @@ jobs:
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: bash testes/aparelho.sh saida/teste.apk
+          script: bash testes/tmp-repro.sh
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: telas, path: telas }
+        with: { name: "telas-${{ matrix.api }}", path: telas }
