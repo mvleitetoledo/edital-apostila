@@ -4,6 +4,7 @@ set -euo pipefail
 APK=$1; PACOTE=io.github.mvleitetoledo.editalapostila; mkdir -p telas
 adb install -r "$APK"
 adb logcat -c
+adb shell settings put global hide_error_dialogs 1 # o Android simulado trava a própria tela inicial; falha do app é vista no fim, pelo logcat
 adb shell am start -W -n $PACOTE/.Tela
 sleep 8
 liga() { local p; p=$(adb shell pidof $PACOTE | tr -d '\r'); adb forward tcp:9333 localabstract:webview_devtools_remote_"$p"; }
@@ -35,6 +36,7 @@ test "$(head -c 5 telas/apostila.pdf)" = "%PDF-"
 node testes/aparelho.mjs imprime; sleep 8; adb exec-out screencap -p > telas/6-imprimir.png
 adb shell dumpsys activity activities | grep -q printspooler && echo 'Tela de impressão aberta'; adb shell input keyevent BACK; sleep 3
 # voltar: da etapa Apostila até sair do app
+adb shell dumpsys window | grep -m1 mCurrentFocus || true
 adb shell input keyevent BACK; sleep 2; node testes/aparelho.mjs voltou
 adb shell am force-stop $PACOTE; adb shell cmd uimode night yes; sleep 1; adb shell am start -W -n $PACOTE/.Tela; sleep 6; liga
 node testes/aparelho.mjs reabre; sleep 1; adb exec-out screencap -p > telas/7-escuro.png
