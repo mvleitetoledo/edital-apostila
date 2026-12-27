@@ -6,7 +6,7 @@ Funciona sem conta e sem assinatura de IA. A leitura é feita no próprio aparel
 
 ## Instalar
 
-1. No celular, toque em [baixar edital-apostila.apk](https://github.com/mvleitetoledo/edital-apostila/raw/main/instalar/edital-apostila.apk) (versão 1.1).
+1. No celular, toque em [baixar edital-apostila.apk](https://github.com/mvleitetoledo/edital-apostila/raw/main/instalar/edital-apostila.apk) (versão 1.2).
 2. Abra o arquivo baixado. Se o Android avisar, permita a instalação por esse navegador.
 3. Para atualizar, instale a versão nova por cima. Os estudos continuam salvos.
 
@@ -16,8 +16,8 @@ Precisa de Android 8 ou mais novo, com o Android System WebView atualizado pela 
 
 - **Edital:** lê PDF, Word, texto ou link, inclusive documento escaneado. Mostra banca, datas, benefícios e, em cada cargo, vagas e salário. Dá para corrigir o que for lido errado.
 - **Conteúdo:** separa as matérias e os tópicos do cargo em lista e indica um material gratuito para cada um. Quando não há um no catálogo, abre uma pesquisa em sites públicos.
-- **Simulado:** baixa provas públicas da mesma banca e junta poucas questões de cada uma até completar o número de questões do edital. Cada questão leva a fonte. Nunca inventa questões. Também dá para adicionar provas em PDF.
-- **Apostila:** traz textos de estudo (resumos próprios, leis do Planalto e verbetes da Wikipédia, com o crédito), simulado, cartão-resposta e gabarito. Sai em PDF, em EPUB ou direto para a impressora, com margem de encadernação.
+- **Simulado:** começa sozinho: busca provas públicas da mesma banca, monta um banco de questões no aparelho e junta poucas questões de cada uma até completar o número de questões do edital. Cada questão leva a fonte. Nunca inventa questões. Não é preciso anexar provas, mas dá para usar uma sua.
+- **Apostila:** traz textos de estudo (mais de 130 textos próprios, que já vêm no aplicativo, leis do Planalto e verbetes da Wikipédia, com o crédito), simulado, cartão-resposta e gabarito. Sai em PDF, em EPUB ou direto para a impressora, com margem de encadernação.
 
 ## Limites
 
@@ -25,7 +25,7 @@ Precisa de Android 8 ou mais novo, com o Android System WebView atualizado pela 
 - O aplicativo conhece mais de 360 provas de cerca de 35 bancas. Para as outras, abre o site de provas dentro do aplicativo e lê o PDF que você tocar.
 - Algumas questões ficam sem gabarito, quando o arquivo da banca não deixa claro qual é o da prova. Elas aparecem assim no gabarito final.
 - Em editais escaneados com pouca definição, parte dos dados pode não ser lida.
-- Não há provas dentro do aplicativo, porque muitas bancas proíbem a divulgação. Use as questões só para o seu estudo e respeite as regras da banca.
+- Só vêm no aplicativo cinco provas que autorizam, no próprio caderno, a reprodução para fins didáticos com citação da fonte. As outras são baixadas da fonte pública pelo aparelho, porque muitas bancas proíbem a divulgação. Use as questões só para o seu estudo e respeite as regras da banca.
 
 Este é um aplicativo independente, sem vínculo com órgãos públicos nem com bancas. Veja a [política de privacidade](PRIVACIDADE.md).
 

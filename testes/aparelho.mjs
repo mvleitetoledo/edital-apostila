@@ -13,7 +13,7 @@ if (passo === 'usa') {
   await roda(`(()=>{const d=new DataTransfer();d.items.add(new File([${q(readFileSync('testes/edital.txt', 'utf8'))}],'edital.txt',{type:'text/plain'}));const a=document.querySelector('#arquivo');a.files=d.files;a.dispatchEvent(new Event('change',{bubbles:true}))})()`);
   await ate(`document.querySelectorAll('#cargos .cargo').length===2`); foto('2-cargo'); await clica('#cargos .cargo'); await ate(`!!document.querySelector('.disc')`); foto('3-conteudo');
   // usa a internet de verdade: se um site estiver fora do ar, o teste mostra o motivo e segue
-  await clica('nav [data-v=simulado]'); await clica('[data-a=simular]'); await ate(`document.querySelector('#status').hidden`, 240); foto('3-simulado');
+  await clica('nav [data-v=simulado]'); await ate(`document.querySelector('#v-simulado article.q') && document.querySelector('#status').hidden`, 240); /* começa sozinho */ foto('3-simulado');
   console.log('Simulado:', await roda(`document.querySelector('#v-simulado').innerText.match(/\\d+ de \\d+/)?.[0]`), await roda(`document.querySelector('#v-simulado .erro')?.innerText`));
   await clica('nav [data-v=apostila]'); await clica('[data-a=gerar]'); await ate(`document.querySelector('#status').hidden && !!document.querySelector('#folhas canvas')`, 300); console.log('Apostila:', await roda(`document.querySelector('#n-folha').innerText`), await roda(`[...document.querySelectorAll('#v-apostila .sub, #v-apostila .aviso')].map(x => x.innerText).find(x => /tópicos ficaram/.test(x))`)); assert.ok(await roda(`document.documentElement.scrollWidth<=innerWidth`), 'tela mais larga que o aparelho');
   await new Promise(r => setTimeout(r, 2500)); await clica('[data-a=baixar][data-v=pdf]');

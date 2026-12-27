@@ -93,7 +93,7 @@ Alguns nomes: acessível **a**, apto **a** ou **para**, compatível **com**, fav
 A preposição exigida pelo verbo vai para antes do relativo: "o cargo **a que** aspiro", "a pessoa **de quem** falei", "a lei **a que** obedecemos".
 
 > Regência e crase andam juntas. Se o verbo pede "a" e o complemento é feminino com artigo, há crase: "obedecer à lei".`],
-[/interpretacao|compreensao (e|de|dos?) .*texto|leitura.*texto|contexto historico/, LP, 'Compreensão e interpretação de textos', `**Compreender** é localizar o que o texto diz. **Interpretar** é concluir algo a partir do que ele diz. As duas operações dependem do texto, não da opinião de quem lê.
+[/interpretacao|compreensao (e|de|dos?) .*texto|leitura.*texto/, LP, 'Compreensão e interpretação de textos', `**Compreender** é localizar o que o texto diz. **Interpretar** é concluir algo a partir do que ele diz. As duas operações dependem do texto, não da opinião de quem lê.
 
 ## Pelo comando da questão
 - "De acordo com o texto", "o autor afirma": compreensão. A resposta está escrita, às vezes com outras palavras.
@@ -764,7 +764,7 @@ A ação de ressarcimento por ato doloso de improbidade é imprescritível, segu
 Estados e municípios têm estatutos próprios. Confira a lei citada no edital.
 
 > Posse é a aceitação do cargo; exercício é o início do trabalho. O prazo de cada um é diferente.`],
-[/responsabilidade civil do estado|responsabilidade (extracontratual|objetiva)|responsabilidade civil/, AD, 'Responsabilidade civil do Estado', `O artigo 37, § 6º, da Constituição diz que as pessoas jurídicas de direito público, e as de direito privado prestadoras de serviço público, respondem pelos danos que seus agentes, nessa qualidade, causarem a terceiros. Elas podem cobrar o valor do agente que agiu com dolo ou culpa.
+[/responsabilidade (civil )?(d[oa]|por|patrimonial)\b.*(estado|administracao|comissiv|omiss)|responsabilidade (extracontratual|objetiva)|responsabilidade civil/, AD, 'Responsabilidade civil do Estado', `O artigo 37, § 6º, da Constituição diz que as pessoas jurídicas de direito público, e as de direito privado prestadoras de serviço público, respondem pelos danos que seus agentes, nessa qualidade, causarem a terceiros. Elas podem cobrar o valor do agente que agiu com dolo ou culpa.
 
 ## Responsabilidade objetiva
 O Estado responde sem necessidade de provar culpa. Bastam três elementos: **conduta**, **dano** e **nexo causal**. É a teoria do **risco administrativo**.

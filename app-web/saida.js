@@ -199,7 +199,7 @@
         par(T(tp.t, 't'), { tam: corpo + 2.5, f: 't', rec: 9, marca: (i + 1) + '.', mf: 't', mc: COR, alt: 1.28, depois: 2.2 });
         if (tp.txt) corpoTxt(tp.txt);
         for (const l of tp.links || []) {
-          cabe(12); par([{ t: 'Material gratuito: ', f: 't' }, { t: `${l.titulo} (${l.fonte})`, f: 's' }], { tam: corpo - 1.5, f: 's', depois: 0.3, rec: 4 });
+          cabe(12); par([{ t: tp.fonte ? 'Fonte do texto: ' : 'Material gratuito: ', f: 't' }, { t: `${l.titulo} (${l.fonte})`, f: 's' }], { tam: corpo - 1.5, f: 's', depois: 0.3, rec: 4 });
           par(T(l.url, 's'), { tam: corpo - 2.5, f: 's', cor: [27, 63, 168], url: l.url, rec: 4, depois: 3 });
         }
         if (tp.notas) { cabe(8 * tp.notas); y += 3; doc.setDrawColor(200, 200, 206); doc.setLineWidth(0.2); for (let i = 0; i < tp.notas; i++) { y += 7.5; doc.line(x0(), y, x0() + larg(), y); } y += 3; }
@@ -298,7 +298,7 @@
     const caps = [];
     caps.push(['capa', 'Capa', `<div class="capa"><p>Apostila de estudos</p><h1>${e(M.cargo)}</h1><p>${e(M.orgao)}</p>${M.banca ? `<p>Banca: ${e(M.banca)}</p>` : ''}${M.dataProva ? `<p>Data da prova: ${e(M.dataProva)}</p>` : ''}</div>`]);
     M.partes.forEach((p, i) => caps.push(['parte' + (i + 1), p.nome, `<h1>${e(p.nome)}</h1>` + p.topicos.map((t, j) =>
-      `<h2 id="t${j + 1}">${j + 1}. ${e(t.t)}</h2>${html(t.txt)}` + (t.links || []).map(l => `<p class="mat"><strong>Material gratuito:</strong> <a href="${e(l.url)}">${e(l.titulo)}</a> (${e(l.fonte)})</p>`).join('')).join(''), p.topicos.map(t => t.t)]));
+      `<h2 id="t${j + 1}">${j + 1}. ${e(t.t)}</h2>${html(t.txt)}` + (t.links || []).map(l => `<p class="mat"><strong>${t.fonte ? 'Fonte do texto' : 'Material gratuito'}:</strong> <a href="${e(l.url)}">${e(l.titulo)}</a> (${e(l.fonte)})</p>`).join('')).join(''), p.topicos.map(t => t.t)]));
     if (M.sim) {
       const qs = ordenar(M.sim), ps = t => t.split('\n').filter(Boolean).map(p => `<p>${e(p)}</p>`).join('');
       caps.push(['simulado', 'Simulado', '<h1>Simulado</h1>' + qs.map(q => (q.novaDisc ? `<h2>${e(q.disc)}</h2>` : '') +

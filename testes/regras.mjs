@@ -12,7 +12,7 @@ const ds = c.disciplinas.map((d, di) => ({ ...d, di, topicos: d.topicos.map(t =>
 assert.equal(Motor.montar(Regras.apontar(p, ds), p, ds, { ce: false, fonte: 'teste', url: '', gab: '' }).boas.length, 4);
 console.log('Leitura por regras: ok');
 // provas: gabarito com vários cargos e tipos, número sozinho na linha, certo ou errado
-for (const f of ['textos', 'estudo', 'provas']) (0, eval)(le(new URL(`../app-web/${f}.js`, import.meta.url), 'utf8'));
+for (const f of ['textos', 'textos2', 'textos3', 'textos4', 'estudo', 'provas']) (0, eval)(le(new URL(`../app-web/${f}.js`, import.meta.url), 'utf8'));
 const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i + 1)), letra = (n, k) => 'ABCDE'[(n * k) % 5];
 const gab = ['Analista', 'Técnico'].map((c, i) => [1, 2].map(t => `${c} de Informática\nPROVA ${t}\n${seq(20, n => n).join(' ')}\n${seq(20, n => letra(n, i * 2 + t)).join(' ')}`).join('\n')).join('\n');
 const m = Regras.gabarito(gab, 'Concurso\nTÉCNICO DE INFORMÁTICA\nPROVA 2\n', 'tecnico de informatica'); assert.equal(m[1], letra(1, 4)); assert.equal(m[7], letra(7, 4));
@@ -24,3 +24,7 @@ const dsCE = [{ nome: 'Gramática', di: 0, topicos: [{ t: 'Emprego do sinal indi
 assert.equal(ce.length, 7); assert.match(ce[6].enunciado, /^Com relação à crase, julgue os próximos itens\.\nO emprego/); assert.equal(ce[6].gab, 'C');
 const l = Provas.lista(['Cebraspe'], 'Agente Administrativo', 'Médio', ['Língua Portuguesa'], true); assert.ok(l.length > 20 && l.every(p => /^https:\/\/arquivos\.qconcursos\.com\/prova\/arquivo_prova\/\d+\/cespe.*-prova\.pdf$/.test(p.url)));
 console.log('Provas e gabaritos: ok');
+// todo tópico comum precisa trazer a matéria, e não só o link
+for (const [t, d, x] of [['Ortografia e acentuação', 'Língua Portuguesa', /Ortografia/], ['Relação do texto com seu contexto histórico', 'Língua Portuguesa', /contexto/], ['Discurso direto, discurso indireto e discurso indireto livre', 'Língua Portuguesa', /Discurso/], ['Cláusulas Pétreas', 'Direito Constitucional', /pétreas/i], ['Contratação direta: dispensa e inexigibilidade', 'Direito Administrativo', /Contratação/]]) assert.match(Estudo.proprios(t, d)[0]?.titulo || 'nada', x);
+assert.equal(Estudo.proprios('Lei Estadual nº 8.112/1990', 'Legislação').length, 0); assert.ok(Estudo.generico('Classificação')); assert.ok(TEXTOS.length > 130);
+console.log('Textos de estudo: ok');
