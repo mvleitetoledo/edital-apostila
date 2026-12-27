@@ -55,6 +55,8 @@ public class Tela extends Activity {
 
     private WebView web;
     private ValueCallback<Uri[]> escolha;
+    /** Últimos arquivos escolhidos, na ordem em que a página os recebeu. */
+    private volatile Uri[] ultimos = new Uri[0];
     private File pronto;
     private String nome, tipo;
 
@@ -206,6 +208,34 @@ public class Tela extends Activity {
             });
         }
 
+        /** Copia para o app o arquivo que a pessoa escolheu, quando a página não consegue ler; ela lê em /rede/id. */
+        @JavascriptInterface
+        public void copia(String id, int indice) {
+            fila.execute(() -> {
+                JSONObject o = new JSONObject();
+                Uri[] u = ultimos;
+                try {
+                    if (indice < 0 || indice >= u.length) throw new IOException("arquivo não está mais na lista");
+                    try (InputStream i = getContentResolver().openInputStream(u[indice]); OutputStream s = new FileOutputStream(daRede(Tela.this, id))) {
+                        if (i == null) throw new IOException("sem conteúdo");
+                        byte[] b = new byte[65536];
+                        long t = 0;
+                        for (int n; (n = i.read(b)) > 0; ) {
+                            if ((t += n) > LIMITE) throw new IOException("maior que 60 MB");
+                            s.write(b, 0, n);
+                        }
+                    }
+                } catch (IOException | RuntimeException e) {
+                    try {
+                        o.put("erro", "copia").put("detalhe", e.getClass().getSimpleName() + ": " + e.getMessage());
+                    } catch (JSONException x) {
+                        return;
+                    }
+                }
+                chama("redeFim", id, o.toString());
+            });
+        }
+
         @JavascriptInterface
         public void esquece(String id) {
             File f = daRede(Tela.this, id);
@@ -259,7 +289,9 @@ public class Tela extends Activity {
     protected void onActivityResult(int pedido, int resultado, Intent d) {
         super.onActivityResult(pedido, resultado, d);
         if (pedido == ESCOLHER && escolha != null) {
-            escolha.onReceiveValue(resultado == RESULT_OK ? escolhidos(d) : null);
+            Uri[] u = resultado == RESULT_OK ? escolhidos(d) : null;
+            if (u != null) ultimos = u;
+            escolha.onReceiveValue(u);
             escolha = null;
         } else if (pedido == NAVEGAR) {
             chama("arquivosDoNavegador", resultado == RESULT_OK && d != null ? String.valueOf(d.getStringExtra(Navegador.ARQUIVOS)) : "[]");

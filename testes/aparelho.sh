@@ -40,5 +40,9 @@ adb shell dumpsys window | grep -m1 mCurrentFocus || true
 adb shell input keyevent BACK; sleep 2; node testes/aparelho.mjs voltou
 adb shell am force-stop $PACOTE; adb shell cmd uimode night yes; sleep 1; adb shell am start -W -n $PACOTE/.Tela; sleep 6; liga
 node testes/aparelho.mjs reabre; sleep 1; adb exec-out screencap -p > telas/7-escuro.png
+# abre o edital em PDF escolhendo o arquivo, com a leitura normal e com a leitura recusada
+adb shell input keyevent KEYCODE_WAKEUP; adb push testes/edital.pdf /sdcard/Download/edital-teste.pdf
+adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null || true
+bash testes/arquivo.sh edital-teste.pdf; bash testes/arquivo.sh edital-teste.pdf recusa
 if adb logcat -d | grep -A15 "FATAL EXCEPTION.*" | grep -q $PACOTE; then adb logcat -d | grep -A30 "FATAL EXCEPTION"; exit 1; fi
 echo "Aplicativo: tudo certo"

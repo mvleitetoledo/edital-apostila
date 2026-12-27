@@ -13,7 +13,7 @@
 
   // ---------- log ----------
   // Registra etapas, tempos, tamanhos e códigos de erro. Nunca guarda o texto do edital, das provas ou das respostas.
-  const VERSAO = '4.4 (27/12/2026)', LOG = []; let logAntes = [], tLog, logPronto = false;
+  const VERSAO = '4.5 (27/12/2026)', LOG = []; let logAntes = [], tLog, logPronto = false;
   const corta = (x, n = 300) => String(x ?? '').replace(/\s+/g, ' ').slice(0, n);
   function log(tipo, txt, d = {}) {
     const l = { em: Date.now(), tipo, txt: corta(txt) }; for (const k in d) if (d[k] != null && d[k] !== '') l[k] = typeof d[k] === 'number' ? d[k] : corta(d[k], 400);
@@ -183,14 +183,41 @@
 
   // ---------- 1. ler o edital ----------
   let lido = { pos: null, ocr: false }; // posição de cada texto na página, para ler tabelas; só na memória
+  const hex = b => [...b.subarray(0, 8)].map(x => x.toString(16).padStart(2, '0')).join(' ');
+  // Lê o arquivo pela página e, se ela não conseguir, pede uma cópia ao Android, que lê direto de onde o arquivo está
+  async function copiaDoAndroid(f) { return f.indice != null && window.Android?.copia ? (await Rede.copia(f.indice)).bytes : null; }
+  async function bytesDo(f) {
+    const motivos = [];
+    for (const espera of [0, 500]) {
+      if (espera) await new Promise(r => setTimeout(r, espera));
+      try { const b = new Uint8Array(await f.arrayBuffer()); if (b.length && b.length >= f.size) return b; motivos.push(`vieram ${b.length} bytes`); } catch (e) { motivos.push(`${e?.name}: ${e?.message}`); }
+    }
+    try { const b = await copiaDoAndroid(f); if (b?.length) { log('arquivo', 'Arquivo lido pela cópia do Android', { arquivo: f.name, tamanho: b.length, motivo: motivos.join(' | ') }); return b; } if (b) motivos.push('a cópia veio vazia'); } catch (e) { motivos.push(`cópia: ${e?.detalhe || e?.message}`); }
+    log('erro', 'O aparelho não entregou o arquivo', { arquivo: f.name, tipo: f.type, tamanho: f.size, motivo: motivos.join(' | ') });
+    throw falha('O celular não entregou este arquivo ao app. Se ele está na nuvem ou no WhatsApp, baixe para a pasta Downloads e escolha de lá.');
+  }
+  async function abrePdf(lib, f, b) {
+    const abre = x => lib.getDocument({ data: x.slice(), isEvalSupported: false }).promise;
+    try { return await abre(b); } catch (e) {
+      if (e?.name === 'PasswordException') throw falha('Este PDF tem senha. Envie uma versão sem senha.');
+      let c = null; try { c = await copiaDoAndroid(f); } catch { }
+      const igual = c && c.length === b.length && c.every((x, i) => x === b[i]);
+      log('erro', 'O leitor não abriu o PDF', { arquivo: f.name, tipo: f.type, tamanho: f.size, lidos: b.length, inicio: hex(b), copia: c ? (igual ? 'igual' : c.length + ' bytes') : 'sem cópia', motivo: `${e?.name}: ${e?.message}` });
+      if (c?.length && !igual) try { return await abre(c); } catch { }
+      throw falha('Este PDF não abriu. Baixe o arquivo de novo no site da banca e tente outra vez.');
+    }
+  }
   async function textoDoArquivo(f, eu, deLink) {
-    const n = f.name.toLowerCase(); lido = { pos: null, ocr: false };
-    if (n.endsWith('.docx')) { await carrega('mammoth/1.6.0/mammoth.browser.min.js'); return (await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() })).value; }
-    if (n.endsWith('.doc')) throw falha('Arquivos .doc antigos não abrem aqui. Salve como PDF ou .docx e envie de novo.');
-    if (!n.endsWith('.pdf') && f.type !== 'application/pdf') { const t = await f.text(); return /<html|<body/i.test(t) ? new DOMParser().parseFromString(t, 'text/html').body.innerText || '' : t; }
-    const lib = await libPdf(); let doc;
-    try { doc = await lib.getDocument({ data: await f.arrayBuffer(), isEvalSupported: false }).promise; }
-    catch (e) { throw falha(e?.name === 'PasswordException' ? 'Este PDF tem senha. Envie uma versão sem senha.' : 'Este PDF não abriu. Ele pode estar corrompido.'); }
+    const n = f.name.toLowerCase(); lido = { pos: null, ocr: false }; const bytes = await bytesDo(f), forma = Rede.forma(bytes); vivo(eu);
+    if (n.endsWith('.docx') && forma === 'zip') { await carrega('mammoth/1.6.0/mammoth.browser.min.js'); return (await mammoth.extractRawText({ arrayBuffer: bytes.buffer })).value; }
+    if (forma === 'doc') throw falha('Arquivos .doc antigos não abrem aqui. Salve como PDF ou .docx e envie de novo.');
+    if (forma === 'texto') { // o nome pode dizer .pdf e o conteúdo ser a página de um site
+      const t = Rede.texto({ bytes, tipo: f.type || '' }); if (!/<html|<body/i.test(t)) { if (n.endsWith('.pdf')) { log('erro', 'O arquivo não é um PDF', { arquivo: f.name, tamanho: bytes.length, inicio: hex(bytes) }); throw falha('Este arquivo tem nome de PDF, mas não é um PDF. Baixe de novo no site da banca.'); } return t; }
+      if (n.endsWith('.pdf')) { log('erro', 'O arquivo é uma página de site com nome de PDF', { arquivo: f.name, tamanho: bytes.length }); throw falha('Este arquivo é uma página de site salva com nome de PDF. Baixe o edital de novo no site da banca.'); }
+      return new DOMParser().parseFromString(t, 'text/html').body.innerText || '';
+    }
+    if (forma === 'zip') throw falha('Este arquivo é compactado (ZIP). Abra o ZIP e escolha o PDF do edital.');
+    const lib = await libPdf(), doc = await abrePdf(lib, f, bytes);
     const pags = [], pos = [];
     // prova escaneada com texto invisível por baixo da imagem: esse texto costuma vir com palavras coladas
     if (semImagem && doc.numPages > 2) { const o = await (await doc.getPage(3)).getOperatorList(); if (o.fnArray.some((f, i) => f === lib.OPS.setTextRenderingMode && o.argsArray[i][0] === 3)) throw falha('escaneado'); }
@@ -738,8 +765,8 @@ ${ts.map((t, i) => `${i + 1}. ${t.t}`).join('\n')}`, { webSearch: true, parcial:
   }, true);
   document.addEventListener('change', e => {
     const x = e.target;
-    if (x.id === 'arquivo') { const f = x.files[0]; x.value = ''; doArquivo(f); }
-    else if (x.id === 'prova') { const f = [...x.files]; if (f.length) provaDoArquivo(f); }
+    if (x.id === 'arquivo') { const f = x.files[0]; if (f) f.indice = 0; x.value = ''; doArquivo(f); }
+    else if (x.id === 'prova') { const f = [...x.files]; f.forEach((a, i) => { a.indice = i; }); if (f.length) provaDoArquivo(f); }
     else if (x.id === 'semia') { semIA = x.checked; log('app', semIA ? 'Modo sem IA ligado' : 'Modo sem IA desligado'); erro = {}; desenha(); }
     else if (x.dataset.f) { S.info[x.dataset.f] = x.value.trim(); if (x.dataset.f.startsWith('banca')) S.info.banca_nomes = Regras.achaBanca(`${S.info.banca} ${S.info.banca_sigla} `.repeat(3)) || []; pronto = null; const y = scrollY; desenha(); scrollTo(0, y); $('#v-cargo details:has([data-f])').open = true; salva(); }
     else if (x.dataset.t != null) { S.conteudo.discs[x.dataset.d].topicos[x.dataset.t].sel = x.checked; mudou(); }

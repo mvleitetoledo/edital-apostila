@@ -15,6 +15,12 @@ window.Rede = (() => {
       return { ...r, bytes, forma: forma(bytes) };
     } finally { Android.esquece(id); }
   }
+  // Cópia, feita pelo Android, do arquivo que a pessoa acabou de escolher na lista
+  async function copia(indice) {
+    const id = 'c' + Date.now().toString(36) + (n++).toString(36), r = await new Promise(ok => { espera[id] = ok; Android.copia(id, indice); });
+    if (r.erro) throw Object.assign(new Error('cópia'), { detalhe: r.detalhe });
+    try { return { bytes: new Uint8Array(await (await fetch('rede/' + id)).arrayBuffer()) }; } finally { Android.esquece(id); }
+  }
   // O tipo vem do começo do arquivo, porque muitos sites informam errado
   function forma(b) { const s = String.fromCharCode(...b.subarray(0, 1024)); return s.includes('%PDF') ? 'pdf' : s.startsWith('PK') ? 'zip' : s.startsWith('\xD0\xCF\x11\xE0') ? 'doc' : 'texto'; }
   function texto(r) {
@@ -28,5 +34,5 @@ window.Rede = (() => {
     for (const a of doc.querySelectorAll('a[href], iframe[src], embed[src], object[data]')) try { const u = new URL(a.getAttribute('href') || a.getAttribute('src') || a.getAttribute('data'), raiz); if (/^https?:$/.test(u.protocol)) out.push({ url: u.href.replace(/#.*$/, ''), texto: (a.textContent || a.title || '').replace(/\s+/g, ' ').trim(), a }); } catch { }
     return out;
   }
-  return { pode, pega, texto, pagina, links };
+  return { pode, pega, copia, forma, texto, pagina, links };
 })();
