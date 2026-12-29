@@ -91,6 +91,13 @@ window.Provas = (() => {
 109071/fau-2024-prefeitura-de-nova-laranjeiras-pr-assistente-social
 ~133461/fau-2025-prefeitura-de-ceu-azul-pr-tecnico-administrativo
 32886/fcc-2013-al-rn-analista-legislativo-psicologia
+36203/fcc-2014-trt-19-regiao-al-analista-judiciario-psicologia
+53304/fcc-2017-trt-11-regiao-am-e-rr-analista-judiciario-psicologia
+58379/fcc-2018-trt-2-regiao-sp-analista-judiciario-psicologia
+89066/fcc-2022-trt-23-regiao-mt-analista-judiciario-area-apoio-psicologia
+93632/fcc-2023-cbm-ba-soldado
+131325/fcc-2024-cetesb-analista-administrativo-formacao-administracao
+130761/fcc-2025-trt-15-regiao-sp-analista-judiciario-area-administrativa
 ~43541/fcc-2015-trt-3-regiao-mg-tecnico-judiciario-area-administrativa
 ~49153/fcc-2016-copergas-pe-analista-tecnologia-da-informacao
 ~59315/fcc-2016-cremesp-analista-de-tecnologia-da-informacao-analise-de-sistemas

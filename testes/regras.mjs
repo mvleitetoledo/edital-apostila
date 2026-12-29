@@ -12,7 +12,7 @@ const ds = c.disciplinas.map((d, di) => ({ ...d, di, topicos: d.topicos.map(t =>
 assert.equal(Motor.montar(Regras.apontar(p, ds), p, ds, { ce: false, fonte: 'teste', url: '', gab: '' }).boas.length, 4);
 console.log('Leitura por regras: ok');
 // provas: gabarito com vários cargos e tipos, número sozinho na linha, certo ou errado
-for (const f of ['textos', 'textos2', 'textos3', 'textos4', 'estudo', 'provas']) (0, eval)(le(new URL(`../app-web/${f}.js`, import.meta.url), 'utf8'));
+for (const f of ['textos', 'textos2', 'textos3', 'textos4', 'estudo', 'provas', 'curadoria']) (0, eval)(le(new URL(`../app-web/${f}.js`, import.meta.url), 'utf8'));
 const seq = (n, f) => Array.from({ length: n }, (_, i) => f(i + 1)), letra = (n, k) => 'ABCDE'[(n * k) % 5];
 const gab = ['Analista', 'Técnico'].map((c, i) => [1, 2].map(t => `${c} de Informática\nPROVA ${t}\n${seq(20, n => n).join(' ')}\n${seq(20, n => letra(n, i * 2 + t)).join(' ')}`).join('\n')).join('\n');
 const m = Regras.gabarito(gab, 'Concurso\nTÉCNICO DE INFORMÁTICA\nPROVA 2\n', 'tecnico de informatica'); assert.equal(m[1], letra(1, 4)); assert.equal(m[7], letra(7, 4));

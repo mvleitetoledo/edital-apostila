@@ -130,6 +130,8 @@
     if (enunciado.length > 4500 || /(^|\n)\W*quest[aã]o\s*\d+/i.test(enunciado.slice(20))) return null;
     return { enunciado, alts };
   }
+  // o PDF perde o "º" pequeno: "Lei n 13.709", "2 parágrafo"
+  const ordinais = s => s.replace(/\b([Nn]) (?=\d{1,3}[./]\d|\d{2,4}\/\d)/g, '$1º ').replace(/\b(\d{1,2}) (?=par[aá]grafos?\b)/g, '$1º ').replace(/\b(\d{1,2}) (?=estrofes?\b)/g, '$1ª ');
   // linhas: [{tb, ini, fim}] para textos-base e [{n, d, t, ...}] para questões
   function montar(linhas, textoProva, discs, ctx) {
     const ix = indice(textoProva), bases = {}, boas = [], fora = { figura: 0, anulada: 0, naoConfere: 0, semTexto: 0 }, mapa = ctx.mapa || mapaGabarito(ctx.gab || '');
@@ -139,7 +141,7 @@
       if (q.anulada) { fora.anulada++; continue; } if (q.figura) { fora.figura++; continue; }
       const r = recortaQuestao(ix, q.ini, q.fim, ctx.ce); if (!r) { fora.naoConfere++; continue; }
       const enun = (ctx.ce && q.comando && presente(ix, q.comando) > 0.85 ? fluir(q.comando) + '\n' : '') + fluir(r.enunciado.replace(/^\s*\(correta:?\s*[A-E]\)\s*/i, ''));
-      const alts = ctx.ce ? ['Certo', 'Errado'] : r.alts.map(a => fluir(a).replace(/\n/g, ' ')).filter(Boolean);
+      const alts = ctx.ce ? ['Certo', 'Errado'] : r.alts.map(a => fluir(a.replace(/^\s*\|\s*/, '')).replace(/\n/g, ' ').replace(/\s*\|\s*$/, '')).filter(Boolean);
       if (!enun || (!ctx.ce && alts.length < 3)) { fora.naoConfere++; continue; }
       // recorte com sinal de defeito não entra: alternativa dentro de outra, última alternativa comprida demais ou aspas que só fecham
       if (!ctx.ce) { const tam = alts.map(a => a.length), ult = tam.at(-1), maior = Math.max(...tam.slice(0, -1)); if (alts.some(a => /(^|\s)\(?[A-Ea-e]\)\s/.test(a)) || (ult > 220 && ult > maior * 2.5) || /^[^“"]*”/.test(enun)) { fora.naoConfere++; continue; } }
@@ -149,7 +151,7 @@
       if (!base && (q.tx != null || /\b(o|do|no|ao|pelo|deste|desse)\s+texto\b|texto (acima|anterior|precedente|a seguir|seguinte)|\d\s*[ºo°]\s*par[aá]grafo|\(\s*\d+\s*[ºo°]?\s*§|\bl\. ?\d+|\blinhas? \d/i.test(enun))) { fora.semTexto++; continue; }
       let gab = String(mapa?.[String(+q.n)] || q.gab || '').trim().toUpperCase(); if (gab === 'X' || /^ANUL/.test(gab)) { fora.anulada++; continue; }
       gab = gab[0] || ''; if (!(ctx.ce ? 'CE' : 'ABCDE'.slice(0, alts.length)).includes(gab)) gab = '';
-      boas.push({ disc: d.nome, di: d.di, topico: top.t, base, enunciado: enun, alts, ce: ctx.ce, gab, nOrig: String(q.n), fonte: ctx.fonte, url: ctx.url, ch: cola(enun).slice(0, 160) + cola(alts[0] + (ctx.ce ? '' : alts[1])).slice(0, 80) });
+      boas.push({ disc: d.nome, di: d.di, topico: top.t, base: ordinais(base), enunciado: ordinais(enun), alts: alts.map(ordinais), ce: ctx.ce, gab, nOrig: String(q.n), fonte: ctx.fonte, url: ctx.url, ch: cola(enun).slice(0, 160) + cola(alts[0] + (ctx.ce ? '' : alts[1])).slice(0, 80) });
     }
     return { boas, fora };
   }
