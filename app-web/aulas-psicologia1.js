@@ -4,7 +4,7 @@ A **Psicologia Organizacional e do Trabalho (POT)** estuda e intervém na relaç
 
 ## As três fases (as três faces)
 
-A divisão mais cobrada em prova é a de Josep Sampaio, que descreve **três faces** da psicologia do trabalho no Brasil e no mundo.
+A divisão mais cobrada em prova é a de Jáder Sampaio, que descreve **três faces** da psicologia do trabalho no Brasil e no mundo.
 
 | Fase | Período aproximado | Foco | Prática típica |
 | **Psicologia Industrial** | início do século XX até a década de 1950 | produtividade, ajuste do homem à tarefa | seleção com testes, treinamento, estudo de fadiga e acidentes |
@@ -411,7 +411,7 @@ e) estudo de caso único.
 
 ### Maslow
 
-Cinco necessidades em hierarquia: **fisiológicas, segurança, sociais, estima e autorrealização**. As três primeiras costumam ser chamadas de necessidades de deficiência ou de ordem inferior, conforme o autor. Em regra, uma necessidade passa a dominar quando a anterior está razoavelmente satisfeita. A teoria é popular, mas tem pouco apoio empírico para a ordem rígida.
+Cinco necessidades em hierarquia: **fisiológicas, segurança, sociais, estima e autorrealização**. Robbins chama as duas primeiras de necessidades de ordem inferior e as três últimas de ordem superior. Em regra, uma necessidade passa a dominar quando a anterior está razoavelmente satisfeita. A teoria é popular, mas tem pouco apoio empírico para a ordem rígida.
 
 ### Alderfer: ERC
 
@@ -1110,7 +1110,7 @@ A **interseccionalidade** mostra que marcadores se combinam. Uma mulher negra po
 - **Lei nº 9.029/1995:** proíbe práticas discriminatórias na admissão e na permanência, como exigir teste de gravidez.
 - **Lei nº 14.611/2023:** igualdade salarial entre mulheres e homens, com relatório de transparência nas empresas com 100 ou mais empregados.
 - **Lei nº 7.716/1989:** crimes de racismo. O STF estendeu a proteção à homofobia e à transfobia.
-- **Lei nº 8.213/1991, art. 91 a 93**, e **Lei nº 13.146/2015:** cotas e direitos da pessoa com deficiência.
+- **Lei nº 8.213/1991, art. 93**, e **Lei nº 13.146/2015:** cotas e direitos da pessoa com deficiência.
 - **Lei nº 14.457/2022:** Programa Emprega + Mulheres, com medidas de prevenção ao assédio nas empresas com CIPA.
 
 ## Gestão da diversidade
