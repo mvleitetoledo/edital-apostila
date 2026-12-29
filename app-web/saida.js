@@ -16,13 +16,15 @@
 
   // Markdown mínimo: ##, -, 1., >, **negrito**, *itálico*
   function trechos(s) {
-    const out = [];
-    String(s).split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/).forEach(p => {
-      if (!p) return;
-      if (p.startsWith('**') && p.endsWith('**') && p.length > 4) out.push({ t: p.slice(2, -2), f: 'b' });
-      else if (p.length > 2 && p[0] === '*' && p.endsWith('*')) out.push({ t: p.slice(1, -1), f: 'i' });
-      else out.push({ t: p.replace(/\*\*/g, ''), f: 'n' });
-    });
+    const out = []; let b = false, i = false, t = ''; s = String(s);
+    const corta = () => { if (t) out.push({ t, f: b ? 'b' : i ? 'i' : 'n' }); t = ''; };
+    for (let k = 0; k < s.length; k++) {
+      if (s[k] !== '*') { t += s[k]; continue; }
+      if (s[k + 1] === '*' && (b || s.indexOf('**', k + 2) > 0)) { corta(); b = !b; k++; continue; }
+      const abre = !i && !/[\wÀ-ÿ]/.test(s[k - 1] || '') && /\S/.test(s[k + 1] || '') && /\S\*/.test(s.slice(k + 1)), fecha = i && /\S/.test(s[k - 1] || '');
+      if (abre || fecha) { corta(); i = !i; } else t += '*'; // asterisco de fórmula fica como está
+    }
+    corta();
     return out;
   }
   function blocos(txt) {
@@ -35,7 +37,7 @@
       else if ((m = l.match(/^#{1,6}\s+(.*)/))) { fim(); out.push({ k: 'h', r: [{ t: m[1].replace(/\*/g, ''), f: 't' }] }); }
       else if ((m = l.match(/^[-•*]\s+(.*)/))) { fim(); out.push({ k: 'li', m: '•', r: trechos(m[1]) }); }
       else if ((m = l.match(/^(\d{1,2})[.)]\s+(.*)/))) { fim(); out.push({ k: 'li', m: m[1] + '.', r: trechos(m[2]) }); }
-      else if ((m = l.match(/^>\s?(.*)/))) { fim(); if (m[1]) { const x = m[1].match(/^(Importante|Pegadinha(?: da banca)?|Exemplo|Dica|Macete|Resumo|Aten[cç][aã]o|Na prova):\s*(.*)/); out.push({ k: 'q', h: x ? x[1] : 'Fique atento', r: trechos(x ? x[2].replace(/^./, c => c.toUpperCase()) : m[1]) }); } }
+      else if ((m = l.match(/^>\s?(.*)/))) { fim(); if (m[1]) { const x = m[1].match(/^(Importante|Pegadinha(?: da banca)?|Exemplo(?: d[eoa] [^:.]{3,40})?|Texto|Dica|Macete|Resumo|Aten[cç][aã]o|Na prova):\s*(.*)/); out.push({ k: 'q', h: x ? x[1] : 'Fique atento', r: trechos(x ? x[2].replace(/^./, c => c.toUpperCase()) : m[1]) }); } }
       else par.push(l);
     }
     fim(); return out;
@@ -166,6 +168,10 @@
     function tabela(ls) {
       const n = Math.max(...ls.map(l => l.length)), tam = corpo - 1.5, alt = tam * PT * 1.35, pad = 1.8, txt = c => (c || []).map(r => r.t).join('');
       const peso = Array.from({ length: n }, (_, i) => { const t = ls.map(l => txt(l[i])); return Math.max(10, Math.min(60, t.reduce((s, x) => s + x.length, 0) / t.length), ...t.map(x => Math.max(...x.split(' ').map(p => p.length)) * 1.15)); }), soma = peso.reduce((a, b) => a + b, 0), cw = peso.map(p => p / soma * larg());
+      // nenhuma palavra é cortada ao meio: a coluna estreita pega espaço das que têm sobra
+      const min = peso.map((_, i) => Math.max(...ls.map((l, k) => { usa(k ? 'b' : 't', tam); return Math.max(...txt(l[i]).split(/\s+/).map(p => doc.getTextWidth(p))); })) + 2 * pad + 0.6);
+      const falta = cw.reduce((s, w, i) => s + Math.max(0, min[i] - w), 0), sobra = cw.reduce((s, w, i) => s + Math.max(0, w - min[i]), 0);
+      if (falta && sobra >= falta) cw.forEach((w, i) => { cw[i] = w < min[i] ? min[i] : w - (w - min[i]) / sobra * falta; });
       const linha = (l, k) => {
         const cs = cw.map((w, i) => linhas(l[i] || [], tam, k ? 'n' : 't', w - 2 * pad)), h = Math.max(...cs.map(c => c.out.length)) * alt + 2 * pad;
         if (y + h > fundo) { avanca(); if (k) linha(ls[0], 0); }
@@ -178,8 +184,9 @@
     const alturaPar = (runs, o = {}) => { const tam = o.tam || corpo; return linhas(runs, tam, o.f || 'n', larg() - (o.rec || 0)).out.length * tam * PT * (o.alt || 1.42) + (o.depois ?? tam * PT * 0.55); };
     const T = (t, f = 'n') => [{ t: String(t ?? ''), f }];
     function corpoTxt(txt, o = {}) {
-      for (const b of blocos(txt)) {
-        if (b.k === 'h') { cabe(corpo * PT * 5); y += 1.8; par(b.r, { tam: corpo + 0.5, f: 't', cor: MARINHO, depois: 1.4, alt: 1.3 }); }
+      const bs = blocos(txt);
+      for (const [i, b] of bs.entries()) {
+        if (b.k === 'h') { cabe({ tab: 40, q: 46, h: 48 }[bs[i + 1]?.k] || corpo * PT * 5); y += 1.8; par(b.r, { tam: corpo + 0.5, f: 't', cor: MARINHO, depois: 1.4, alt: 1.3 }); }
         else if (b.k === 'li') par(b.r, { rec: 6, marca: b.m === '•' ? ' ' : b.m, quad: b.m === '•', mc: COR, depois: 1, ...o });
         else if (b.k === 'q') caixa(b.h, b.r);
         else if (b.k === 'tab') tabela(b.l);

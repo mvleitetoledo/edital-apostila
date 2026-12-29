@@ -931,7 +931,7 @@ e) competência técnica.
 
 Fatores comuns: requisitos **mentais**, requisitos **físicos**, **responsabilidades** e **condições de trabalho**.
 
-> Lembre: avalia-se o **cargo**, e não quem o ocupa.
+> Atenção: avalia-se o **cargo**, e não quem o ocupa.
 
 ## Faixas
 

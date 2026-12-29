@@ -28,3 +28,14 @@ console.log('Provas e gabaritos: ok');
 for (const [t, d, x] of [['Ortografia e acentuação', 'Língua Portuguesa', /Ortografia/], ['Relação do texto com seu contexto histórico', 'Língua Portuguesa', /contexto/], ['Discurso direto, discurso indireto e discurso indireto livre', 'Língua Portuguesa', /Discurso/], ['Cláusulas Pétreas', 'Direito Constitucional', /pétreas/i], ['Contratação direta: dispensa e inexigibilidade', 'Direito Administrativo', /Contratação/]]) assert.match(Estudo.proprios(t, d)[0]?.titulo || 'nada', x);
 assert.equal(Estudo.proprios('Lei Estadual nº 8.112/1990', 'Legislação').length, 0); assert.ok(Estudo.generico('Classificação')); assert.ok(TEXTOS.length > 130);
 console.log('Textos de estudo: ok');
+// Analista Administrativo: Psicologia (CETESB, FCC): cada tópico tem aula própria, link e exercícios completos
+const pagina = le(new URL('../app-web/index.html', import.meta.url), 'utf8');
+for (const [, f] of pagina.matchAll(/src="((?:aulas|redacao)[^"]*\.js)"/g)) (0, eval)(le(new URL(`../app-web/${f}`, import.meta.url), 'utf8'));
+const usadas = new Set(); let topicos = 0;
+for (const [nome, ts] of JSON.parse(le(new URL('psicologia.json', import.meta.url), 'utf8'))) for (const t of ts) {
+  topicos++; const a = Aulas.achar(t, nome); assert.ok(a, `sem aula: ${t}`); assert.ok(!usadas.has(a), `aula repetida: ${t}`); usadas.add(a);
+  assert.ok(a.txt.split(/\s+/).length > 300, `aula curta: ${t}`); assert.ok(Catalogo.achar(t, nome), `sem link: ${t}`);
+  assert.ok(a.ex.length && a.ex.every(q => q.a.length === 5 && new Set(q.a).size === 5 && /^[A-E]$/.test(q.g) && q.c), `exercício incompleto: ${t}`);
+}
+assert.equal(topicos, 133); assert.ok(Redacao.capitulo('').length > 3);
+console.log('Aulas de Psicologia: ok');

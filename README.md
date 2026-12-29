@@ -6,7 +6,7 @@ Funciona sem conta e sem assinatura de IA. A leitura é feita no próprio aparel
 
 ## Instalar
 
-1. No celular, toque em [baixar edital-apostila.apk](https://github.com/mvleitetoledo/edital-apostila/raw/main/instalar/edital-apostila.apk) (versão 1.3).
+1. No celular, toque em [baixar edital-apostila.apk](https://github.com/mvleitetoledo/edital-apostila/raw/main/instalar/edital-apostila.apk) (versão 1.4).
 2. Abra o arquivo baixado. Se o Android avisar, permita a instalação por esse navegador.
 3. Para atualizar, instale a versão nova por cima. Os estudos continuam salvos.
 
@@ -17,7 +17,11 @@ Precisa de Android 8 ou mais novo, com o Android System WebView atualizado pela 
 - **Edital:** lê PDF, Word, texto ou link, inclusive documento escaneado. Mostra banca, datas, benefícios e, em cada cargo, vagas e salário. Dá para corrigir o que for lido errado.
 - **Conteúdo:** separa as matérias e os tópicos do cargo em lista e indica um material gratuito para cada um. Quando não há um no catálogo, abre uma pesquisa em sites públicos.
 - **Simulado:** começa sozinho: busca provas públicas da mesma banca, monta um banco de questões no aparelho e junta poucas questões de cada uma até completar o número de questões do edital. Cada questão leva a fonte. Nunca inventa questões. Não é preciso anexar provas, mas dá para usar uma sua.
-- **Apostila:** traz textos de estudo (mais de 130 textos próprios, que já vêm no aplicativo, leis do Planalto e verbetes da Wikipédia, com o crédito), simulado, cartão-resposta e gabarito. Sai em PDF, em EPUB ou direto para a impressora, com margem de encadernação.
+- **Apostila:** traz só a matéria, com explicação, exemplos, pegadinhas da banca e exercícios de fixação com resposta comentada. Usa os textos de estudo do aplicativo (mais de 130 textos próprios, que já vêm no aplicativo, leis do Planalto e verbetes da Wikipédia, com o crédito), simulado, cartão-resposta e gabarito. Sai em PDF, em EPUB ou direto para a impressora, com margem de encadernação.
+
+## Cobertura completa
+
+O cargo Analista Administrativo: Psicologia, da CETESB (FCC, prova em 21/02/2027), tem aula própria e link em cada um dos 133 tópicos, capítulo de redação e questões da banca conferidas uma a uma. Nos outros cargos e concursos, os tópicos que coincidem usam as mesmas aulas, e o restante segue com os textos gerais.
 
 ## Limites
 
