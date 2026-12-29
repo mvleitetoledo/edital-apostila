@@ -256,9 +256,19 @@
   // Encontra cada questão pelo número e devolve os mesmos apontamentos que a leitura com IA: {n, d, t, ini, fim, tx}
   const VAZIAS = new Set('de da do das dos e em no na nos nas a o os as ao aos para por com um uma que se sobre entre seu sua seus suas ou lei nº conceitos noções básicas básicos princípios gerais uso tipos geral alterações'.split(' ').map(palavras));
   const termos = s => [...new Set(palavras(s).split(' ').filter(w => w.length > 3 && !VAZIAS.has(w)).map(w => w.slice(0, 7)))];
-  function apontar(texto, discs, cargo = '') {
+  // fixo: classificação conferida à mão, {número: {d, t}}. Com ela, as palavras da questão não contam e o que não está na lista fica de fora
+  // A questão só vale para o tópico se usar a expressão dele ("princípio da insignificância", "Lei nº 13.303"), e não só palavras soltas parecidas
+  const VAGAS = /^(conceito|modelo|referencia|analise|gestao|controle|processo|administracao|administrativo|publico|publica|sistema|servico|desenvolvimento|informacao|tecnologia|politica|programa|projeto|nacional|federal|estadual|lei|direito|forma|tipo|tecnica|metodo|uso|utilizacao|aplicacao|nocao|principio|social|geral|trabalho|acao|avaliacao|planejamento|organizacao|atividade|profissional|relacao|funcao|basico|principal|elemento|caracteristica|recurso|dado|alteracao|legislacao|estado|codigo|civil|pessoa|area|norma|estrutura|fundamento|ferramenta|qualidade|seguranca)$/;
+  const fichas = s => palavras(s).split(' ').filter(w => w.length > 2 && !/^(dos?|das?|com|para|por|pelos?|pelas?|que|nos?|nas?|aos?|uma?|seus?|suas?|sobre|entre|como|sao|ser|art|sua)$/.test(w)).map(w => /^\d/.test(w) ? w : w.replace(/(oes|aes)$/, 'ao').replace(/([aeo])is$/, '$1l').replace(/([^s])s$/, '$1'));
+  function trata(topico, questao) {
+    const num = /\d{1,2}\.\d{3}/g, q = fichas(questao), nq = new Set(questao.match(num) || []); if ((topico.match(num) || []).some(n => nq.has(n))) return true;
+    const t = fichas(topico.replace(/\([^)]*\)/g, ' ')), tem = new Set(q), par = new Set(q.map((w, i) => w + ' ' + q[i + 1])); if (t.length === 1) return tem.has(t[0]) && !VAGAS.test(t[0]);
+    const ps = new Set(t.slice(1).map((w, i) => t[i] + ' ' + w).filter(p => par.has(p))); if (t.length === 2) return ps.size > 0;
+    return ps.size > 1 || [...ps].some(p => p.split(' ').some(w => !VAGAS.test(w)));
+  }
+  function apontar(texto, discs, cargo = '', nome = '', fixo = null) {
     // em prova de outra profissão, os Conhecimentos Específicos só entram quando a semelhança é grande
-    const area = termos(cargo.split(':').pop()).filter(w => !COMUNS.test(w)), topo = new Set(termos(texto.slice(0, 8000))), afim = !area.length || area.some(w => topo.has(w)), minEsp = afim ? 0.3 : 0.9;
+    const area = termos(cargo.split(':').pop()).filter(w => !COMUNS.test(w)), topo = new Set(termos(texto.slice(0, 8000))), afim = !area.length || area.some(w => topo.has(w)), minEsp = afim ? 0.45 : 1.1;
     // o número pode vir como "Questão 12", "12." ou sozinho na linha: fica a forma que acha mais questões em sequência
     const formas = [n => '(^|\\n)\\W*quest[aã]o\\s+0*' + n + '\\b[^\\n]*\\n(?:\\s*\\(?(?:correta|gabarito)[^\\n]*\\n)?', n => '(^|\\n)[\\s*#]*0*' + n + '\\s*\\\\?[.)|–-][\\s*|]*(?=["“‘\'(\\[A-ZÀ-Ý])', n => '(^|\\n)[\\s*#]*0*' + n + '[ \\t]*\\n\\s*(?=["“‘\'(\\[A-ZÀ-Ý])', n => '(^|\\n)[ \\t]*0*' + n + '[ \\t]+(?=["“‘\'(\\[A-ZÀ-Ý])'];
     let pos = []; for (const [k, f] of formas.entries()) {
@@ -286,9 +296,10 @@
       { const u = [...s.matchAll(/\n[\s*]*(?:\(?[C-Ec-e]\s*[).][^\n]|[DE][ \t]+\S)/g)].at(-1), v = u ? s.slice(u.index + 3).search(/\S[^\n]*\n\s*(?:\n|\d{1,3}\s*\n)/) : -1; if (v >= 0) { const r = s.slice(u.index + 3 + v), x = r.search(/\n\s*(?:\n|\d{1,3}\s*\n)/); s = s.slice(0, u.index + 3 + v + x); } } // rodapé da página depois da última alternativa
       const w = s.trim().split(/\s+/); if (w.length < 8) return; const sec = secoes.filter(x => x[0] < a).at(-1)?.[1] ?? -1; // -2: matéria que não está no edital; só vale se o assunto bater mesmo com um tópico
       const q = new Set(termos(s)); let m = null;
-      TT.forEach((ts, d) => { if (sec >= 0 ? d !== sec : sec === -2 && /portugu|racioc|matem/i.test(discs[d].nome)) return; ts.forEach((x, t) => { const v = nota(x, q); if (!m || v > m.v) m = { d, t, v }; }); });
-      if (!m || m.v < (sec === -2 ? 0.9 : sec < 0 ? 0.75 : /espec[ií]fic/i.test(discs[sec].nome) ? minEsp : 0)) return;
-      if (alheia(s, discs[m.d].topicos[m.t].t)) return; const g = texto.slice(a, b + s.length).match(/\((?:correta|gabarito|resposta)\s*:\s*([A-E])\)/i)?.[1], tb = bases.findIndex(x => n >= x[0] && n <= x[1]);
+      if (fixo) { if (!fixo[n]) return; m = { ...fixo[n], v: 1 }; } else TT.forEach((ts, d) => { if (sec >= 0 ? d !== sec : sec === -2 && /portugu|racioc|matem/i.test(discs[d].nome)) return; ts.forEach((x, t) => { const v = nota(x, q); if (!m || v > m.v) m = { d, t, v }; }); });
+      if (!fixo) if (!m || m.v < (sec === -2 ? 1 : sec < 0 ? 0.9 : /espec[ií]fic/i.test(discs[sec].nome) ? minEsp : 0)) return;
+      if (!fixo && !/portugu|gramat|racioc|matem/i.test(discs[m.d].nome) && !trata(discs[m.d].topicos[m.t].t, s)) return;
+      if (!fixo && alheia(s, discs[m.d].topicos[m.t].t)) return; const g = texto.slice(a, b + s.length).match(/\((?:correta|gabarito|resposta)\s*:\s*([A-E])\)/i)?.[1], tb = bases.findIndex(x => n >= x[0] && n <= x[1]);
       linhas.push({ n, d: m.d, t: m.t, aprox: m.v < 0.45, ini: w.slice(0, 8).join(' '), fim: w.slice(-7).join(' '), gab: g || null, tx: tb >= 0 ? tb + 1 : null });
     });
     return linhas;
@@ -371,5 +382,5 @@
     return m;
   }
 
-  window.Regras = { apontarCE, gabarito, quadros, posicoes, vagasNasTabelas, lerEdital, conteudoDoCargo, lerConteudo, conteudoColado, apontar, termos, achaBanca, titulo };
+  window.Regras = { trata, apontarCE, gabarito, quadros, posicoes, vagasNasTabelas, lerEdital, conteudoDoCargo, lerConteudo, conteudoColado, apontar, termos, achaBanca, titulo };
 })();
