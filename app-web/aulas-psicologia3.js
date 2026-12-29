@@ -53,9 +53,9 @@ Recrutamento e seleção, treinamento, avaliação de cargos e salários, avalia
 ?? A especificação que lista escolaridade, esforço físico, responsabilidades e condições de trabalho resulta da
 a) avaliação de desempenho.
 b) descrição do cargo.
-*c) análise do cargo.
+c) rotação de cargos.
 d) pesquisa salarial.
-e) rotação de cargos.
+*e) análise do cargo.
 = A análise identifica os requisitos exigidos do ocupante. A descrição apenas relata o que se faz no cargo.
 ?? Para levantar condutas decisivas para o sucesso ou o fracasso em um cargo, o método mais indicado é
 *a) a técnica dos incidentes críticos.
@@ -113,16 +113,16 @@ Cuidar da validade do instrumento, do sigilo e da interpretação. A pesquisa **
 
 ?? Depois de aplicar a pesquisa, a direção guardou os resultados porque foram ruins. A consequência mais provável é
 a) o aumento da confiança.
-*b) a queda da credibilidade e da participação em novas pesquisas.
+b) a eliminação dos conflitos.
 c) a mudança imediata da cultura.
-d) a eliminação dos conflitos.
+*d) a queda da credibilidade e da participação em novas pesquisas.
 e) a melhora do instrumento.
 = A devolutiva faz parte do método. Sem ela, as pessoas concluem que falar não adianta.
 ?? O item "A empresa oferece bons salários e boas condições físicas" é inadequado porque
 a) usa linguagem técnica.
-b) trata de remuneração.
+*b) reúne duas ideias em uma só afirmação.
 c) não permite escala de concordância.
-*d) reúne duas ideias em uma só afirmação.
+d) trata de remuneração.
 e) deveria ser respondido só por gestores.
 = Cada item deve medir uma ideia. Do contrário, não se sabe a que parte a resposta se refere.
 @ Pesquisa de satisfação | pesquisa de satisfacao | especific|psicolog
@@ -175,9 +175,9 @@ No setor público, a **Lei nº 13.460/2017** determina que os órgãos avaliem a
 ?? No SERVQUAL, cumprir o serviço prometido com exatidão corresponde à dimensão
 a) empatia.
 b) tangibilidade.
-c) presteza.
+*c) confiabilidade.
 d) segurança.
-*e) confiabilidade.
+e) presteza.
 = Confiabilidade é cumprir o prometido. Presteza é a disposição para ajudar com rapidez.
 ?? A satisfação no trabalho difere do clima organizacional porque
 *a) é uma avaliação individual, enquanto o clima é percepção compartilhada.
@@ -243,16 +243,16 @@ Compare a situação antes e depois, com indicadores definidos no início. Sempr
 
 ?? Quando consultor e cliente constroem juntos o diagnóstico e o cliente aprende a resolver problemas, trata-se de
 a) modelo médico e paciente.
-b) compra de informação.
+*b) consultoria de processos.
 c) auditoria externa.
-*d) consultoria de processos.
+d) compra de informação.
 e) perícia.
 = É o modelo de Schein em que o cliente participa e aprende. Nos outros dois, a solução vem pronta.
 ?? A pesquisa-ação, associada a Kurt Lewin, caracteriza-se por
 a) separar totalmente pesquisador e pesquisados.
-*b) unir investigação e mudança em ciclos, com participação dos envolvidos.
+b) aplicar punições como estímulo.
 c) dispensar a coleta de dados.
-d) aplicar punições como estímulo.
+*d) unir investigação e mudança em ciclos, com participação dos envolvidos.
 e) ocorrer uma única vez.
 = Planejar, agir, observar e refletir formam ciclos sucessivos, com quem vive o problema.
 @ Desenvolvimento de equipes | desenvolvimento de equipe | especific|psicolog
@@ -307,18 +307,18 @@ Desenvolver uma equipe é melhorar o modo como as pessoas trabalham **juntas**. 
 > Pegadinha da banca: **alta coesão** só melhora o resultado se as normas do grupo favorecem o desempenho. Coesão demais, sem crítica, leva ao **pensamento de grupo** (Janis).
 
 ?? Os membros disputam papéis e questionam a coordenação. Segundo Tuckman, a equipe está na fase de
-*a) tormenta.
+a) normatização.
 b) formação.
-c) normatização.
+*c) tormenta.
 d) desempenho.
 e) dissolução.
 = A disputa por espaço marca a tormenta, segundo estágio. A normatização só vem depois.
 ?? A segurança psicológica em uma equipe significa
 a) ausência de metas.
 b) garantia de estabilidade no emprego.
-*c) crença de que é possível errar, perguntar e discordar sem humilhação.
+c) acompanhamento clínico de todos.
 d) concordância permanente entre os membros.
-e) acompanhamento clínico de todos.
+*e) crença de que é possível errar, perguntar e discordar sem humilhação.
 = O conceito trata do risco nas relações, não de falta de cobrança ou de conflito.
 @ Coaching e mentoring | coaching | especific|psicolog
 São duas formas de apoiar o desenvolvimento de alguém por meio de conversas. A banca cobra a **diferença** entre elas e os limites em relação à psicoterapia.
@@ -372,9 +372,9 @@ Quando a empresa paga, combine **antes** o que será informado a ela. Em regra, 
 
 ?? Profissional mais experiente, fora da linha de comando, orienta a carreira de uma pessoa recém-chegada, partilha sua vivência e a apresenta a contatos. Trata-se de
 a) coaching.
-*b) mentoring.
+b) avaliação 360 graus.
 c) psicoterapia breve.
-d) avaliação 360 graus.
+*d) mentoring.
 e) rotação de cargos.
 = A partilha de experiência e a orientação ampla de carreira definem o mentoring.
 ?? Durante um processo de coaching, surgem sinais de depressão. A psicóloga que o conduz deve
@@ -441,8 +441,8 @@ Conhecimento usado como poder, medo de perder o lugar, falta de tempo, chefia qu
 ?? Uma técnica experiente descreve em um guia o modo como reconhece falhas pelo som do equipamento. Houve
 a) socialização.
 b) combinação.
-c) internalização.
-*d) externalização.
+*c) externalização.
+d) internalização.
 e) aprendizagem em circuito simples.
 = Conhecimento tácito virou explícito. Se ela apenas mostrasse na prática a um colega, seria socialização.
 ?? Uma equipe percebe que a meta em si gera o problema e propõe mudá-la. Para Argyris e Schön, é aprendizagem
@@ -509,10 +509,10 @@ e) 20%.
 = (20 + 30) ÷ 2 = 25. Depois, 25 ÷ 250 = 0,10, ou 10%.
 ?? No Balanced Scorecard, competências e clima dos empregados ligam-se à perspectiva
 a) financeira.
-b) de clientes.
+*b) de aprendizado e crescimento.
 c) de processos internos.
 d) de responsabilidade legal.
-*e) de aprendizado e crescimento.
+e) de clientes.
 = Essa perspectiva reúne pessoas, sistemas e cultura, que sustentam processos, clientes e finanças.
 @ People Analytics | people analytics | especific|psicolog
 **People Analytics** é o uso de dados e métodos estatísticos para entender e melhorar decisões sobre pessoas. Diferencia-se do relatório comum porque busca **relações, causas prováveis e previsões**, e não só totais.
@@ -569,8 +569,8 @@ O **consentimento** é base frágil na relação de emprego, porque o empregado 
 Verificar se a medida representa mesmo o conceito, evitar inferência indevida sobre personalidade, proteger o sigilo e alertar para efeitos sobre a saúde.
 
 ?? Um estudo estima quais grupos têm maior chance de pedir demissão no próximo semestre. A análise é
-a) descritiva.
-*b) preditiva.
+*a) preditiva.
+b) descritiva.
 c) diagnóstica.
 d) prescritiva.
 e) documental.
@@ -646,8 +646,8 @@ d) auditor interno.
 *e) defensor dos empregados.
 = Foco no cotidiano e nas pessoas. O agente de mudança também olha para pessoas, mas com foco no futuro.
 ?? Uma empresa treina para cooperação, mas avalia e premia a competição interna. Há falha de alinhamento
-*a) horizontal.
-b) legal.
+a) legal.
+*b) horizontal.
 c) contábil.
 d) tecnológico.
 e) hierárquico.
@@ -708,8 +708,8 @@ d) filantrópico.
 e) econômico.
 = Controle, ética e transparência na direção compõem a governança.
 ?? Empresa faz campanha sobre inclusão, mas não contrata nem promove grupos sub-representados. A prática é
-a) responsabilidade social plena.
-*b) *social washing*.
+*a) *social washing*.
+b) responsabilidade social plena.
 c) equidade.
 d) tripé da sustentabilidade.
 e) certificação ISO 26000.
@@ -776,17 +776,17 @@ Ambiente adequado, material original, instruções do manual, boa relação com 
 Conclusões têm validade limitada: a pessoa muda e o contexto também. Evite rótulos e afirmações definitivas.
 
 ?? Um instrumento dá resultados muito parecidos em aplicações sucessivas, mas não mede o que promete. Ele tem
-*a) precisão, mas carece de validade.
+a) efeito placebo.
 b) validade, mas carece de precisão.
 c) validade e precisão.
 d) normatização, mas não padronização.
-e) efeito placebo.
+*e) precisão, mas carece de validade.
 = Consistência é precisão. Sem evidência de que mede o conceito, falta validade.
 ?? Segundo as normas do CFP, a avaliação psicológica
 a) resume-se à aplicação de testes.
-b) pode basear-se apenas em fontes complementares.
+*b) é processo estruturado que integra métodos, técnicas e instrumentos para apoiar decisões.
 c) dispensa análise da demanda.
-*d) é processo estruturado que integra métodos, técnicas e instrumentos para apoiar decisões.
+d) pode basear-se apenas em fontes complementares.
 e) produz conclusões permanentes.
 = O conceito está no art. 1º da Resolução nº 31/2022. Testar é apenas uma parte possível do processo.
 @ Resoluções do CFP sobre avaliação psicológica | resolucoes do conselho federal de psicologia | especific|psicolog
@@ -846,8 +846,8 @@ e) concluir que a pessoa é incapaz para qualquer trabalho.
 a) nº 10/2005.
 b) nº 6/2019.
 c) nº 9/2018.
-d) nº 7/2003.
-*e) nº 31/2022.
+*d) nº 31/2022.
+e) nº 7/2003.
 = A de 2022 revogou a nº 9/2018. A nº 6/2019 cuida de documentos e a nº 10/2005 é o Código de Ética.
 @ Entrevista psicológica | entrevista psicologica | especific|psicolog
 A entrevista psicológica é uma conversa com **objetivo definido**, conduzida por profissional preparado, para compreender a pessoa e apoiar uma decisão. Nas normas do CFP, é **fonte fundamental** de informação da avaliação.
@@ -916,16 +916,16 @@ Informar o objetivo desde o início, evitar perguntas invasivas sem relação co
 
 ?? A entrevista com roteiro prévio, que permite alterar a ordem e aprofundar respostas, é
 a) estruturada.
-b) livre.
+*b) semiestruturada.
 c) projetiva.
-*d) semiestruturada.
+d) livre.
 e) padronizada.
 = O roteiro flexível define a semiestruturada. Na estruturada, perguntas e ordem são fixas.
 ?? "Então você se sentiu injustiçado quando a promoção saiu para outra pessoa." A intervenção é
-*a) reflexo de sentimento.
+a) confrontação.
 b) pergunta fechada.
 c) conselho.
-d) confrontação.
+*d) reflexo de sentimento.
 e) anamnese.
 = O profissional nomeia a emoção percebida na fala, sem julgar nem apontar contradição.
 @ Documentos psicológicos: Resolução CFP nº 6/2019 | elaboracao de documentos psicologicos | especific|psicolog
@@ -980,17 +980,17 @@ O encaminhamento a outro serviço é uma ação comum, mas **não** figura entre
 
 ?? Documento que informa apenas dias e horários de comparecimento, sem mencionar estado psicológico, é
 a) atestado.
-*b) declaração.
+b) relatório.
 c) laudo.
 d) parecer.
-e) relatório.
+*e) declaração.
 = A declaração registra fatos objetivos. Citar sintomas nela é proibido.
 ?? São produzidos a partir de avaliação psicológica
 a) a declaração e o parecer.
 b) o relatório e a declaração.
-c) o parecer e o relatório multiprofissional.
+*c) o atestado psicológico e o laudo psicológico.
 d) o relatório e o parecer.
-*e) o atestado psicológico e o laudo psicológico.
+e) o parecer e o relatório multiprofissional.
 = Só essas duas modalidades decorrem de avaliação. As demais comunicam presença, atuação ou análise técnica.
 @ Laudos, pareceres, relatórios e atestados | laudos? pareceres | especific|psicolog
 Este tópico aprofunda quatro documentos da Resolução CFP nº 6/2019. O mais cobrado é a **estrutura** de cada um.
@@ -1058,8 +1058,8 @@ e) novo laudo.
 ?? O item presente no laudo e no relatório, mas ausente do parecer, é
 a) a identificação.
 b) a conclusão.
-c) a análise.
-*d) o procedimento.
+*c) o procedimento.
+d) a análise.
 e) a descrição da demanda.
 = O parecer não decorre de atendimento ou avaliação. Por isso não há procedimento a descrever.
 @ Resolução CFP nº 31/2022 | 31 2022 | especific|psicolog
@@ -1124,17 +1124,17 @@ A resolução dedica um capítulo ao tema. A avaliação não pode:
 Testes psicológicos são de uso **privativo** de psicólogos. Não devem ser cedidos, vendidos ou ensinados a leigos.
 
 ?? Segundo a Resolução CFP nº 31/2022, é fonte **complementar** de informação
-a) o teste aprovado no SATEPSI.
+*a) o relatório técnico de equipe multiprofissional.
 b) a entrevista psicológica.
-*c) o relatório técnico de equipe multiprofissional.
+c) o teste aprovado no SATEPSI.
 d) a anamnese.
 e) o registro de observação do comportamento.
 = Documentos de equipe complementam. As outras quatro opções são fontes fundamentais.
 ?? Uma avaliação para aptidão usou somente questionário administrativo da empresa. O procedimento é
 a) correto, pois não há teste obrigatório.
-*b) inadequado, porque faltou fonte fundamental de informação.
+b) inadequado, porque sempre se exigem dois testes.
 c) correto, se a chefia concordar.
-d) inadequado, porque sempre se exigem dois testes.
+*d) inadequado, porque faltou fonte fundamental de informação.
 e) correto, por ser fonte complementar.
 = Teste não é obrigatório, mas alguma fonte fundamental é. Questionário administrativo não substitui entrevista, observação ou teste aprovado.
 @ Código de Ética Profissional do Psicólogo | codigo de etica profissional | etica|psicolog
@@ -1203,8 +1203,8 @@ Antes de ingressar ou permanecer, o psicólogo avalia se missão, políticas e p
 
 ?? O psicólogo que divulga seus serviços **pode**, segundo o Código,
 a) garantir a cura em prazo certo.
-b) anunciar o menor preço da região.
-*c) informar nome completo, CRP e número de registro.
+*b) informar nome completo, CRP e número de registro.
+c) anunciar o menor preço da região.
 d) comparar-se a colegas para mostrar superioridade.
 e) divulgar técnica não reconhecida, se funcionar.
 = Identificar-se com CRP e registro é, aliás, obrigatório. As outras condutas são proibidas pelo art. 20.
@@ -1286,9 +1286,9 @@ c) filiação ao sindicato.
 e) aprovação em exame nacional do CFP.
 = As duas condições são cumulativas. Especialidade e sindicato são facultativos e não há exame nacional.
 ?? Na seleção de pessoal, é privativo do psicólogo
-*a) o uso de métodos e técnicas psicológicas, como testes.
+a) a análise de currículo.
 b) toda entrevista com candidatos.
-c) a análise de currículo.
+*c) o uso de métodos e técnicas psicológicas, como testes.
 d) a divulgação da vaga.
 e) a prova de conhecimentos.
 = A lei reserva os métodos e técnicas psicológicas. As demais atividades podem ser feitas por outros profissionais.
@@ -1347,11 +1347,11 @@ d) permite relatar todo o histórico.
 e) dispensa qualquer registro.
 = O art. 10 autoriza a quebra pela busca do menor prejuízo e o parágrafo único limita o conteúdo.
 ?? Com a extinção do serviço de Psicologia da empresa, os arquivos confidenciais devem
-a) ser entregues ao setor de pessoal.
+*a) ter a destinação dada pelo CRP, informado pelo psicólogo responsável.
 b) ser destruídos no mesmo dia.
 c) ficar com a chefia imediata.
 d) ser devolvidos à polícia.
-*e) ter a destinação dada pelo CRP, informado pelo psicólogo responsável.
+e) ser entregues ao setor de pessoal.
 = É o art. 15, § 2º. Se houvesse substituto, o material seria repassado a ele ou lacrado.
 @ Responsabilidade técnica | responsabilidade tecnica | etica|psicolog
 **Responsável técnico**, ou RT, é o psicólogo que responde perante o Conselho pela qualidade e pela legalidade dos serviços de Psicologia prestados por uma **pessoa jurídica**. A norma é a **Resolução CFP nº 16/2019**.
@@ -1412,12 +1412,12 @@ Quem assina responde pelo conteúdo. Não se assina laudo de avaliação que nã
 a) pode atender por seis meses sem substituto.
 b) pode indicar um médico para a função.
 c) deve fechar em definitivo.
-*d) deve comunicar o CRP e não pode prestar serviços de Psicologia enquanto não houver substituto.
-e) passa a responder só na esfera penal.
+d) passa a responder só na esfera penal.
+*e) deve comunicar o CRP e não pode prestar serviços de Psicologia enquanto não houver substituto.
 = A substituição tem prazo de 30 dias úteis e o serviço fica impedido até a regularização.
 ?? Um psicólogo da equipe cometeu falta ética, apesar do acompanhamento regular comprovado do RT. Nesse caso,
-*a) o autor responde pela falta e o RT pode afastar sua responsabilidade ao provar que não foi negligente.
-b) só o RT responde.
+a) só o RT responde.
+*b) o autor responde pela falta e o RT pode afastar sua responsabilidade ao provar que não foi negligente.
 c) ninguém responde, pois o serviço é da empresa.
 d) o RT responde sempre, mesmo sem culpa.
 e) a responsabilidade é exclusiva da empresa.

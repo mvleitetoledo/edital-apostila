@@ -61,22 +61,22 @@ O psicólogo é contratado pela organização, mas tem compromisso com a pessoa.
 ?? A abordagem que investiga prazer e sofrimento no trabalho, as estratégias de defesa e o papel do reconhecimento é a
 a) psicologia industrial.
 b) administração científica.
-*c) psicodinâmica do trabalho.
+c) teoria dos dois fatores.
 d) psicometria.
-e) teoria dos dois fatores.
+*e) psicodinâmica do trabalho.
 = São conceitos centrais de Christophe Dejours. A psicologia industrial se concentrou em seleção e rendimento.
 ?? No início do século XX, a psicologia aplicada à indústria caracterizou-se principalmente por
-*a) buscar o ajuste do trabalhador à tarefa por meio de seleção e estudo do rendimento.
+a) tratar a organização como sistema aberto.
 b) analisar as relações de poder que causam adoecimento.
 c) defender a autogestão dos trabalhadores.
-d) tratar a organização como sistema aberto.
+*d) buscar o ajuste do trabalhador à tarefa por meio de seleção e estudo do rendimento.
 e) priorizar programas de qualidade de vida.
 = O foco era o desempenho: encontrar a pessoa adequada e reduzir fadiga e acidentes.
 ?? A diferença entre o que está previsto nas normas e o que o trabalhador de fato realiza para dar conta da tarefa corresponde, na ergonomia da atividade, aos conceitos de
-a) trabalho formal e informal.
+*a) trabalho prescrito e trabalho real.
 b) fator higiênico e motivacional.
 c) sofrimento criativo e patogênico.
-*d) trabalho prescrito e trabalho real.
+d) trabalho formal e informal.
 e) organização de linha e de staff.
 = O prescrito é a tarefa como foi planejada. O real inclui ajustes, imprevistos e a inteligência de quem faz.
 
@@ -149,8 +149,8 @@ São comportamentos **voluntários**, que não estão na descrição do cargo e 
 
 ?? "Permaneço na empresa porque perderia o plano de previdência e não acharia salário igual." A fala expressa comprometimento
 a) afetivo.
-b) normativo.
-*c) instrumental.
+*b) instrumental.
+c) normativo.
 d) de cidadania.
 e) atitudinal pleno.
 = A pessoa pesa os custos de sair. Afetivo seria "gosto daqui"; normativo, "sinto que devo ficar".
@@ -158,8 +158,8 @@ e) atitudinal pleno.
 a) efeito de contraste.
 b) dissonância cognitiva.
 c) percepção subliminar.
-*d) erro fundamental de atribuição.
-e) quebra do contrato psicológico.
+d) quebra do contrato psicológico.
+*e) erro fundamental de atribuição.
 = Houve ênfase na causa interna e desprezo pela situação.
 
 @ Indivíduo, grupos e equipes | individuo grupos e equipes|grupos e equipes | especific|psicolog
@@ -229,8 +229,8 @@ Outros autores que caem:
 > Pegadinha da banca: coesão não garante desempenho. Um grupo muito unido pode combinar de produzir menos.
 
 ?? Em uma equipe recém-criada, começaram disputas por liderança e questionamentos às regras. Segundo Tuckman, a equipe está na fase de
-a) formação.
-*b) conflito.
+*a) conflito.
+b) formação.
 c) normatização.
 d) desempenho.
 e) dissolução.
@@ -245,8 +245,8 @@ d) a amizade entre os membros.
 ?? A redução do esforço individual quando a tarefa é feita em conjunto é chamada de
 a) polarização.
 b) facilitação social.
-*c) folga social.
-d) conformidade.
+c) conformidade.
+*d) folga social.
 e) sinergia positiva.
 = Também chamada de vadiagem social. A sinergia positiva é o contrário: o resultado supera a soma.
 
@@ -308,24 +308,24 @@ Seus fatores mais comuns são liderança, comunicação, reconhecimento, condiç
 
 ?? Segundo Schein, crenças inconscientes, tidas como verdades que ninguém questiona, correspondem ao nível
 a) dos artefatos.
-b) dos valores declarados.
-*c) dos pressupostos básicos.
+*b) dos pressupostos básicos.
+c) dos valores declarados.
 d) do clima.
 e) dos ritos.
 = São o nível mais profundo e o mais resistente à mudança.
 ?? Comparando-se cultura e clima, é correto afirmar que o clima
 a) é mais estável e profundo.
 b) independe da cultura.
-c) só pode ser estudado por observação participante.
-*d) retrata a percepção das pessoas em dado momento e pode mudar com mais rapidez.
+*c) retrata a percepção das pessoas em dado momento e pode mudar com mais rapidez.
+d) só pode ser estudado por observação participante.
 e) corresponde aos pressupostos inconscientes.
 = O clima é como um retrato do ambiente percebido, influenciado pela cultura.
 ?? Uma cultura forte
-a) é sempre benéfica.
+*a) tem valores centrais intensos e amplamente compartilhados, o que pode dificultar mudanças.
 b) impede qualquer controle informal.
 c) existe apenas em organizações novas.
 d) corresponde à ausência de subculturas.
-*e) tem valores centrais intensos e amplamente compartilhados, o que pode dificultar mudanças.
+e) é sempre benéfica.
 = A força diz respeito à intensidade e à adesão. O efeito pode ser bom ou ruim.
 
 @ Diagnóstico organizacional | diagnostico organizacional | especific|psicolog
@@ -388,15 +388,15 @@ O diagnóstico pode olhar a **organização** (estratégia, cultura), o **grupo*
 
 ?? Ao receber da diretoria um pedido de treinamento, a primeira providência do psicólogo é
 a) contratar os instrutores.
-b) aplicar testes de personalidade.
-*c) analisar a demanda, buscando compreender o problema e os envolvidos.
+*b) analisar a demanda, buscando compreender o problema e os envolvidos.
+c) aplicar testes de personalidade.
 d) avaliar a satisfação dos participantes.
 e) recusar o pedido.
 = Sem compreender a demanda, corre-se o risco de tratar o sintoma com a ferramenta errada.
 ?? A combinação de questionários, entrevistas e documentos para verificar se os achados convergem denomina-se
-*a) triangulação.
+a) benchmarking.
 b) devolutiva.
-c) benchmarking.
+*c) triangulação.
 d) grupo focal.
 e) estudo de caso único.
 = Fontes e métodos diferentes que apontam na mesma direção tornam a conclusão mais segura.
@@ -478,23 +478,23 @@ O modelo das **características do trabalho** aponta cinco dimensões: **varieda
 ?? Segundo a teoria da expectativa, a crença de que o bom desempenho será de fato recompensado corresponde à
 a) valência.
 b) expectativa.
-*c) instrumentalidade.
-d) equidade.
+c) equidade.
+*d) instrumentalidade.
 e) autoeficácia.
 = Instrumentalidade liga desempenho a recompensa. Expectativa liga esforço a desempenho; valência é o valor da recompensa.
 ?? Um analista descobre que um colega com a mesma função e mesma produção recebe mais e passa a reduzir seu ritmo. A teoria que melhor explica o fato é a
-*a) da equidade.
+a) ERC.
 b) dos dois fatores.
 c) das necessidades adquiridas.
 d) do estabelecimento de metas.
-e) ERC.
+*e) da equidade.
 = Ele comparou contribuições e recompensas com as de outro e agiu para restabelecer o equilíbrio.
 ?? Dar ao empregado autonomia para planejar e controlar o próprio trabalho é exemplo de
-a) rodízio de cargos.
+*a) enriquecimento do cargo.
 b) ampliação horizontal.
 c) especialização.
 d) fator higiênico.
-*e) enriquecimento do cargo.
+e) rodízio de cargos.
 = O enriquecimento é vertical: acrescenta decisão e controle. A ampliação só acrescenta tarefas parecidas.
 
 @ Liderança: teorias psicológicas e desenvolvimento de líderes | lideranca | especific|psicolog
@@ -562,24 +562,24 @@ O chefe imediato é um dos fatores que mais influenciam clima e adoecimento. Pro
 
 ?? O líder que estimula a equipe a questionar pressupostos e a buscar novas formas de resolver problemas apresenta, no modelo transformacional,
 a) recompensa contingente.
-*b) estímulo intelectual.
+b) influência coercitiva.
 c) administração por exceção.
-d) influência coercitiva.
+*d) estímulo intelectual.
 e) estrutura de iniciação.
 = É um dos quatro componentes. Recompensa contingente e administração por exceção pertencem à liderança transacional.
 ?? Uma empregada recém-chegada está entusiasmada, mas ainda não domina a tarefa. Segundo a liderança situacional, o estilo indicado é
 a) delegar.
 b) compartilhar.
-*c) persuadir.
+c) empobrecido.
 d) liberal.
-e) empobrecido.
+*e) persuadir.
 = Ela quer, mas não sabe: tarefa alta e relacionamento alto. O líder orienta e explica.
 ?? Para o modelo contingencial de Fiedler,
 a) o líder deve mudar de estilo a cada tarefa.
-b) o melhor líder é sempre o de relacionamento.
+*b) a eficácia resulta do ajuste entre o estilo do líder e o grau de controle da situação.
 c) a situação não interfere na eficácia.
 d) a liderança é inata e independe do contexto.
-*e) a eficácia resulta do ajuste entre o estilo do líder e o grau de controle da situação.
+e) o melhor líder é sempre o de relacionamento.
 = O estilo é visto como estável. Por isso, busca-se adequar a situação ou escolher o líder conforme ela.
 
 @ Poder e influência nas organizações | poder e influencia | especific|psicolog
@@ -638,13 +638,13 @@ O abuso de poder é a raiz do assédio. O psicólogo deve reconhecer o próprio 
 ?? Uma servidora sem cargo de chefia é procurada por todos porque domina a legislação da área. Seu poder é
 a) legítimo.
 b) coercitivo.
-c) de referência.
-*d) de perito.
+*c) de perito.
+d) de referência.
 e) de recompensa.
 = A fonte é o conhecimento especializado, independentemente do cargo.
 ?? Quanto ao uso de táticas de influência, é correto afirmar que
-a) a pressão é a mais eficaz com qualquer público.
-*b) a consulta e a persuasão racional tendem a gerar mais compromisso.
+*a) a consulta e a persuasão racional tendem a gerar mais compromisso.
+b) a pressão é a mais eficaz com qualquer público.
 c) o poder só existe quando exercido.
 d) a coerção elimina a resistência.
 e) o comportamento político é sempre ilegítimo.
@@ -733,22 +733,22 @@ Reúne comunicação interna, administrativa, institucional e de mercado. Quando
 ?? Um gerente relata à diretoria apenas as boas notícias, omitindo problemas. A barreira é
 a) percepção seletiva.
 b) sobrecarga.
-*c) filtragem.
-d) jargão.
+c) jargão.
+*d) filtragem.
 e) proxêmica.
 = Na filtragem, o emissor manipula a mensagem para que pareça mais favorável.
 ?? Na Janela de Johari, receber feedback contribui principalmente para reduzir a área
 a) aberta.
-*b) cega.
+b) assertiva.
 c) oculta.
 d) desconhecida.
-e) assertiva.
+*e) cega.
 = A área cega reúne o que os outros veem e a pessoa não. O feedback revela.
 ?? A comunicação informal nas organizações
 a) deve ser eliminada por norma.
-b) só existe quando faltam regras.
+*b) é inevitável e pode indicar preocupações das pessoas.
 c) é mais lenta do que a formal.
-*d) é inevitável e pode indicar preocupações das pessoas.
+d) só existe quando faltam regras.
 e) segue obrigatoriamente a hierarquia.
 = Ela mostra temas que mobilizam o grupo. A gestão reduz os boatos com informação clara e oportuna.
 
@@ -836,8 +836,8 @@ d) evitação.
 e) competição.
 = Concessões mútuas e ganho parcial caracterizam o compromisso. Na colaboração, as duas seriam atendidas plenamente.
 ?? O terceiro imparcial que facilita o diálogo para que os próprios envolvidos construam o acordo é o
-a) árbitro.
-*b) mediador.
+*a) mediador.
+b) árbitro.
 c) juiz.
 d) preposto.
 e) perito.
@@ -912,17 +912,17 @@ Um modelo muito citado combina **modo de pensar** (racional ou intuitivo) e **to
 
 ?? Uma empresa continua investindo em um programa sem resultados porque "já gastamos demais para parar". Trata-se de
 a) ancoragem.
-b) disponibilidade.
-*c) escalada do comprometimento.
+*b) escalada do comprometimento.
+c) disponibilidade.
 d) representatividade.
 e) polarização.
 = O custo já perdido leva a insistir na decisão ruim, em vez de avaliar só os custos e benefícios futuros.
 ?? Contribui para prevenir o pensamento de grupo:
 a) a chefia expor sua preferência no início.
-*b) estimular formalmente opiniões contrárias.
+b) reduzir o tempo de debate.
 c) isolar o grupo de especialistas externos.
 d) exigir unanimidade.
-e) reduzir o tempo de debate.
+*e) estimular formalmente opiniões contrárias.
 = Abrir espaço seguro para a discordância combate a autocensura. As demais aumentam a pressão por concordância.
 
 @ Aprendizagem organizacional | aprendizagem organizacional | especific|psicolog
@@ -983,8 +983,8 @@ A **formal** ocorre em cursos planejados. A **informal**, no dia a dia: observa�
 
 ?? Após repetidas falhas, uma equipe revê não só o procedimento, mas também as premissas e os objetivos que o sustentavam. Ocorreu aprendizagem de
 a) circuito simples.
-*b) circuito duplo.
-c) condicionamento respondente.
+b) condicionamento respondente.
+*c) circuito duplo.
 d) circuito fechado.
 e) reforço negativo.
 = A revisão alcançou os valores que governam a ação, e não apenas a correção do erro.
@@ -1073,8 +1073,8 @@ e) coalizão.
 a) coerção.
 b) manipulação.
 c) cooptação.
-*d) educação e comunicação.
-e) punição dos resistentes.
+d) punição dos resistentes.
+*e) educação e comunicação.
 = Se a causa é falta de informação, explicar o porquê, o como e o quando ataca a origem da resistência.
 
 @ Diversidade, equidade e inclusão | diversidade | especific|psicolog
@@ -1137,9 +1137,9 @@ O Código de Ética veda induzir convicções e praticar ou tolerar discriminaç
 > Pegadinha da banca: "tratar todos exatamente igual" é igualdade **formal** e pode manter a desigualdade. **Equidade** admite tratamento diferente para garantir oportunidade equivalente.
 
 ?? Oferecer prova ampliada a um candidato com baixa visão, para que ele concorra em condições equivalentes, é medida de
-a) privilégio.
+*a) equidade.
 b) diversidade secundária.
-*c) equidade.
+c) privilégio.
 d) assimilação.
 e) igualdade formal.
 = O recurso compensa uma barreira. Não facilita o conteúdo: equilibra as condições.
@@ -1212,10 +1212,10 @@ Existem limites próprios: cargos ou empregos criados conforme as normas, **conc
 
 ?? A etapa que compara o quadro disponível com as necessidades futuras de pessoal identifica
 a) o clima.
-*b) a lacuna de pessoas e competências.
+b) o fator higiênico.
 c) o contrato psicológico.
 d) a cultura dominante.
-e) o fator higiênico.
+*e) a lacuna de pessoas e competências.
 = A diferença entre oferta interna e demanda orienta a decisão de contratar, treinar ou redistribuir.
 ?? Em um mês, houve 6 admissões e 10 desligamentos, com média de 160 empregados. O índice de rotatividade, pela fórmula que usa a média de entradas e saídas, foi de
 a) 3,75%
@@ -1295,15 +1295,15 @@ Perfil descrito por competências observáveis, com instrumentos que verificam c
 ?? Há vários candidatos para várias vagas, e cada um é comparado com os requisitos de mais de um cargo. O modelo é o de
 a) colocação.
 b) seleção.
-*c) classificação.
-d) triagem.
+c) triagem.
+*d) classificação.
 e) indicação.
 = Na seleção, há vários candidatos para uma vaga. Na colocação, um candidato para uma vaga.
 ?? Um teste aplicado na admissão teve seus resultados comparados com o desempenho dos contratados um ano depois. Verificou-se a validade
 a) aparente.
-b) de conteúdo.
+*b) preditiva.
 c) concorrente.
-*d) preditiva.
+d) de conteúdo.
 e) de face.
 = O critério foi medido no futuro. Se fosse medido ao mesmo tempo, com empregados atuais, seria concorrente.
 ?? É vantagem do recrutamento interno:
@@ -1379,17 +1379,17 @@ Feita na saída, busca entender motivos e melhorar a organização. Deve ser vol
 > Pegadinha da banca: maior **validade** está ligada à **estruturação**. Alternativa que elogia a entrevista livre por ser "mais precisa" está errada.
 
 ?? "Descreva uma ocasião em que você precisou cumprir um prazo apertado e o que resultou de sua ação." A pergunta é típica da entrevista
-a) livre.
+*a) comportamental, por competências.
 b) de desligamento.
-*c) comportamental, por competências.
+c) livre.
 d) clínica.
 e) de estresse.
 = Pede fato passado com situação, ação e resultado.
 ?? O assessment center caracteriza-se por
 a) aplicar um único teste a todos.
 b) avaliar só conhecimentos técnicos.
-c) dispensar observadores.
-*d) usar múltiplas técnicas e avaliadores para observar várias competências.
+*c) usar múltiplas técnicas e avaliadores para observar várias competências.
+d) dispensar observadores.
 e) ser privativo de médicos.
 = A combinação de métodos e olhares aumenta a qualidade da decisão.
 `);

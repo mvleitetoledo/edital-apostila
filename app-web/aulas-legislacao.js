@@ -78,14 +78,14 @@ A norma coletiva **prevalece** sobre a lei em temas como banco de horas, teletra
 
 ?? Na extinção do contrato por acordo entre as partes, o empregado
 a) recebe multa de 40% e seguro-desemprego.
-b) perde o saldo de salário.
+*b) recebe multa de 20% e não tem direito ao seguro-desemprego.
 c) movimenta 100% do FGTS.
-*d) recebe multa de 20% e não tem direito ao seguro-desemprego.
+d) perde o saldo de salário.
 e) não recebe férias vencidas.
 = O art. 484-A prevê metade da multa e do aviso indenizado, saque de até 80% do FGTS e nenhum seguro-desemprego.
 ?? São elementos da relação de emprego
-a) pessoalidade, exclusividade e contrato escrito.
-*b) subordinação, onerosidade, não eventualidade e pessoalidade.
+*a) subordinação, onerosidade, não eventualidade e pessoalidade.
+b) pessoalidade, exclusividade e contrato escrito.
 c) exclusividade, onerosidade e estabilidade.
 d) subordinação, risco do negócio e habitualidade.
 e) eventualidade e autonomia.
@@ -159,10 +159,10 @@ d) reduzir a exposição por rodízio.
 *e) fornecer equipamento de proteção individual.
 = O EPI entra quando as outras medidas não bastam ou enquanto são implantadas.
 ?? Nos termos da NR-17, a Análise Ergonômica do Trabalho
-*a) aprofunda o estudo quando a avaliação preliminar é insuficiente, observando a atividade real.
+a) busca adaptar o trabalhador à tarefa.
 b) é obrigatória para todos os postos, sem exceção.
 c) limita-se ao mobiliário.
-d) busca adaptar o trabalhador à tarefa.
+*d) aprofunda o estudo quando a avaliação preliminar é insuficiente, observando a atividade real.
 e) substitui o inventário de riscos.
 = A avaliação preliminar vem primeiro. A AET cabe nas hipóteses previstas na norma.
 @ Programas de prevenção e promoção da saúde ocupacional | saude ocupacional | legislacao
@@ -222,8 +222,8 @@ Saúde mental, ergonomia, alimentação, atividade física, apoio a quem quer de
 Mapear fatores psicossociais, formar chefias, acolher, acompanhar o retorno, integrar equipes e avaliar. Dados individuais ficam protegidos. À empresa vai só informação **agrupada**.
 
 ?? Uma trabalhadora volta após 45 dias afastada por cirurgia. Antes de reassumir as funções, ela deve fazer o exame
-a) admissional.
-*b) de retorno ao trabalho.
+*a) de retorno ao trabalho.
+b) admissional.
 c) periódico.
 d) demissional.
 e) de mudança de riscos.
@@ -289,13 +289,13 @@ A **CAT** é emitida pela empresa até o **1º dia útil** seguinte e, em caso d
 ?? O segurado que, após acidente, fica com sequela definitiva que reduz sua capacidade, mas continua trabalhando, pode receber
 a) aposentadoria por incapacidade permanente.
 b) BPC.
-*c) auxílio-acidente.
-d) auxílio por incapacidade temporária.
+c) auxílio por incapacidade temporária.
+*d) auxílio-acidente.
 e) seguro-desemprego.
 = O auxílio-acidente indeniza a redução da capacidade e acumula com o salário.
 ?? No auxílio por incapacidade decorrente de acidente de trabalho,
-*a) não se exige carência e os depósitos de FGTS continuam.
-b) exigem-se 12 contribuições.
+a) exigem-se 12 contribuições.
+*b) não se exige carência e os depósitos de FGTS continuam.
 c) o INSS paga desde o primeiro dia ao empregado.
 d) não há estabilidade.
 e) é proibida a reabilitação.
@@ -368,16 +368,16 @@ Discriminar por deficiência é **crime**, com reclusão de 1 a 3 anos e multa (
 
 ?? Uma empresa com 480 empregados deve preencher com pessoas com deficiência ou reabilitadas
 a) 2% dos cargos.
-*b) 3% dos cargos.
+b) nenhum percentual.
 c) 4% dos cargos.
 d) 5% dos cargos.
-e) nenhum percentual.
+*e) 3% dos cargos.
 = A faixa de 201 a 500 empregados corresponde a 3%.
 ?? Para a Lei nº 13.146/2015, a deficiência resulta
-a) somente de lesão corporal.
+*a) da interação entre impedimento de longo prazo e barreiras.
 b) de incapacidade civil.
 c) de laudo médico, sem outros fatores.
-*d) da interação entre impedimento de longo prazo e barreiras.
+d) somente de lesão corporal.
 e) de limitação temporária inferior a um mês.
 = É a visão biopsicossocial. Sem barreiras, a participação pode ser plena.
 @ Modelos de administração pública e gestão de pessoas | modelos de administracao publica | legislacao
@@ -432,16 +432,16 @@ A burocracia, no sentido de **Max Weber**, é a forma racional de organização:
 ?? O controle voltado aos resultados, com maior autonomia ao gestor, caracteriza a administração
 a) patrimonialista.
 b) burocrática.
-*c) gerencial.
-d) feudal.
+c) feudal.
+*d) gerencial.
 e) absolutista.
 = A burocrática controla processos de forma prévia. A gerencial cobra resultados depois.
 ?? O DASP está associado à implantação, no Brasil, do modelo
 a) gerencial.
-b) patrimonialista.
+*b) burocrático.
 c) do Novo Serviço Público.
 d) de governança em rede.
-*e) burocrático.
+e) patrimonialista.
 = Criado em 1938, buscou profissionalizar o serviço público com concurso, mérito e padronização.
 @ Governança e gestão pública | governanca e gestao publica | legislacao
 **Governança** é o conjunto de mecanismos para **avaliar, direcionar e monitorar** a gestão. **Gestão** é planejar, executar, controlar e agir. Em resumo: a governança define o rumo e cobra; a gestão faz.
@@ -511,8 +511,8 @@ e) hierarquia, concurso e carreira.
 a) governança.
 b) *accountability*.
 c) gestão.
-*d) governabilidade.
-e) transparência ativa.
+d) transparência ativa.
+*e) governabilidade.
 = Governabilidade é condição política. Governança é a capacidade de implementar.
 @ Gestão estratégica de pessoas no setor público | gestao estrategica de pessoas no setor publico | legislacao
 Gerir pessoas no setor público tem a mesma finalidade que em outros lugares, mas com regras próprias. O gestor não escolhe quem contrata, não define salário sozinho e responde ao interesse público.
@@ -568,8 +568,8 @@ Pesquisas falam em **motivação para o serviço público** (*Public Service Mot
 **Mark Moore** defende que o gestor público crie **valor público**, com apoio de três elementos em equilíbrio: resultado valioso, legitimidade e apoio, capacidade operacional. As pessoas são o centro dessa capacidade.
 
 ?? A dispensa de empregado concursado de sociedade de economia mista, segundo o STF, exige
-a) justa causa comprovada em juízo.
-*b) motivação em ato formal.
+*a) motivação em ato formal.
+b) justa causa comprovada em juízo.
 c) processo administrativo disciplinar.
 d) autorização do Tribunal de Contas.
 e) decurso de três anos.
@@ -578,8 +578,8 @@ e) decurso de três anos.
 a) avaliação de clima.
 b) desvio de função.
 c) descrição de cargos.
-d) pesquisa salarial.
-*e) planejamento da força de trabalho.
+*d) planejamento da força de trabalho.
+e) pesquisa salarial.
 = Projetar quantidade e perfil de pessoas é a base da gestão estratégica no setor público.
 @ Avaliação de desempenho no setor público | ^avaliacao de desempenho | legislacao
 Avaliar desempenho no setor público serve para desenvolver pessoas, melhorar o serviço e dar base a decisões como progressão e estabilidade. Como afeta direitos, precisa de critério **objetivo**, registro e possibilidade de defesa.
@@ -648,17 +648,17 @@ No âmbito federal, o **Programa de Gestão e Desempenho** (Decreto nº 11.072/2
 
 ?? Para adquirir estabilidade, o servidor ocupante de cargo efetivo deve passar por
 a) avaliação periódica prevista em lei ordinária.
-b) prova de títulos.
-*c) avaliação especial de desempenho por comissão instituída para esse fim.
+*b) avaliação especial de desempenho por comissão instituída para esse fim.
+c) prova de títulos.
 d) nova investidura.
 e) avaliação feita apenas pelo próprio servidor.
 = É a condição do art. 41, § 4º, da Constituição, além dos três anos de exercício.
 ?? O avaliador atribui conceito médio a toda a equipe para não se indispor. Ocorre o erro de
-*a) tendência central.
+a) semelhança.
 b) halo.
 c) recenticidade.
 d) severidade.
-e) semelhança.
+*e) tendência central.
 = Evitar os extremos concentra as notas no meio. Leniência seria dar nota alta a todos.
 @ Desenvolvimento de servidores e empregados públicos | desenvolvimento de servidores | legislacao
 Desenvolver é preparar a pessoa para o trabalho de hoje **e** para o de amanhã. No setor público, é também dever do Estado: a Constituição prevê **escolas de governo** e faz da participação em cursos um requisito para a **promoção** na carreira (art. 39, § 2º).
@@ -724,17 +724,17 @@ O **PDI** registra competências a desenvolver, ações, prazo e apoio. Nasce da
 Igualdade de acesso, publicidade das vagas, relação com o trabalho e uso responsável do dinheiro público. Escolher sempre as mesmas pessoas fere a **impessoalidade**.
 
 ?? Verificar se o servidor passou a usar no trabalho o que aprendeu corresponde, em Kirkpatrick, ao nível de
-a) reação.
+*a) comportamento.
 b) aprendizagem.
 c) satisfação.
-*d) comportamento.
+d) reação.
 e) custo.
 = O terceiro nível observa a mudança de conduta no trabalho. O segundo mede o que se aprendeu.
 ?? O diagnóstico de necessidades que examina o que a atividade exige para ser bem-feita ocorre no nível
 a) da organização.
-*b) da tarefa.
+b) do mercado.
 c) da pessoa.
-d) do mercado.
+*d) da tarefa.
 e) da reação.
 = A análise da tarefa mostra os requisitos. A da pessoa compara esses requisitos com o que ela já sabe.
 @ Ética na administração pública | etica na administracao publica | legislacao
@@ -795,15 +795,15 @@ Desvios raramente dependem só de "maçãs podres". Pressão por metas, chefia q
 
 ?? Após a Lei nº 14.230/2021, a caracterização do ato de improbidade exige
 a) apenas culpa.
-b) dano financeiro em todos os casos.
+*b) dolo.
 c) condenação criminal.
 d) reincidência.
-*e) dolo.
+e) dano financeiro em todos os casos.
 = A lei eliminou a forma culposa. Violação de princípios não exige dano ao erário.
 ?? A pena aplicável pela Comissão de Ética, segundo o Decreto nº 1.171/1994, é a de
-a) demissão.
+*a) censura.
 b) suspensão.
-*c) censura.
+c) demissão.
 d) multa.
 e) advertência pública.
 = Penas disciplinares dependem de processo próprio. À comissão cabe apenas a censura.
@@ -860,11 +860,11 @@ Reduz a assimetria de informação, inibe desvios, melhora a confiança e a pró
 > Pegadinha da banca: o cidadão **não** precisa explicar **por que** quer a informação. Exigir motivo é vedado.
 
 ?? Um órgão publica seus contratos no portal sem que alguém tenha pedido. Trata-se de transparência
-*a) ativa.
+a) condicionada.
 b) passiva.
 c) reservada.
 d) sigilosa.
-e) condicionada.
+*e) ativa.
 = A iniciativa é do órgão. Seria passiva se respondesse a um pedido.
 ?? Ao receber pedido de informação de interesse público, o órgão **não** pode
 a) prorrogar o prazo com justificativa.
@@ -938,8 +938,8 @@ Recusar, retardar de propósito, destruir ou divulgar indevidamente gera respons
 
 ?? Negado o acesso pela Controladoria Geral do Estado de São Paulo, cabe recurso, em 10 dias,
 a) à Controladoria-Geral da União.
-b) ao Governador.
-*c) à Comissão Estadual de Acesso à Informação.
+*b) à Comissão Estadual de Acesso à Informação.
+c) ao Governador.
 d) ao Tribunal de Contas da União.
 e) à Assembleia Legislativa.
 = É o art. 21 do Decreto nº 68.155/2023. Se a CEAI também negar, a solicitação é arquivada.
@@ -1011,16 +1011,16 @@ O consentimento do **empregado** merece cautela, porque a dependência econômic
 
 ?? É dado pessoal **sensível** segundo a LGPD
 a) o número do CPF.
-*b) a filiação a sindicato.
+b) o número de telefone.
 c) o endereço residencial.
 d) o valor do salário.
-e) o número de telefone.
+*e) a filiação a sindicato.
 = A lista legal inclui a filiação sindical. Os demais são dados pessoais comuns.
 ?? A empresa coleta religião e tipo sanguíneo de candidatos sem relação com a vaga. O princípio diretamente violado é o
 a) da portabilidade.
 b) do livre acesso.
-c) da qualidade dos dados.
-*d) da necessidade.
+*c) da necessidade.
+d) da qualidade dos dados.
 e) da publicidade.
 = O tratamento deve limitar-se ao mínimo necessário para a finalidade. Há ainda risco de discriminação.
 `);

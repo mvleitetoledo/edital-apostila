@@ -3,10 +3,12 @@
 // alternativas "a) ..." com * na certa, e "= comentário".
 window.Aulas = (() => {
   const { palavras } = Motor, lista = [];
+  // "@ título" sem o que procurar aprofunda a aula que já existe com esse título
   function ler(txt) {
     for (const parte of txt.split(/^@ /m).slice(1)) {
       const n = parte.indexOf('\n'), [titulo, re, so] = parte.slice(0, n).split(' | ').map(s => s.trim()), [corpo, ...qs] = parte.slice(n + 1).split(/^\?\? /m);
       const ex = qs.map(q => { const a = [], e = [], c = []; let g = ''; for (const l of q.trim().split('\n')) { const m = l.match(/^(\*?)([a-e])\) (.*)/); if (m) { if (m[1]) g = m[2].toUpperCase(); a.push(m[3]); } else if (/^= /.test(l) || c.length) c.push(l.replace(/^= /, '')); else if (l.trim()) e.push(l.trim()); } return { e: e.join('\n'), a, g, c: c.join(' ').trim() }; });
+      if (!re) { const a = lista.find(a => a.titulo === titulo); if (!a) throw new Error('Aula não encontrada: ' + titulo); a.txt += '\n\n' + corpo.trim(); a.ex.push(...ex); continue; }
       lista.push({ k: lista.length, titulo, re: new RegExp(re), so: so ? new RegExp(so) : null, txt: corpo.trim(), ex });
     }
   }

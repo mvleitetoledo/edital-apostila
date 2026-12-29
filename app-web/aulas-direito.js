@@ -67,8 +67,8 @@ A **convalidação** corrige vício sanável, em regra de competência não excl
 Pela **teoria dos motivos determinantes**, o motivo declarado vincula o ato: se for falso, o ato é nulo, mesmo quando a lei não exigia justificativa.
 
 ?? O agente competente que pratica ato com fim diverso do previsto em lei incorre em
-a) excesso de poder.
-*b) desvio de poder.
+*a) desvio de poder.
+b) excesso de poder.
 c) poder disciplinar.
 d) avocação.
 e) convalidação.
@@ -77,8 +77,8 @@ e) convalidação.
 a) pode ser feita pelo Judiciário no controle externo.
 b) decorre de ilegalidade.
 c) produz efeitos retroativos.
-d) cabe em qualquer ato vinculado.
-*e) funda-se em conveniência e oportunidade e não retroage.
+*d) funda-se em conveniência e oportunidade e não retroage.
+e) cabe em qualquer ato vinculado.
 = Ilegalidade leva à anulação, que retroage e pode ser feita pela Administração ou pelo Judiciário.
 @ Conceito, princípios e organização da Administração | conceito principios e organizacao | direito administrativo
 Aqui o edital pede a base: o que é a Administração, que princípios a guiam e como ela se organiza.
@@ -140,11 +140,11 @@ Classificação:
 Criação e extinção de órgão dependem de **lei**. A organização e o funcionamento podem ser tratados por **decreto**, se não houver aumento de despesa nem criação ou extinção de órgão (art. 84, VI).
 
 ?? A criação de departamentos dentro de uma autarquia é exemplo de
-*a) desconcentração.
+a) tutela.
 b) descentralização por outorga.
 c) delegação.
 d) centralização política.
-e) tutela.
+*e) desconcentração.
 = A divisão ocorre dentro da mesma pessoa jurídica. Também entidades da administração indireta podem desconcentrar-se.
 ?? O controle finalístico exercido por uma Secretaria sobre empresa a ela vinculada chama-se
 a) autotutela.
@@ -208,16 +208,16 @@ A **agência executiva** não é nova entidade: é a **qualificação** dada a a
 ?? A sociedade de economia mista
 a) é criada diretamente por lei, sem registro.
 b) tem personalidade de direito público.
-*c) tem a instituição autorizada por lei e personalidade de direito privado.
+c) dispensa concurso público.
 d) integra a administração direta.
-e) dispensa concurso público.
+*e) tem a instituição autorizada por lei e personalidade de direito privado.
 = A lei autoriza e o registro dos atos constitutivos faz nascer a personalidade. O concurso é obrigatório.
 ?? Não integra a administração indireta
 a) a autarquia.
-b) a fundação pública.
+*b) a organização social.
 c) a empresa pública.
 d) a sociedade de economia mista.
-*e) a organização social.
+e) a fundação pública.
 = A OS é entidade privada qualificada que firma contrato de gestão. Faz parte do terceiro setor.
 @ Empresas públicas e sociedades de economia mista | ^empresas publicas e sociedades | direito administrativo
 São as **empresas estatais**: pessoas jurídicas de **direito privado**, controladas pelo Estado, cuja criação depende de **autorização em lei específica**.
@@ -275,8 +275,8 @@ O empregado concursado não tem a estabilidade do art. 41, mas a dispensa precis
 > Exemplo: Paula foi aprovada em concurso para analista da companhia. Assina contrato pela CLT, passa por período de experiência e não poderá ser dispensada sem que a empresa declare o motivo.
 
 ?? A sociedade de economia mista distingue-se da empresa pública por
-a) ter personalidade de direito público.
-*b) admitir capital privado e adotar a forma de sociedade anônima.
+*a) admitir capital privado e adotar a forma de sociedade anônima.
+b) ter personalidade de direito público.
 c) dispensar autorização legal.
 d) não se sujeitar a controle externo.
 e) ter pessoal estatutário.
@@ -350,15 +350,15 @@ O agente responde nas esferas **civil, penal e administrativa**, que são **inde
 > Macete: vincula quando o juiz diz **não aconteceu** ou **não foi ele**.
 
 ?? A absolvição penal afasta a responsabilidade administrativa quando
-a) ocorrer por falta de provas.
+*a) negar a existência do fato ou a autoria.
 b) houver prescrição penal.
-*c) negar a existência do fato ou a autoria.
+c) ocorrer por falta de provas.
 d) o servidor for estável.
 e) a pena for branda.
 = Só nesses dois casos a decisão penal obriga a esfera administrativa.
 ?? É correto afirmar sobre função de confiança que
-*a) é exercida exclusivamente por servidor ocupante de cargo efetivo.
-b) pode ser exercida por qualquer pessoa.
+a) pode ser exercida por qualquer pessoa.
+*b) é exercida exclusivamente por servidor ocupante de cargo efetivo.
 c) exige novo concurso.
 d) destina-se a atividades rotineiras.
 e) gera estabilidade.
@@ -439,8 +439,8 @@ Qualquer pessoa pode peticionar, sem pagar. A Administração **nunca** pode rec
 a) o pedido é considerado aprovado.
 b) o processo é extinto e a autoridade fica dispensada de decidir.
 c) o servidor é demitido.
-*d) o interessado poderá considerá-lo rejeitado, sem que cesse o dever de decidir.
-e) o prazo recomeça de modo automático.
+d) o prazo recomeça de modo automático.
+*e) o interessado poderá considerá-lo rejeitado, sem que cesse o dever de decidir.
 = É o art. 33, §§ 1º e 3º. O silêncio não gera aprovação nem libera a autoridade.
 ?? Salvo disposição legal em contrário, o prazo para recorrer na lei paulista é de
 a) 5 dias.
@@ -515,10 +515,10 @@ Ordem das fases: preparação, divulgação, **propostas ou lances**, **julgamen
 
 ?? Nos contratos regidos pela Lei nº 13.303/2016, a alteração quantitativa
 a) pode ser imposta pela estatal.
-b) é sempre proibida.
+*b) depende de acordo entre as partes, nos limites legais.
 c) não tem limite.
 d) depende do Tribunal de Contas.
-*e) depende de acordo entre as partes, nos limites legais.
+e) é sempre proibida.
 = O regime é de direito privado. Não existe a prerrogativa de alteração unilateral.
 ?? Segundo a Lei das Estatais, é dispensável a licitação para compras de até R$ 50 mil, e tal valor
 *a) pode ser alterado pelo Conselho de Administração para refletir a variação de custos.
@@ -597,9 +597,9 @@ O processo é conduzido pelo **agente de contratação** ou, no pregão, **prego
 ?? A declaração de inidoneidade
 a) dura até 2 anos e vale só no órgão.
 b) é aplicada em faltas leves.
-*c) impede de licitar ou contratar com todos os entes, por 3 a 6 anos.
+c) não admite defesa.
 d) substitui a multa em todos os casos.
-e) não admite defesa.
+*e) impede de licitar ou contratar com todos os entes, por 3 a 6 anos.
 = O impedimento, mais brando, dura até 3 anos e limita-se ao ente que o aplicou.
 ?? Para adquirir computadores com padrões usuais de mercado, a modalidade obrigatória é
 a) o convite.
@@ -667,18 +667,18 @@ O Judiciário examina a **legalidade** em sentido amplo, inclusive princípios. 
 Ao controlar, o órgão deve considerar as **consequências práticas** da decisão e as **dificuldades reais** do gestor (arts. 20 e 22). O agente responde pessoalmente por decisão ou opinião técnica em caso de **dolo ou erro grosseiro** (art. 28).
 
 ?? Compete ao Tribunal de Contas
-*a) julgar as contas dos administradores e demais responsáveis por dinheiro público.
-b) julgar as contas do chefe do Executivo.
+a) julgar as contas do chefe do Executivo.
+*b) julgar as contas dos administradores e demais responsáveis por dinheiro público.
 c) revogar atos por conveniência.
 d) condenar criminalmente o gestor.
 e) registrar nomeações para cargos em comissão.
 = As contas do chefe do Executivo são apreciadas em parecer e julgadas pelo Legislativo. Cargo em comissão está fora do registro.
 ?? A ação popular pode ser proposta
-a) por qualquer pessoa jurídica.
+*a) por qualquer cidadão, no gozo dos direitos políticos.
 b) apenas pelo Ministério Público.
 c) por estrangeiro não residente.
 d) por sindicato.
-*e) por qualquer cidadão, no gozo dos direitos políticos.
+e) por qualquer pessoa jurídica.
 = A legitimidade exige condição de eleitor. Pessoa jurídica não pode propô-la.
 @ Responsabilidade civil da Administração | responsabilidade civil da administracao | direito administrativo
 Quando a atuação do Estado causa dano, nasce o dever de **indenizar**. A Constituição adota a responsabilidade **objetiva**: não é preciso provar culpa (art. 37, § 6º).
@@ -745,10 +745,10 @@ Ato **lícito** pode gerar indenização quando impõe sacrifício **especial e 
 
 ?? Concessionária de ônibus atropela um pedestre que não era passageiro. Sua responsabilidade é
 a) subjetiva, por não haver contrato.
-*b) objetiva, porque alcança usuários e não usuários do serviço.
+b) subsidiária e subjetiva.
 c) inexistente.
 d) exclusiva do motorista.
-e) subsidiária e subjetiva.
+*e) objetiva, porque alcança usuários e não usuários do serviço.
 = O STF fixou essa posição no Tema 130. Restam ao prestador as excludentes de nexo causal.
 ?? Na ação de regresso, o Estado precisa demonstrar que o agente
 a) causou o dano, apenas.

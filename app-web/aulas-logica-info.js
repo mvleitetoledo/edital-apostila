@@ -63,9 +63,9 @@ e) impossível determinar.
 = A ordem é Davi, Edu, Fábio, Gil.
 ?? Só um dos três diz a verdade. Rui: "Leo mente." Leo: "Téo mente." Téo: "Rui e Leo mentem." Quem diz a verdade?
 a) Rui
-*b) Leo
+b) nenhum
 c) Téo
-d) nenhum
+*d) Leo
 e) não é possível saber
 = Se Téo dissesse a verdade, Rui mentiria e então Leo não mentiria, o que contradiz Téo. Logo Téo mente, e Leo, que afirma isso, diz a verdade. Rui, que acusa Leo, mente. Só Leo é verdadeiro.
 
@@ -124,9 +124,9 @@ d) 35
 e) 40
 = As diferenças são 1, 2, 3, 4, 5, 6, 7. Continuando: 19, 25, 32. O oitavo termo é 32.
 ?? Se hoje é quarta-feira, daqui a 60 dias será
-a) sexta-feira
+*a) domingo
 b) sábado
-*c) domingo
+c) sexta-feira
 d) segunda-feira
 e) quinta-feira
 = 60 ÷ 7 = 8, com resto 4. Quarta mais quatro dias é domingo.
@@ -195,8 +195,8 @@ De "todo psicólogo lê" e "algum leitor é músico" **não** se conclui que alg
 
 ?? Se o sistema falha, o técnico é chamado. Se o técnico é chamado, o serviço atrasa. O serviço não atrasou. Conclui-se que
 a) o técnico foi chamado.
-b) o sistema falhou.
-*c) o sistema não falhou.
+*b) o sistema não falhou.
+c) o sistema falhou.
 d) o técnico foi chamado e o sistema não falhou.
 e) nada se pode concluir.
 = Negando de trás para a frente: não atrasou, logo não houve chamado; não houve chamado, logo o sistema não falhou.
@@ -275,10 +275,10 @@ O **OneDrive** já vem integrado ao Explorador e sincroniza pastas com a nuvem.
 
 ?? No Windows 11, um usuário arrasta um arquivo da pasta Documentos (unidade C:) para um pen drive (unidade E:), sem pressionar teclas. O arquivo será
 a) movido.
-*b) copiado.
+b) excluído da origem e enviado à Lixeira.
 c) transformado em atalho.
 d) compactado.
-e) excluído da origem e enviado à Lixeira.
+*e) copiado.
 = Entre unidades diferentes, arrastar copia. Na mesma unidade, moveria.
 ?? A memória que perde o conteúdo quando o computador é desligado é
 a) o SSD.
@@ -288,8 +288,8 @@ d) o HD.
 e) o pen drive.
 = A RAM é volátil. As demais mantêm os dados sem energia.
 ?? Para bloquear a sessão ao sair da mesa sem fechar os programas, usa-se
-a) Windows + D
-*b) Windows + L
+*a) Windows + L
+b) Windows + D
 c) Alt + F4
 d) Windows + E
 e) Ctrl + Alt + Tab
@@ -367,16 +367,16 @@ e) 4
 = A multiplicação vem antes: 4 × 2 = 8; 10 − 8 = 2.
 ?? A célula C1 contém =A1*$B$1. Ao copiá-la para C3, a fórmula será
 a) =A1*$B$1
-*b) =A3*$B$1
-c) =A3*$B$3
+b) =A3*$B$3
+*c) =A3*$B$1
 d) =C3*$B$1
 e) =A1*$B$3
 = A1 é relativa e desce duas linhas; $B$1 está travada.
 ?? Para que só uma página do documento do Word fique na horizontal, é necessário usar
 a) quebra de página.
 b) estilos de título.
-*c) quebra de seção.
-d) mala direta.
+c) mala direta.
+*d) quebra de seção.
 e) marca-d'água.
 = A orientação vale para a seção inteira. A página precisa ficar em uma seção própria.
 
@@ -442,23 +442,23 @@ Tipos: **pública**, **privada**, **híbrida** (as duas) e **comunitária**.
 
 ?? Um servidor quer enviar um comunicado a 200 usuários sem que um veja o endereço do outro. Deve usar o campo
 a) Para
-b) Cc
-*c) Cco
+*b) Cco
+c) Cc
 d) Assunto
 e) Responder a Todos
 = Em Cco, os destinatários ficam ocultos. A prática também protege dados pessoais, como pede a LGPD.
 ?? Sobre a navegação anônima, é correto afirmar que
 a) impede que o provedor de internet registre os acessos.
 b) bloqueia vírus.
-*c) não mantém o histórico no navegador após ser fechada.
+c) torna o usuário anônimo para os sites.
 d) apaga os arquivos baixados.
-e) torna o usuário anônimo para os sites.
+*e) não mantém o histórico no navegador após ser fechada.
 = A proteção é local: o navegador não guarda histórico e cookies. Provedor, empresa e sites continuam registrando.
 ?? O protocolo que mantém as mensagens no servidor e sincroniza vários aparelhos é o
 a) SMTP
 b) POP3
-*c) IMAP
-d) FTP
+c) FTP
+*d) IMAP
 e) DNS
 = SMTP envia, POP3 baixa para um aparelho, FTP transfere arquivos e DNS traduz nomes em IP.
 
@@ -530,8 +530,8 @@ Bloqueie a tela, não compartilhe senha, colete só o necessário, confira o des
 
 ?? Um servidor recebe e-mail "do suporte" pedindo que confirme a senha em um link, em até uma hora. Trata-se de
 a) worm
-b) ransomware
-*c) phishing
+*b) phishing
+c) ransomware
 d) backup incremental
 e) firewall
 = Mensagem falsa, com urgência e pedido de dado sigiloso, é phishing, uma forma de engenharia social.
@@ -543,8 +543,8 @@ d) senha e nome da mãe
 e) dois códigos por SMS
 = Combina algo que se sabe com algo que se tem. Nas outras, os dois elementos são do mesmo tipo.
 ?? O programa que se propaga pela rede sem precisar se anexar a um arquivo é o
-a) vírus de macro
-*b) worm
+*a) worm
+b) vírus de macro
 c) adware
 d) cavalo de Troia
 e) keylogger
@@ -603,10 +603,10 @@ Informe quando a IA participou de forma relevante, mantenha supervisão humana n
 
 ?? A apresentação, por uma IA generativa, de uma lei inexistente como se fosse real é chamada de
 a) viés
-*b) alucinação
+b) engenharia social
 c) aprendizado por reforço
 d) criptografia
-e) engenharia social
+*e) alucinação
 = Alucinação é o conteúdo falso com aparência plausível. Viés é a distorção que favorece ou prejudica grupos.
 ?? Uma analista quer usar um assistente público de IA para resumir laudos com nomes e diagnósticos. A conduta adequada é
 a) colar os laudos, pois a IA não guarda dados.

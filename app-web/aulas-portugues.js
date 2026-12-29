@@ -60,9 +60,9 @@ e) Ninguém quiz explicar porquê o prazo expirou.
 ?? Recebem acento pela mesma regra de "saúde":
 a) café e também
 b) público e médico
-*c) país e egoísmo
+c) herói e papéis
 d) órgão e júri
-e) herói e papéis
+*e) país e egoísmo
 = Em saúde, o u tônico forma hiato com a vogal anterior e fica sozinho na sílaba. O mesmo acontece com o i de pa-ís e e-go-ís-mo.
 
 @ Emprego do sinal indicativo de crase | crase | portug
@@ -112,8 +112,8 @@ d) O caso foi levado à uma comissão externa.
 e) Enviaram o relatório à Vossa Senhoria.
 = "Atender a" pede preposição, e "as necessidades" aceita artigo: às necessidades. As demais trazem palavra masculina, verbo, artigo indefinido e pronome de tratamento, casos sem crase.
 ?? "O programa visa ___ melhoria do clima e se destina ___ todas as unidades que aderiram ___ proposta." Preenchem as lacunas, na ordem:
-a) a, à, a
-*b) à, a, à
+*a) à, a, à
+b) a, à, a
 c) à, à, à
 d) a, a, à
 e) à, a, a
@@ -171,8 +171,8 @@ e) evitam conviver com quem trabalha pouco.
 ?? Em "O projeto ainda não convenceu a diretoria", a palavra "ainda" permite inferir que
 a) a diretoria já recusou o projeto em definitivo.
 b) o projeto tem falhas técnicas.
-*c) existe a possibilidade de a diretoria ser convencida.
-d) a diretoria não leu o projeto.
+c) a diretoria não leu o projeto.
+*d) existe a possibilidade de a diretoria ser convencida.
 e) o autor discorda da diretoria.
 = "Ainda não" descreve a situação até o momento e deixa aberta a mudança. As outras alternativas acrescentam informações que a frase não traz.
 
@@ -251,8 +251,8 @@ A conotação é o efeito; as figuras, como metáfora e metonímia, são os recu
 
 ?? Há emprego de sentido figurado em:
 a) O relatório apontou três falhas no sistema.
-b) A reunião terminou às dezoito horas.
-*c) A burocracia engoliu a proposta original.
+*b) A burocracia engoliu a proposta original.
+c) A reunião terminou às dezoito horas.
 d) O servidor assinou o termo de posse.
 e) A chuva alagou o arquivo do subsolo.
 = Burocracia não engole: o verbo foi usado para dizer que a proposta se perdeu nos trâmites. Nas demais, a leitura literal funciona.
@@ -298,10 +298,10 @@ Procure uma frase com **emoção ou dúvida do personagem** (exclamação, inter
 
 ?? Transpondo para o discurso indireto a frase: O diretor afirmou: − Revisei ontem este contrato, obtém-se: O diretor afirmou que
 a) revisou ontem este contrato.
-*b) revisara na véspera aquele contrato.
+b) teria revisado ontem aquele contrato.
 c) revisava no dia anterior aquele contrato.
 d) revisaria na véspera este contrato.
-e) teria revisado ontem aquele contrato.
+*e) revisara na véspera aquele contrato.
 = O pretérito perfeito "revisei" passa ao mais-que-perfeito "revisara"; "ontem" passa a "na véspera" e "este", a "aquele".
 ?? "Fechou a gaveta com força. Ninguém respeitava prazo naquela casa! Amanhã resolveria tudo sozinho." O trecho destacado pelo ponto de exclamação é exemplo de
 a) discurso direto, pois reproduz a fala entre aspas.
@@ -393,15 +393,15 @@ Figuras de linguagem são recursos que tiram a frase do uso comum para produzir 
 
 ?? Em "As janelas da velha casa espiavam a rua", ocorre
 a) metonímia.
-*b) personificação.
-c) hipérbole.
+b) hipérbole.
+*c) personificação.
 d) eufemismo.
 e) antítese.
 = Espiar é ação humana atribuída às janelas, seres inanimados.
 ?? Assinale a frase em que há metonímia.
-a) A vida é um palco iluminado.
+*a) O colecionador vendeu dois Portinaris.
 b) O tempo voa como um pássaro.
-*c) O colecionador vendeu dois Portinaris.
+c) A vida é um palco iluminado.
 d) Já repeti isso um milhão de vezes.
 e) Era um triste contentamento.
 = "Portinaris" está no lugar de quadros de Portinari: o autor pela obra. As outras trazem metáfora, comparação, hipérbole e paradoxo.
@@ -449,15 +449,15 @@ Se o termo **sofre** a ação do nome, é complemento nominal: *a construção *
 
 ?? Em "É necessário que todos participem", a oração "que todos participem" exerce a função de
 a) objeto direto.
-*b) sujeito.
+b) adjunto adverbial.
 c) predicativo.
 d) complemento nominal.
-e) adjunto adverbial.
+*e) sujeito.
 = Troque por "isso": Isso é necessário. "Isso" é sujeito, logo a oração é subordinada substantiva subjetiva.
 ?? O termo em destaque em "o medo **da crítica** paralisou o autor" classifica-se como
 a) adjunto adnominal, pois indica posse.
-*b) complemento nominal, pois é o alvo do sentimento.
-c) objeto indireto, pois tem preposição.
+b) objeto indireto, pois tem preposição.
+*c) complemento nominal, pois é o alvo do sentimento.
 d) agente da passiva.
 e) aposto explicativo.
 = A crítica é temida, e não quem teme. O termo é o alvo de "medo", um substantivo: complemento nominal.
@@ -506,13 +506,13 @@ Outros processos: **hibridismo** (línguas diferentes: burocracia, automóvel), 
 ?? A palavra formada por derivação parassintética é
 a) injustiça.
 b) desigualdade.
-*c) empobrecer.
-d) reescrever.
+c) reescrever.
+*d) empobrecer.
 e) lealmente.
 = Não existem "empobre" nem "pobrecer": prefixo e sufixo entraram juntos. "Injustiça" e "desigualdade" aceitam a retirada de um afixo por vez.
 ?? O substantivo formado por derivação regressiva está em:
-a) A pedreira fechou.
-*b) O debate foi longo.
+*a) O debate foi longo.
+b) A pedreira fechou.
 c) O passatempo distrai.
 d) A beleza passa.
 e) O planalto é seco.

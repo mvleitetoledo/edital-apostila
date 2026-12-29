@@ -61,8 +61,8 @@ Saber o objetivo, consentir, receber devolutiva, ter sigilo e não ser discrimin
 a) equivale à aplicação de um teste aprovado.
 b) deve revelar ao gestor todos os dados obtidos.
 c) pode ser feita por qualquer profissional treinado.
-d) dispensa a análise do cargo.
-*e) integra diferentes fontes de informação para subsidiar decisões, com base em objetivo definido.
+*d) integra diferentes fontes de informação para subsidiar decisões, com base em objetivo definido.
+e) dispensa a análise do cargo.
 = É um processo, e não um instrumento. O perfil do cargo orienta a escolha dos métodos, e o relato se limita ao necessário.
 ?? Em um concurso, o candidato considerado inapto na avaliação psicológica tem direito a
 a) refazer o teste no mesmo dia.
@@ -128,13 +128,13 @@ Aplicação **remota** exige que o teste tenha estudos e aprovação para esse f
 ?? Um psicólogo aplica em seleção um inventário que consta como "não avaliado" no SATEPSI, por ser muito usado no exterior. A conduta
 a) é correta, pois há validade internacional.
 b) é permitida em empresa privada.
-*c) configura falta ética.
+c) é permitida se houver outro teste favorável.
 d) é permitida se o candidato consentir.
-e) é permitida se houver outro teste favorável.
+*e) configura falta ética.
 = O uso profissional exige parecer favorável. Consentimento e fama do instrumento não afastam a exigência.
 ?? Aplicou-se o mesmo teste duas vezes ao mesmo grupo, com intervalo, e os resultados foram muito parecidos. Verificou-se a
-a) validade de conteúdo.
-*b) precisão, por teste e reteste.
+*a) precisão, por teste e reteste.
+b) validade de conteúdo.
 c) normatização.
 d) validade preditiva.
 e) padronização.
@@ -202,17 +202,17 @@ Clareza de papel, autoeficácia, aceitação social, conhecimento da cultura, sa
 
 ?? O momento em que o novo empregado confronta suas expectativas com a realidade da organização é a etapa de
 a) pré-chegada.
-*b) encontro.
+b) investidura.
 c) metamorfose.
-d) investidura.
+*d) encontro.
 e) desligamento.
 = É o contato com o trabalho real. Quanto maior a distância em relação ao esperado, maior o choque.
 ?? Mostrar aos candidatos, ainda na seleção, tanto as vantagens quanto as dificuldades do cargo tende a
 a) aumentar o choque de realidade.
 b) reduzir a validade da seleção.
 c) impedir a socialização.
-*d) diminuir a saída precoce de contratados.
-e) eliminar a necessidade de integração.
+d) eliminar a necessidade de integração.
+*e) diminuir a saída precoce de contratados.
 = Expectativas realistas reduzem a frustração na etapa de encontro.
 
 @ Treinamento, desenvolvimento e educação corporativa | treinamento desenvolvimento|educacao corporativa | especific|psicolog
@@ -287,14 +287,14 @@ Se a pessoa **sabe** fazer, mas não faz, a causa pode estar em falta de recurso
 ?? Preparar potenciais gestores, com ações de longo prazo voltadas a funções que ainda exercerão, é um exemplo de
 a) informação.
 b) instrução.
-c) treinamento.
-*d) desenvolvimento.
+*c) desenvolvimento.
+d) treinamento.
 e) integração.
 = O alvo é o futuro e o crescimento profissional, e não a tarefa atual.
 ?? Um curso teve ótimas notas, mas ninguém usou o que aprendeu porque a chefia não permitiu mudar a rotina. Faltou, principalmente,
-a) objetivo afetivo.
+*a) suporte à transferência.
 b) recurso visual.
-*c) suporte à transferência.
+c) objetivo afetivo.
 d) precisão do teste.
 e) reação positiva.
 = O ambiente não deu apoio nem oportunidade para aplicar. A aprendizagem ocorreu; a transferência, não.
@@ -409,16 +409,16 @@ Custo, tempo, medo do resultado, dificuldade de isolar o efeito e falta de objet
 
 ?? Três meses após o curso, o psicólogo verifica se os participantes utilizam as técnicas em suas atividades. No modelo de Kirkpatrick, a avaliação é de
 a) reação.
-b) aprendizagem.
-*c) comportamento.
+*b) comportamento.
+c) aprendizagem.
 d) resultados.
 e) valor final.
 = O foco está na aplicação no cargo. Resultados seriam os efeitos nos indicadores da organização.
 ?? Hamblin difere de Kirkpatrick por
 a) eliminar o nível de reação.
 b) avaliar apenas custos.
-c) inverter a ordem dos níveis.
-*d) desdobrar os resultados em organização e valor final.
+*c) desdobrar os resultados em organização e valor final.
+d) inverter a ordem dos níveis.
 e) tratar só de cursos a distância.
 = São cinco níveis em vez de quatro.
 
@@ -479,17 +479,17 @@ Risco de responsabilizar só o indivíduo, excesso de competências listadas, de
 > Pegadinha da banca: conhecimento, habilidade e atitude são **recursos**. A competência é a sua **mobilização** com resultado.
 
 ?? Um profissional domina a teoria e a técnica, mas se recusa a colaborar com a equipe. Falta-lhe o componente
-a) conhecimento.
+*a) atitude.
 b) habilidade.
-*c) atitude.
+c) conhecimento.
 d) experiência.
 e) função.
 = Ele sabe e sabe fazer. O querer fazer pertence à dimensão da atitude.
 ?? A lacuna de competências corresponde à diferença entre
 a) salário atual e salário de mercado.
-*b) competências necessárias para a estratégia e competências disponíveis.
+b) cultura e clima.
 c) cargo e função.
-d) cultura e clima.
+*d) competências necessárias para a estratégia e competências disponíveis.
 e) reação e aprendizagem.
 = Identificada a lacuna, decide-se entre desenvolver quem já está e captar novas pessoas.
 
@@ -568,15 +568,15 @@ Trilhas de aprendizagem, seleção, sucessão, movimentação, formação de equ
 
 ?? Está formulada de modo mais adequado a competência:
 a) Ter bom relacionamento.
-b) Conhecer planilhas, redação, legislação e atendimento.
+*b) Elaborar relatórios de vistoria com clareza, no prazo previsto em norma.
 c) Ser proativo e dedicado.
-*d) Elaborar relatórios de vistoria com clareza, no prazo previsto em norma.
+d) Conhecer planilhas, redação, legislação e atendimento.
 e) Conscientizar-se da importância do trabalho.
 = Traz ação observável, objeto e critério. As demais são vagas, múltiplas ou não podem ser observadas.
 ?? Em uma escala de 1 a 5, a competência X tem importância 4 e domínio 2; a Y, importância 5 e domínio 4. Pela fórmula N = I × (5 − D), a prioridade é
-*a) X, com 12.
+a) X, com 8.
 b) Y, com 20.
-c) X, com 8.
+*c) X, com 12.
 d) Y, com 5, por ser mais importante.
 e) as duas, empatadas.
 = X: 4 × (5 − 2) = 12. Y: 5 × (5 − 4) = 5. Importância alta não basta quando o domínio já é alto.
@@ -647,17 +647,17 @@ As pessoas aceitam melhor até uma nota baixa quando o **procedimento** foi just
 
 ?? Ajudar espontaneamente um colega sobrecarregado e zelar pelo clima da equipe são exemplos de desempenho
 a) de tarefa.
-*b) contextual.
+b) prescrito.
 c) contraproducente.
 d) técnico.
-e) prescrito.
+*e) contextual.
 = São condutas voluntárias que sustentam o ambiente social do trabalho, também chamadas de cidadania organizacional.
 ?? Diante de uma queda repentina no desempenho de um bom profissional, a chefia deve primeiro
-a) aplicar advertência.
+*a) conversar e investigar as causas, considerando condições de trabalho e possíveis dificuldades.
 b) reduzir a nota sem conversar.
 c) divulgar o caso à equipe.
 d) pedir diagnóstico ao psicólogo para demiti-lo.
-*e) conversar e investigar as causas, considerando condições de trabalho e possíveis dificuldades.
+e) aplicar advertência.
 = A mudança brusca sugere causa nova. Investigar com respeito permite escolher a medida adequada.
 
 @ Métodos e sistemas de avaliação de desempenho | metodos e sistemas de avaliacao | especific|psicolog
@@ -726,8 +726,8 @@ Diagnóstico, objetivo claro, participação na construção, teste em pequena e
 ?? O instrumento cujos pontos da escala são ilustrados por exemplos concretos de conduta é
 a) a comparação aos pares.
 b) a distribuição forçada.
-*c) a escala ancorada em comportamentos.
-d) a administração por objetivos.
+c) a administração por objetivos.
+*d) a escala ancorada em comportamentos.
 e) a classificação simples.
 = A sigla BARS vem do inglês. As âncoras orientam o avaliador e aumentam a concordância entre avaliadores.
 ?? O sistema avalia a aparência pessoal em cargo no qual ela não interfere no trabalho. Há um problema de
@@ -805,9 +805,9 @@ Falta de retorno e de reconhecimento é fator psicossocial de risco. Para Dejour
 ?? É exemplo de feedback descritivo e específico:
 a) "Você nunca se dedica."
 b) "Precisa melhorar sua postura."
-*c) "Na reunião de ontem, você interrompeu três colegas, e dois deixaram de concluir a proposta."
+c) "Todos reclamam de você."
 d) "Parabéns pelo seu jeito."
-e) "Todos reclamam de você."
+*e) "Na reunião de ontem, você interrompeu três colegas, e dois deixaram de concluir a proposta."
 = Informa situação, comportamento e impacto. As demais são genéricas ou julgam a pessoa.
 ?? O feedback corretivo deve ser dado, preferencialmente,
 a) na avaliação anual, com todos os erros acumulados.
@@ -898,9 +898,9 @@ e) por tempo de serviço.
 ?? A profissional que escolhe empregos de acordo com a possibilidade de conciliar trabalho, família e interesses pessoais revela a âncora
 a) desafio puro.
 b) competência gerencial.
-c) competência técnica.
+*c) estilo de vida.
 d) segurança e estabilidade.
-*e) estilo de vida.
+e) competência técnica.
 = O critério que ela preserva é a integração entre as partes da vida.
 
 @ Cargos, salários e remuneração estratégica | salarios|remuneracao | especific|psicolog
@@ -966,9 +966,9 @@ Reajuste e estrutura dependem de lei ou de aprovação pelos órgãos de control
 > Exemplo: um setor paga prêmio só pela quantidade de atendimentos. O tempo por usuário cai, as queixas aumentam e a equipe adoece. A recompensa ensinou a conduta errada.
 
 ?? O método que atribui valores numéricos a fatores e graus, permitindo somar a pontuação de cada cargo, é o
-a) escalonamento simples.
+*a) de pontos.
 b) de graus predeterminados.
-*c) de pontos.
+c) escalonamento simples.
 d) de incidentes críticos.
 e) de pesquisa salarial.
 = É analítico e quantitativo. A pesquisa salarial compara com o mercado e não avalia cargos.
@@ -1042,9 +1042,9 @@ d) higiene industrial.
 e) psicotécnica.
 = As duas primeiras centram a ação nos técnicos e nos riscos isolados. A terceira nasce com a saúde coletiva e a participação.
 ?? Reduzir a carga de trabalho e redefinir metas excessivas para evitar o adoecimento é prevenção
-*a) primária.
+a) terciária.
 b) secundária.
-c) terciária.
+*c) primária.
 d) quaternária.
 e) reabilitadora.
 = Atua sobre a causa antes que o dano apareça.
@@ -1121,8 +1121,8 @@ Vantagens: menos deslocamento, mais autonomia. Riscos: jornada sem fim, isolamen
 ?? Uma empresa cria canal de recurso contra decisões e protege a privacidade dos empregados. No modelo de Walton, a ação se relaciona a
 a) compensação justa.
 b) integração social.
-*c) constitucionalismo.
-d) relevância social.
+c) relevância social.
+*d) constitucionalismo.
 e) uso de capacidades.
 = A categoria trata de direitos, normas e garantias no ambiente de trabalho.
 ?? Representa a abordagem preventiva da QVT:
@@ -1184,9 +1184,9 @@ Tarefas com sentido, autonomia, apoio da chefia, justiça, clareza, possibilidad
 > Pegadinha da banca: comprometimento é com a **organização**; engajamento e envolvimento, com o **trabalho**. É possível amar a profissão e não gostar da empresa.
 
 ?? Energia elevada, orgulho e concentração prazerosa no trabalho são dimensões
-a) do comprometimento normativo.
+*a) do engajamento.
 b) do burnout.
-*c) do engajamento.
+c) do comprometimento normativo.
 d) da satisfação extrínseca.
 e) do contrato psicológico.
 = Correspondem a vigor, dedicação e absorção.
@@ -1275,17 +1275,17 @@ Medidas individuais têm efeito menor e mais curto se a causa permanece.
 
 ?? Segundo Karasek, a combinação que oferece maior risco à saúde é
 a) baixa demanda e alto controle.
-b) alta demanda e alto controle.
+*b) alta demanda e baixo controle.
 c) baixa demanda e baixo controle.
-*d) alta demanda e baixo controle.
+d) alta demanda e alto controle.
 e) baixa demanda e alto apoio.
 = Muita exigência com pouca margem de decisão produz alto desgaste. Com alto controle, a alta demanda pode favorecer aprendizagem.
 ?? Diante de uma perda que não pode ser revertida, a pessoa conversa com amigos e busca aceitar a situação. Trata-se de enfrentamento focado
 a) no problema.
-*b) na emoção.
+b) no estressor.
 c) na tarefa.
 d) na avaliação primária.
-e) no estressor.
+*e) na emoção.
 = Como o fato não muda, o esforço se volta à regulação do que se sente.
 
 @ Síndrome de burnout | burnout | especific|psicolog
@@ -1355,9 +1355,9 @@ e) halo, contraste e leniência.
 ?? Na CID-11, o burnout é classificado como
 a) transtorno de humor.
 b) transtorno de personalidade.
-c) doença infecciosa.
+*c) fenômeno ocupacional, ligado especificamente ao contexto do trabalho.
 d) transtorno neurológico.
-*e) fenômeno ocupacional, ligado especificamente ao contexto do trabalho.
+e) doença infecciosa.
 = Ele não está no capítulo dos transtornos mentais, e a definição se restringe ao trabalho.
 
 @ Assédio moral e assédio sexual | assedio | especific|psicolog
@@ -1425,9 +1425,9 @@ Ansiedade, depressão, insônia, estresse pós-traumático, queda de desempenho,
 - Não acumular o atendimento da vítima com a apuração do caso.
 
 ?? Um gerente envia a uma subordinada, uma única vez, mensagem condicionando a promoção a um encontro íntimo. A conduta
-a) não é assédio, pois ocorreu uma só vez.
+*a) é assédio sexual por chantagem.
 b) é assédio moral horizontal.
-*c) é assédio sexual por chantagem.
+c) não é assédio, pois ocorreu uma só vez.
 d) é conflito interpessoal.
 e) só seria assédio se houvesse contato físico.
 = Há troca de vantagem profissional por favor sexual, com uso da posição hierárquica. Um ato basta.
@@ -1497,17 +1497,17 @@ O objeto é o **trabalho**, e não a saúde mental de cada empregado. Usam-se qu
 
 ?? No PGR, os perigos identificados, os grupos expostos e a classificação dos riscos devem constar do
 a) plano de ação.
-*b) inventário de riscos.
-c) atestado de saúde.
+b) atestado de saúde.
+*c) inventário de riscos.
 d) prontuário psicológico.
 e) mapa de sucessão.
 = O plano de ação traz as medidas, os prazos e os responsáveis.
 ?? A gestão adequada dos fatores psicossociais de risco prioriza
 a) aplicar testes de personalidade aos empregados.
-b) ensinar técnicas de resistência à pressão.
+*b) modificar a organização do trabalho que gera o risco, com participação dos trabalhadores.
 c) afastar os trabalhadores mais sensíveis.
 d) oferecer terapia e manter as metas.
-*e) modificar a organização do trabalho que gera o risco, com participação dos trabalhadores.
+e) ensinar técnicas de resistência à pressão.
 = A ordem de prioridade começa na eliminação ou na redução da fonte. Ações individuais são complementares.
 
 @ Prevenção e promoção da saúde mental | promocao da saude mental | especific|psicolog
@@ -1573,15 +1573,15 @@ Contato respeitoso durante o afastamento, exame de retorno pelo médico do traba
 
 ?? Segundo as diretrizes internacionais, deve ter destaque entre as ações de saúde mental no trabalho
 a) o afastamento preventivo de quem tem diagnóstico.
-*b) a intervenção organizacional sobre os riscos psicossociais.
+b) o aumento da competição interna.
 c) o sigilo sobre os riscos do setor.
 d) a testagem obrigatória da personalidade.
-e) o aumento da competição interna.
+*e) a intervenção organizacional sobre os riscos psicossociais.
 = A base é agir sobre as condições e a organização do trabalho, associando formação e apoio.
 ?? Um empregado afirma a um colega que "não vê mais saída" e se despede dele. A orientação adequada é
-a) mudar de assunto para não reforçar a ideia.
+*a) acolher, perguntar diretamente sobre risco, não deixá-lo só e acionar ajuda.
 b) divulgar o caso ao setor.
-*c) acolher, perguntar diretamente sobre risco, não deixá-lo só e acionar ajuda.
+c) mudar de assunto para não reforçar a ideia.
 d) esperar o fim do expediente.
 e) dizer que há pessoas em situação pior.
 = Há sinais de alerta. A pergunta direta não induz e permite avaliar a urgência.
@@ -1648,13 +1648,13 @@ O PAE cuida das pessoas; **não substitui** a mudança do trabalho. Se muitos pr
 a) entregar a lista, pois a empresa paga o serviço.
 b) entregar só os nomes.
 c) entregar os casos mais graves.
-*d) negar os dados individuais e oferecer informações coletivas que não permitam identificar pessoas.
-e) encerrar o programa.
+d) encerrar o programa.
+*e) negar os dados individuais e oferecer informações coletivas que não permitam identificar pessoas.
 = O sigilo protege a pessoa atendida, seja quem for o contratante. Dados agregados permitem agir sobre as causas.
 ?? Os programas de assistência ao empregado surgiram com foco principal em
 a) seleção de pessoal.
-b) planejamento de carreira.
-*c) problemas com álcool.
+*b) problemas com álcool.
+c) planejamento de carreira.
 d) remuneração variável.
 e) avaliação de desempenho.
 = Só depois se ampliaram para outras questões pessoais, familiares e de saúde.
@@ -1724,8 +1724,8 @@ A Resolução CFP nº 6/2019 prevê o **atestado psicológico**, que pode justif
 ?? Um setor criou bônus para quem não falta. As ausências caíram, mas os erros e as queixas de dor aumentaram. O dado sugere
 a) melhora da saúde.
 b) queda do presenteísmo.
-*c) aumento do presenteísmo.
-d) fim do absenteísmo por doença.
+c) fim do absenteísmo por doença.
+*d) aumento do presenteísmo.
 e) maior engajamento.
 = As pessoas passaram a trabalhar doentes para não perder o prêmio.
 ?? Com 6.000 horas planejadas e 300 horas perdidas, o índice de absenteísmo é de
@@ -1803,11 +1803,11 @@ Registro em prontuário ou relatório, com linguagem técnica e respeitosa. Indi
 > Pegadinha da banca: acompanhamento psicossocial **não** é psicoterapia de grupo feita na empresa. O foco é a relação das pessoas com o trabalho.
 
 ?? Seis de oito integrantes de uma equipe relatam insônia desde a mudança de escala. O psicólogo deve
-a) tratar cada caso isoladamente, sem relacioná-los.
+*a) acolher as pessoas e analisar com a equipe e a gestão os efeitos da escala.
 b) selecionar pessoas mais resistentes.
 c) recomendar que esqueçam a mudança.
 d) divulgar os nomes à direção.
-*e) acolher as pessoas e analisar com a equipe e a gestão os efeitos da escala.
+e) tratar cada caso isoladamente, sem relacioná-los.
 = O padrão coletivo aponta para a organização do trabalho. Cuidar das pessoas e agir na causa são ações que se somam.
 ?? Logo após um acidente grave, é conduta adequada
 a) exigir relato detalhado de todos em grupo.

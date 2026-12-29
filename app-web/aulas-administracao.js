@@ -58,18 +58,18 @@ Aulas.ler(String.raw`
 > Pegadinha da banca: na estrutura **funcional** clássica há várias chefias, o que a aproxima da matricial. A diferença é que a matricial cruza de propósito **duas dimensões** (função e projeto ou produto).
 
 ?? Uma companhia mantém departamentos especializados e, ao mesmo tempo, gerentes de projeto que usam pessoas desses departamentos. Cada técnico responde ao chefe do departamento e ao gerente do projeto. A estrutura é
-a) linear.
+*a) matricial.
 b) territorial.
 c) linha-staff.
-*d) matricial.
+d) linear.
 e) por cliente.
 = A dupla subordinação, por função e por projeto, caracteriza a matriz.
 ?? A organização informal
 a) é definida no organograma.
 b) existe apenas em empresas pequenas.
-*c) nasce das relações entre as pessoas e pode apoiar ou dificultar os objetivos formais.
+c) equivale à assessoria (staff).
 d) deve ser proibida pela direção.
-e) equivale à assessoria (staff).
+*e) nasce das relações entre as pessoas e pode apoiar ou dificultar os objetivos formais.
 = Ela é espontânea e inevitável. O papel da gestão é reconhecê-la e lidar com ela.
 
 @ Evolução das teorias das organizações | evolucao das teorias | administracao publica
@@ -126,8 +126,8 @@ e) das relações humanas.
 a) entropia.
 b) sinergia.
 c) homeostase.
-*d) equifinalidade.
-e) retroalimentação.
+d) retroalimentação.
+*e) equifinalidade.
 = Equi (igual) e finalidade (fim). Entropia é a tendência ao desgaste; homeostase, o equilíbrio.
 
 @ Gestão pública e gestão privada | gestao publica e a gestao privada|convergencias e diferencas | administracao publica
@@ -176,8 +176,8 @@ Empresas públicas e sociedades de economia mista, como a CETESB, ficam no meio 
 > Pegadinha da banca: a gestão pública **pode** adotar técnicas privadas, mas com adaptação. Alternativas que falam em "aplicação integral" ou em "impossibilidade" costumam estar erradas.
 
 ?? Constitui diferença entre a gestão pública e a privada:
-a) apenas a privada pode usar indicadores de desempenho.
-*b) o gestor público só pode agir quando a lei autoriza, enquanto o particular pode fazer o que a lei não proíbe.
+*a) o gestor público só pode agir quando a lei autoriza, enquanto o particular pode fazer o que a lei não proíbe.
+b) apenas a privada pode usar indicadores de desempenho.
 c) apenas a pública precisa planejar.
 d) a pública dispensa a avaliação de custos.
 e) a privada não se sujeita a nenhum controle externo.
@@ -185,8 +185,8 @@ e) a privada não se sujeita a nenhum controle externo.
 ?? Um programa cumpriu a meta de cursos oferecidos, mas não alterou o nível de emprego dos participantes. Ele foi
 a) efetivo, mas não eficaz.
 b) eficiente e efetivo.
-*c) eficaz, mas não efetivo.
-d) efetivo, mas não eficiente.
+c) efetivo, mas não eficiente.
+*d) eficaz, mas não efetivo.
 e) nem eficaz nem efetivo.
 = A meta foi cumprida (eficácia), mas não houve impacto (efetividade). Sobre eficiência, nada se sabe.
 
@@ -234,9 +234,9 @@ d) segurança jurídica.
 = A publicidade oficial tem caráter educativo, informativo ou de orientação social e não pode promover pessoas.
 ?? Ao perceber que um ato legal deixou de ser conveniente, a Administração pode
 a) anulá-lo, com efeitos retroativos.
-*b) revogá-lo, com efeitos dali em diante.
+b) convalidá-lo por nulidade.
 c) pedir ao Judiciário que o revogue.
-d) convalidá-lo por nulidade.
+*d) revogá-lo, com efeitos dali em diante.
 e) apenas aguardar o fim de seus efeitos.
 = Conveniência e oportunidade levam à revogação, feita pela própria Administração.
 
@@ -294,8 +294,8 @@ Resultados sociais dependem de muitos fatores; há metas fáceis demais; medir p
 > Pegadinha da banca: gestão por resultados **não** significa abandonar controles. O que muda é o foco: do controle prévio dos meios para o controle dos resultados, com responsabilização.
 
 ?? Na avaliação de um programa de educação ambiental, a quantidade de oficinas realizadas e a mudança duradoura de hábitos da comunidade são, respectivamente, medidas de
-a) insumo e produto.
-*b) produto e impacto.
+*a) produto e impacto.
+b) insumo e produto.
 c) impacto e insumo.
 d) processo e insumo.
 e) economicidade e eficiência.
@@ -304,8 +304,8 @@ e) economicidade e eficiência.
 a) ênfase exclusiva no cumprimento de normas.
 b) fim da prestação de contas.
 c) eliminação dos indicadores.
-*d) definição de metas com acompanhamento e responsabilização.
-e) centralização de todas as decisões.
+d) centralização de todas as decisões.
+*e) definição de metas com acompanhamento e responsabilização.
 = O modelo combina metas, medição, autonomia e cobrança de responsabilidade.
 
 @ Comunicação na gestão pública e redes organizacionais | comunicacao na gestao publica|redes organizacionais | administracao publica
@@ -381,11 +381,11 @@ d) a ausência de regras de convivência.
 e) a exclusão da sociedade civil.
 = Autonomia com interdependência é a marca da rede. A primeira alternativa descreve hierarquia; a segunda, mercado.
 ?? Quando os servidores do atendimento relatam à diretoria as principais dúvidas dos usuários, ocorre comunicação
-a) descendente.
+*a) ascendente.
 b) horizontal.
 c) diagonal.
 d) externa.
-*e) ascendente.
+e) descendente.
 = A informação sobe da base para o topo.
 
 @ Gestão e avaliação de desempenho na Administração | gestao e avaliacao de desempenho | administracao publica
@@ -440,8 +440,8 @@ e) uma fase anterior ao planejamento.
 ?? Um empregado conhece a tarefa e está motivado, mas trabalha com sistema que falha todos os dias. Seu baixo desempenho decorre da falta de
 a) competência.
 b) motivação.
-*c) condições de trabalho.
-d) liderança carismática.
+c) liderança carismática.
+*d) condições de trabalho.
 e) avaliação formal.
 = Saber e querer estão presentes. Falta o "poder", isto é, o suporte da organização.
 
@@ -502,8 +502,8 @@ e) da avaliação por objetivos.
 a) halo.
 b) recenticidade.
 c) semelhança.
-*d) tendência central.
-e) severidade.
+d) severidade.
+*e) tendência central.
 = Fugir dos extremos e concentrar as notas no meio da escala é tendência central.
 
 @ Processo organizacional | processo organizacional | administracao publica
@@ -558,8 +558,8 @@ Vai além de medir: **julga o valor** do que foi feito. O **monitoramento** é c
 > Pegadinha da banca: "definir objetivos" é planejar. "Distribuir tarefas e recursos" é **organizar**, e não dirigir. "Orientar e motivar" é dirigir.
 
 ?? Distribuir atividades entre setores, definir autoridade e alocar recursos são ações da função
-a) planejamento.
-*b) organização.
+*a) organização.
+b) planejamento.
 c) direção.
 d) controle.
 e) avaliação.
@@ -625,16 +625,16 @@ Kaplan e Norton propuseram traduzir a estratégia em objetivos e indicadores em 
 ?? A definição do cronograma semanal de manutenção dos equipamentos é típica do planejamento
 a) estratégico.
 b) tático.
-*c) operacional.
+c) de cenários.
 d) situacional.
-e) de cenários.
+*e) operacional.
 = Curto prazo, tarefa específica e alto detalhe indicam nível operacional.
 ?? Em uma análise SWOT, o surgimento de nova fonte de financiamento federal e a falta de pessoal qualificado são, respectivamente,
 a) força e ameaça.
 b) oportunidade e ameaça.
 c) força e fraqueza.
-d) ameaça e fraqueza.
-*e) oportunidade e fraqueza.
+*d) oportunidade e fraqueza.
+e) ameaça e fraqueza.
 = A verba vem de fora e ajuda: oportunidade. A falta de pessoal é interna e atrapalha: fraqueza.
 
 @ Gestão de pessoas do quadro próprio e terceirizadas | terceirizad | administracao publica
@@ -685,15 +685,15 @@ Terceirizados relatam insegurança, menor reconhecimento e troca frequente de em
 > Pegadinha da banca: a responsabilidade da Administração é **subsidiária** (só depois da empresa) e **não automática**. "Solidária e objetiva" está errado, salvo previsão legal específica.
 
 ?? Um fiscal de contrato percebe que um trabalhador terceirizado executa mal o serviço. Ele deve
-a) aplicar advertência ao trabalhador.
+*a) registrar o fato e notificar a empresa contratada.
 b) demitir o trabalhador.
 c) transferir o trabalhador para outro setor.
-*d) registrar o fato e notificar a empresa contratada.
+d) aplicar advertência ao trabalhador.
 e) descontar o valor do salário do trabalhador.
 = A relação do órgão é com a empresa. Ordem direta e punição criariam subordinação indevida.
 ?? Trabalhador terceirizado de forma irregular por estatal, sem concurso,
-*a) não tem vínculo de emprego reconhecido com a estatal.
-b) torna-se empregado público após dois anos.
+a) torna-se empregado público após dois anos.
+*b) não tem vínculo de emprego reconhecido com a estatal.
 c) adquire estabilidade.
 d) passa a ser estatutário.
 e) tem vínculo automático desde o início.
@@ -755,8 +755,8 @@ Ganha-se em prazo, transparência, padronização e foco no usuário. As resist�
 > Pegadinha da banca: automatizar um processo ruim só o torna ruim mais depressa. Primeiro se melhora, depois se automatiza.
 
 ?? A visão por processos caracteriza-se por
-a) reforçar a separação entre departamentos.
-*b) atravessar os setores, com foco na entrega ao usuário.
+*a) atravessar os setores, com foco na entrega ao usuário.
+b) reforçar a separação entre departamentos.
 c) dispensar indicadores.
 d) tratar cada tarefa como projeto.
 e) concentrar as decisões em um setor de assessoria.
@@ -764,8 +764,8 @@ e) concentrar as decisões em um setor de assessoria.
 ?? A folha de pagamento de uma agência ambiental é um processo
 a) finalístico.
 b) gerencial.
-*c) de apoio.
-d) estratégico externo.
+c) estratégico externo.
+*d) de apoio.
 e) temporário.
 = Ela não atende diretamente ao cidadão, mas sustenta quem atende.
 
@@ -822,17 +822,17 @@ Na **tradicional** (em cascata), o escopo é definido no começo. Na **ágil**, 
 
 ?? É característica que distingue projeto de processo:
 a) uso de recursos.
-b) existência de responsáveis.
+*b) caráter temporário, com resultado único.
 c) necessidade de controle.
-*d) caráter temporário, com resultado único.
+d) existência de responsáveis.
 e) execução por pessoas.
 = Recursos, responsáveis e controle existem nos dois. O projeto termina; o processo se repete.
 ?? O caminho crítico de um projeto é
 a) a atividade de maior custo.
 b) a sequência com maior folga.
-*c) a sequência de atividades que determina a menor duração possível do projeto.
+c) a sequência mais curta de atividades.
 d) a lista de riscos.
-e) a sequência mais curta de atividades.
+*e) a sequência de atividades que determina a menor duração possível do projeto.
 = É o caminho mais longo da rede. Qualquer atraso nele atrasa a entrega.
 
 @ Gestão de contratos | gestao de contratos | administracao publica
@@ -881,13 +881,13 @@ Advertência, multa, impedimento de licitar e contratar (até 3 anos, no ente qu
 ?? A atualização do valor contratual por índice de preços previamente definido denomina-se
 a) repactuação.
 b) reequilíbrio.
-*c) reajuste.
-d) supressão.
+c) supressão.
+*d) reajuste.
 e) apostila.
 = O reajuste usa índice previsto. A repactuação analisa custos de mão de obra, e o reequilíbrio trata do imprevisto. Apostila é a forma de registro, e não o tipo de correção.
 ?? Cabe ao fiscal técnico do contrato
-a) assinar o contrato pela empresa.
-*b) verificar se o objeto é executado conforme quantidade e qualidade previstas.
+*a) verificar se o objeto é executado conforme quantidade e qualidade previstas.
+b) assinar o contrato pela empresa.
 c) contratar os empregados da prestadora.
 d) aplicar sozinho a declaração de inidoneidade.
 e) alterar o objeto por ordem verbal.
@@ -944,16 +944,16 @@ O modelo **SERVQUAL** compara a expectativa com a percepção em cinco dimensõe
 
 ?? Para descobrir quais poucos motivos concentram a maior parte das reclamações, a ferramenta indicada é o
 a) diagrama de Ishikawa.
-*b) gráfico de Pareto.
+b) 5S.
 c) fluxograma.
 d) diagrama de dispersão.
-e) 5S.
+*e) gráfico de Pareto.
 = Pareto ordena os motivos por frequência e mostra os que mais pesam. Depois, Ishikawa ajuda a explicar cada um.
 ?? No ciclo PDCA, padronizar a solução que alcançou a meta corresponde à etapa
 a) Plan.
-b) Do.
+*b) Act.
 c) Check.
-*d) Act.
+d) Do.
 e) Control.
 = Depois de verificar, age-se: padroniza-se o que funcionou ou corrige-se o que falhou.
 
@@ -995,10 +995,10 @@ O gestor público tem menos liberdade para mexer em salário e promoção. Resta
 
 ?? Segundo Herzberg, a melhoria do salário e das instalações tende a
 a) motivar de forma duradoura.
-*b) reduzir a insatisfação, sem necessariamente motivar.
+b) enriquecer o cargo.
 c) aumentar a autorrealização.
 d) substituir o reconhecimento.
-e) enriquecer o cargo.
+*e) reduzir a insatisfação, sem necessariamente motivar.
 = São fatores higiênicos. O que motiva é realização, reconhecimento, responsabilidade e o próprio trabalho.
 ?? É exemplo de teoria motivacional de processo:
 a) hierarquia das necessidades.
@@ -1072,9 +1072,9 @@ e) 9.9
 = O primeiro número é a produção (1, baixa) e o segundo, as pessoas (9, alta): clube de campo.
 ?? Diante de um colaborador capaz e disposto, a liderança situacional recomenda
 a) determinar.
-b) persuadir.
+*b) delegar.
 c) compartilhar.
-*d) delegar.
+d) persuadir.
 e) punir.
 = Alta maturidade pede pouca direção e pouco apoio.
 
@@ -1146,17 +1146,17 @@ Precisa ter competência, **motivação**, finalidade pública e registro. A Lei
 > Pegadinha da banca: Delphi não reúne as pessoas; brainstorming reúne. Simon não diz que as pessoas são irracionais, e sim que a racionalidade é **limitada**.
 
 ?? O decisor que, diante de tempo e informação restritos, escolhe a primeira alternativa que atende aos critérios mínimos segue o modelo
-a) racional clássico.
-*b) da racionalidade limitada.
+*a) da racionalidade limitada.
+b) racional clássico.
 c) da lata de lixo.
 d) político.
 e) Delphi.
 = É a ideia do satisfatório, de Herbert Simon, em oposição à alternativa ótima.
 ?? Um comitê consulta especialistas anônimos, por rodadas de questionários, até que as respostas se aproximem. A técnica é
 a) brainstorming.
-b) grupo nominal.
+*b) Delphi.
 c) árvore de decisão.
 d) matriz GUT.
-*e) Delphi.
+e) grupo nominal.
 = Anonimato, distância e rodadas identificam a técnica Delphi.
 `);

@@ -165,8 +165,8 @@ Retomam um termo anterior. A preposição depende do verbo que vem **depois**.
 Três proibições: não se inicia frase com pronome átono; não há ênclise com futuro (*darei-lhe* está errado); não há ênclise com particípio (*tinha dado-me* está errado).
 
 ?? Substituindo o complemento de "Os técnicos entregaram o laudo ao gestor" pelos pronomes adequados, cada um em sua frase, obtém-se
-a) entregaram-lhe (o laudo) e entregaram-no (ao gestor).
-*b) entregaram-no (o laudo) e entregaram-lhe (ao gestor).
+*a) entregaram-no (o laudo) e entregaram-lhe (ao gestor).
+b) entregaram-lhe (o laudo) e entregaram-no (ao gestor).
 c) entregaram-o (o laudo) e entregaram-o (ao gestor).
 d) entregaram-lo (o laudo) e entregaram-lhe (ao gestor).
 e) os entregaram (o laudo) e lhes entregaram (ao gestor).
@@ -338,15 +338,15 @@ A quantidade de verbos aumenta em **um**: *revogaria* passa a *seriam revogadas*
 ?? Transpondo para a voz passiva a frase "A comissão vinha analisando os recursos", a forma verbal resultante é:
 a) foram analisados
 b) eram analisados
-*c) vinham sendo analisados
-d) vinham analisando-se
+c) vinham analisando-se
+*d) vinham sendo analisados
 e) tinham sido analisados
 = São dois verbos na ativa (vinha analisando) e três na passiva (vinham sendo analisados), com o mesmo tempo e concordando com "os recursos".
 ?? NÃO admite transposição para a voz passiva a frase:
 a) O autor criticou o romance.
-b) Os vizinhos ouviram um estrondo.
+*b) O sucesso depende de muitos fatores.
 c) A lei protege os animais.
-*d) O sucesso depende de muitos fatores.
+d) Os vizinhos ouviram um estrondo.
 e) Todos leram a mensagem.
 = Depender é transitivo indireto (depende de). Sem objeto direto, não há voz passiva.
 
@@ -404,8 +404,8 @@ e) Quando ele chegasse, avisaremos a direção.
 a) melhore, fiquem
 b) melhorará, ficarão
 c) melhorasse, fiquem
-*d) melhorasse, ficassem
-e) melhoraria, ficariam
+d) melhoraria, ficariam
+*e) melhorasse, ficassem
 = "Esperava-se que" pede o imperfeito do subjuntivo nas duas orações.
 
 @ Regência nominal e verbal | regencia | portug
@@ -467,9 +467,9 @@ d) A medida implicará em gastos.
 e) Ele esqueceu do compromisso.
 = Aspirar, no sentido de desejar, pede "a". Correções: prefiro o silêncio ao barulho; a que me refiro; implicará gastos; esqueceu-se do compromisso.
 ?? "São pessoas ___ opinião confio e ___ devo muito." Completa corretamente as lacunas:
-*a) em cuja; a quem
+a) em cuja a; quem
 b) cuja; a quem
-c) em cuja a; quem
+*c) em cuja; a quem
 d) cuja; que
 e) de cuja; para quem
 = Confiar pede "em": em cuja opinião. Dever algo pede "a" alguém: a quem devo.
@@ -529,17 +529,17 @@ Sem conectivo e com verbo no infinitivo, no gerúndio ou no particípio: ***Term
 > Pegadinha da banca: **como** pode ser causal, comparativo ou conformativo. No início do período, com vírgula, costuma ser causa: "Como não havia vagas, desistiu".
 
 ?? Em "Conquanto fosse experiente, errou o cálculo", a oração destacada pela conjunção expressa
-a) causa.
+*a) concessão.
 b) condição.
-*c) concessão.
+c) causa.
 d) finalidade.
 e) consequência.
 = Conquanto equivale a embora: a experiência deveria evitar o erro, mas não evitou.
 ?? Em "Não se sabe se haverá concurso", a segunda oração é
 a) adverbial condicional.
-*b) substantiva subjetiva.
+b) coordenada explicativa.
 c) adjetiva restritiva.
-d) coordenada explicativa.
+*d) substantiva subjetiva.
 e) adverbial causal.
 = Troque por isso: "Não se sabe isso", isto é, "isso não é sabido". A oração é sujeito, e o "se" é conjunção integrante.
 
@@ -582,17 +582,17 @@ Conectivos não trabalham sozinhos. O texto também se liga por **pronomes** (*i
 
 ?? "Porquanto não houvesse provas, o processo foi arquivado." A conjunção pode ser substituída, sem prejuízo do sentido, por
 a) embora
-b) contanto que
-*c) visto que
+*b) visto que
+c) contanto que
 d) a fim de que
 e) à medida que
 = Porquanto indica causa: visto que, já que, uma vez que. Não confunda com conquanto, que é concessão.
 ?? Em "A pesquisa é séria, não obstante tenha recebido críticas", o conectivo indica
 a) causa e equivale a "porque".
 b) condição e equivale a "se".
-*c) concessão e equivale a "embora".
+c) conclusão e equivale a "portanto".
 d) finalidade e equivale a "para que".
-e) conclusão e equivale a "portanto".
+*e) concessão e equivale a "embora".
 = As críticas não impedem a afirmação principal. É concessão, com verbo no subjuntivo (tenha), como em "embora tenha".
 
 @ Redação: frases corretas e reescrita | redacao|reorganizacao|reescri | portug
