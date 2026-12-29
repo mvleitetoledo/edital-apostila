@@ -2,7 +2,8 @@
 // Entrada: um "modelo" simples { titulo, orgao, banca, cargo, dataProva, partes, sim }.
 (() => {
   const PT = 0.3528; // 1 pt em mm
-  const COR = [36, 56, 224], TINTA = [28, 24, 24], CINZA = [110, 100, 98], ROSA = [236, 238, 253];
+  // azul royal sóbrio, marinho e cinzas
+  const COR = [31, 63, 168], MARINHO = [20, 33, 61], CEU = [158, 178, 232], TINTA = [27, 30, 38], CINZA = [92, 99, 114], CLARO = [234, 239, 249], LINHA = [197, 204, 220], BRANCO = [255, 255, 255];
   const PAPEL = { a4: [210, 297], a5: [148, 210], carta: [215.9, 279.4] };
   // Margens em mm: [lado da encadernação, lado de fora]
   const ENC = { espiral: [30, 18], colada: [32, 18], grampo: [26, 18], nenhuma: [20, 20] };
@@ -25,15 +26,16 @@
     return out;
   }
   function blocos(txt) {
-    const out = []; let par = [];
-    const fim = () => { if (par.length) out.push({ k: 'p', r: trechos(par.join(' ')) }); par = []; };
+    const out = []; let par = [], tab = null;
+    const fim = () => { if (tab) out.push({ k: 'tab', l: tab }); tab = null; if (par.length) out.push({ k: 'p', r: trechos(par.join(' ')) }); par = []; };
     for (const raw of String(txt || '').split('\n')) {
       const l = raw.trim(); let m;
+      if (/^\|.*\|$/.test(l)) { if (!tab) fim(); if (!/^[|\s:-]+$/.test(l)) (tab ??= []).push(l.slice(1, -1).split('|').map(c => trechos(c.trim()))); continue; }
       if (!l || /^[-*_]{3,}$/.test(l)) fim();
       else if ((m = l.match(/^#{1,6}\s+(.*)/))) { fim(); out.push({ k: 'h', r: [{ t: m[1].replace(/\*/g, ''), f: 't' }] }); }
       else if ((m = l.match(/^[-•*]\s+(.*)/))) { fim(); out.push({ k: 'li', m: '•', r: trechos(m[1]) }); }
       else if ((m = l.match(/^(\d{1,2})[.)]\s+(.*)/))) { fim(); out.push({ k: 'li', m: m[1] + '.', r: trechos(m[2]) }); }
-      else if ((m = l.match(/^>\s?(.*)/))) { fim(); if (m[1]) out.push({ k: 'q', r: trechos(m[1]) }); }
+      else if ((m = l.match(/^>\s?(.*)/))) { fim(); if (m[1]) { const x = m[1].match(/^(Importante|Pegadinha(?: da banca)?|Exemplo|Dica|Macete|Resumo|Aten[cç][aã]o|Na prova):\s*(.*)/); out.push({ k: 'q', h: x ? x[1] : 'Fique atento', r: trechos(x ? x[2].replace(/^./, c => c.toUpperCase()) : m[1]) }); } }
       else par.push(l);
     }
     fim(); return out;
@@ -141,81 +143,116 @@
       out.forEach((ln, i) => {
         if (y + alt > fundo || (i === 0 && out.length > 2 && y + alt * 2 > fundo)) avanca();
         const X = x0() + rec, W1 = larg() - rec - (o.dir || 0);
-        if (o.fundo) { doc.setFillColor(...ROSA); doc.rect(x0(), y - 0.4, larg(), alt + 0.8, 'F'); }
+        if (o.caixa) fundoCx(alt);
         const falta = W1 - ln.w, just = o.just && !ln.fim && ln.l.length > 3 && falta < W1 * 0.25;
         const e = just ? esp + falta / (ln.l.length - 1) : esp, yb = y + alt * 0.74;
         doc.setTextColor(...(o.cor || TINTA));
+        if (i === 0 && o.quad) { doc.setFillColor(...COR); doc.rect(x0() + rec - 4, y + alt * 0.4, 1.5, 1.5, 'F'); }
         if (i === 0 && o.marca) { usa(o.mf || 'b', o.mt || tam); if (o.mc) doc.setTextColor(...o.mc); doc.text(o.marca, x0() + (o.mx || 0), yb); doc.setTextColor(...(o.cor || TINTA)); }
-        let x = X;
+        let x = o.centro ? X + falta / 2 : X;
         for (const p of ln.l) { for (const s of p.s) { usa(s.f, tam); doc.text(s.t, x, yb); x += s.w; } x += e; }
         if (o.url) doc.link(X, y, Math.min(ln.w, W1), alt, { url: o.url });
         y += alt;
       });
       y += o.depois ?? tam * PT * 0.55;
     }
+    // caixa azul-clara com barra: a cor acompanha o texto linha por linha, para poder passar de uma página para outra
+    const fundoCx = h => { doc.setFillColor(...CLARO); doc.rect(x0(), y - 0.1, larg(), h + 0.25, 'F'); doc.setFillColor(...COR); doc.rect(x0(), y - 0.1, 1.3, h + 0.25, 'F'); };
+    const folga = h => { if (y + h > fundo) return; fundoCx(h); y += h; };
+    function caixa(titulo, runs) {
+      const tam = corpo - 0.5; cabe(alturaPar(runs, { tam, rec: 11 }) > 60 ? 30 : alturaPar(runs, { tam, rec: 11 }) + 12); y += 1; folga(2.6);
+      par(T(titulo, 't'), { tam: corpo - 0.5, f: 't', cor: COR, rec: 5.5, caixa: true, depois: 0, alt: 1.45 }); par(runs, { tam, rec: 5.5, dir: 5, caixa: true, depois: 0 }); folga(2.8); y += 3.4;
+    }
+    function tabela(ls) {
+      const n = Math.max(...ls.map(l => l.length)), tam = corpo - 1.5, alt = tam * PT * 1.35, pad = 1.8, txt = c => (c || []).map(r => r.t).join('');
+      const peso = Array.from({ length: n }, (_, i) => { const t = ls.map(l => txt(l[i])); return Math.max(10, Math.min(60, t.reduce((s, x) => s + x.length, 0) / t.length), ...t.map(x => Math.max(...x.split(' ').map(p => p.length)) * 1.15)); }), soma = peso.reduce((a, b) => a + b, 0), cw = peso.map(p => p / soma * larg());
+      const linha = (l, k) => {
+        const cs = cw.map((w, i) => linhas(l[i] || [], tam, k ? 'n' : 't', w - 2 * pad)), h = Math.max(...cs.map(c => c.out.length)) * alt + 2 * pad;
+        if (y + h > fundo) { avanca(); if (k) linha(ls[0], 0); }
+        if (!k) { doc.setFillColor(...COR); doc.rect(x0(), y, larg(), h, 'F'); } else if (k % 2 === 0) { doc.setFillColor(...CLARO); doc.rect(x0(), y, larg(), h, 'F'); }
+        let x = x0(); cs.forEach((c, i) => { c.out.forEach((ln, j) => { let q = x + pad; doc.setTextColor(...(k ? TINTA : BRANCO)); for (const p of ln.l) { for (const s of p.s) { usa(s.f, tam); doc.text(s.t, q, y + pad + j * alt + alt * 0.74); q += s.w; } q += c.esp; } }); x += cw[i]; });
+        doc.setDrawColor(...LINHA); doc.setLineWidth(0.2); doc.line(x0(), y + h, x0() + larg(), y + h); y += h;
+      };
+      cabe(24); y += 1; ls.forEach(linha); y += 4;
+    }
     const alturaPar = (runs, o = {}) => { const tam = o.tam || corpo; return linhas(runs, tam, o.f || 'n', larg() - (o.rec || 0)).out.length * tam * PT * (o.alt || 1.42) + (o.depois ?? tam * PT * 0.55); };
     const T = (t, f = 'n') => [{ t: String(t ?? ''), f }];
     function corpoTxt(txt, o = {}) {
       for (const b of blocos(txt)) {
-        if (b.k === 'h') { cabe(corpo * PT * 5); y += 1.2; par(b.r, { tam: corpo + 1, f: 't', depois: 1.4, alt: 1.3 }); }
-        else if (b.k === 'li') par(b.r, { rec: 6, marca: b.m, mx: b.m === '•' ? 2 : 0, mc: COR, depois: 1, ...o });
-        else if (b.k === 'q') par(b.r, { rec: 4, dir: 4, fundo: true, depois: 2.4 });
+        if (b.k === 'h') { cabe(corpo * PT * 5); y += 1.8; par(b.r, { tam: corpo + 0.5, f: 't', cor: MARINHO, depois: 1.4, alt: 1.3 }); }
+        else if (b.k === 'li') par(b.r, { rec: 6, marca: b.m === '•' ? ' ' : b.m, quad: b.m === '•', mc: COR, depois: 1, ...o });
+        else if (b.k === 'q') caixa(b.h, b.r);
+        else if (b.k === 'tab') tabela(b.l);
         else par(b.r, { just: true, ...o });
       }
     }
 
-    // Capa
-    const cx = esq(1), nB = 5, passo = util / (nB + 1), r = passo * 0.36;
-    doc.setLineWidth(0.5);
-    const marcas = [1, 3, 0, 4, 2, 1];
-    for (let l = 0; l < 6; l++) for (let c = 0; c <= nB; c++) {
-      const X = cx + passo * (c + 0.5), Y = mg.topo + passo * 0.62 * (l + 0.5), rr = r * 0.72;
-      doc.setDrawColor(...COR); doc.setFillColor(...COR);
-      if (c === 0) { usa('t', 15); doc.setTextColor(...COR); doc.text(String(l + 1), X, Y + 1.8, { align: 'center' }); continue; }
-      const cheio = marcas[l] === c - 1; doc.circle(X, Y, rr, cheio ? 'FD' : 'S');
-      usa('t', 11); doc.setTextColor(...(cheio ? [255, 255, 255] : COR)); doc.text('ABCDE'[c - 1], X, Y + 1.4, { align: 'center' });
-    }
-    y = mg.topo + passo * 0.62 * 6 + 14;
-    const k5 = cfg.papel === 'a5' ? 0.72 : 1;
-    par(T('Apostila de estudos'), { tam: 13 * k5, f: 's', cor: CINZA, depois: 3 });
-    par(T(M.cargo, 't'), { tam: (M.cargo.length > 60 ? 24 : 31) * k5, f: 't', alt: 1.12, depois: 6 });
-    par(T(M.orgao), { tam: 15 * k5, f: 's', alt: 1.3, depois: 8 });
-    for (const [a, b] of [['Banca', M.banca], ['Data da prova', M.dataProva], ['Edital', M.edital]]) if (b) par([{ t: a + ': ', f: 't' }, { t: b, f: 's' }], { tam: 11.5 * k5, f: 's', depois: 1.5 });
+    // Capa: marinho, com dois cantos abertos em volta do título
+    const k5 = cfg.papel === 'a5' ? 0.72 : 1, cx = esq(1) + 4 * k5, cl = util - 4 * k5;
+    doc.setFillColor(...MARINHO); doc.rect(0, 0, W, H, 'F'); doc.setFillColor(...COR); doc.rect(0, 0, W, 9 * k5, 'F'); doc.rect(0, H - 34 * k5, W, 34 * k5, 'F');
+    const tc = (M.cargo.length > 60 ? 22 : M.cargo.length > 34 ? 27 : 32) * k5, ht = alturaPar(T(M.cargo, 't'), { tam: tc, f: 't', alt: 1.14, rec: 24 * k5, depois: 0 }), h0 = H * 0.27, hc = ht + 48 * k5, bx = 26 * k5;
+    doc.setFillColor(...BRANCO); const gr = 2.6 * k5;
+    doc.rect(cx, h0, bx * 1.7, gr, 'F'); doc.rect(cx, h0, gr, bx, 'F'); doc.rect(cx + cl - bx * 1.7, h0 + hc - gr, bx * 1.7, gr, 'F'); doc.rect(cx + cl - gr, h0 + hc - bx, gr, bx, 'F');
+    y = h0 + 13 * k5; par(T('APOSTILA PARA CONCURSO', 's'), { tam: 12 * k5, f: 's', cor: CEU, rec: 14 * k5, depois: 5 * k5 }); par(T(M.cargo, 't'), { tam: tc, f: 't', cor: BRANCO, alt: 1.14, rec: 14 * k5, dir: 10 * k5, depois: 0 });
+    y = h0 + hc + 14 * k5; par(T(M.orgao), { tam: 14 * k5, f: 's', cor: BRANCO, alt: 1.35, rec: 4 * k5, depois: 4 * k5 });
+    y = H - 27 * k5; { const fs = [['BANCA', M.sigla || M.banca], ['PROVA', M.dataProva], ['EDITAL', M.edital]].filter(f => f[1]), w = cl / Math.max(1, fs.length); fs.forEach(([a, b], i) => { const X = cx + 4 * k5 + i * w; usa('s', 8 * k5); doc.setTextColor(...CEU); doc.text(a, X, y + 4 * k5); usa('t', 12.5 * k5); doc.setTextColor(...BRANCO); let t = String(b); while (doc.getTextWidth(t) > w - 6 && t.length > 4) t = t.slice(0, -2); doc.text(t, X, y + 11 * k5); }); }
+
+    const tituloP = (t, acima) => {
+      if (acima) par(T(acima, 's'), { tam: 9.5, f: 's', cor: CINZA, depois: 1 });
+      par(T(t, 't'), { tam: 23 * k5, f: 't', cor: COR, alt: 1.15, depois: 3 });
+      doc.setFillColor(...MARINHO); doc.rect(x0(), y, 16 * k5, 1.4, 'F'); doc.setDrawColor(...LINHA); doc.setLineWidth(0.3); doc.line(x0() + 16 * k5, y + 0.7, x0() + larg(), y + 0.7); y += 8 * k5;
+    };
+    // A prova em números
+    impar(); tituloP('Sua prova em números');
+    par(T(`Esta apostila segue o conteúdo programático do edital${M.edital ? ' ' + M.edital : ''} para o cargo ${M.cargo}. Cada matéria tem uma aba na borda da página: com o material encadernado, dá para achar a matéria sem folhear.`), { just: true, depois: 4 });
+    tabela([[T('Matéria', 't'), T('Tópicos', 't'), T('Questões', 't')], ...M.partes.filter(p => !p.redacao).map(p => [T(p.nome), T(p.topicos.length), T(p.questoes || 'Não informado')])]);
+    if (M.aprox) par(T('O edital não separa as questões de todas as matérias: nas demais, o número é uma estimativa.', 'i'), { tam: corpo - 1.5, f: 'i', cor: CINZA, depois: 4 });
+    corpoTxt('## Como estudar com ela\n\n1. Leia a explicação do tópico e grife só o que você não sabia.\n2. Resolva os exercícios de fixação antes de olhar a resposta comentada.\n3. Volte às caixas "Pegadinha da banca" na véspera da prova.\n' + (M.sim ? '4. Faça o simulado de uma vez, com relógio, e marque as respostas no cartão.\n' : '') + '\n> Importante: Os exercícios de fixação foram escritos para esta apostila e não são questões da banca.' + (M.sim ? ' As questões do simulado são reais, tiradas de provas anteriores, com a fonte indicada.' : '') + ' Confira leis e prazos na fonte oficial antes da prova.');
 
     // Sumário: reserva as páginas e preenche no fim
-    impar(); const pagSum = pag, linSum = 6.2 * k5, itens = [];
-    const nItens = M.partes.reduce((n, p) => n + 1 + p.topicos.length, 0) + (M.sim ? 3 : 0);
+    novaPag(); const pagSum = pag, linSum = 6.2 * k5, itens = [];
+    const nItens = M.partes.reduce((n, p) => n + 1 + p.topicos.length, 0) + (M.sim ? 3 : 0) + 1;
     const porPag = Math.floor((fundo - mg.topo - 16) / linSum);
     for (let i = 1; i < Math.ceil(nItens / porPag); i++) novaPag();
     const marca = (t, nivel) => itens.push({ t, nivel, p: pag });
 
     // Conteúdo
+    const creditos = []; let nParte = 0;
     for (const parte of M.partes) {
-      impar(); cab = parte.nome; marca(parte.nome, 0);
-      par(T(parte.nome, 't'), { tam: 22 * k5, f: 't', cor: COR, alt: 1.15, depois: 3 });
-      doc.setDrawColor(...COR); doc.setLineWidth(0.6); doc.line(x0(), y, x0() + larg(), y); y += 7;
+      impar(); cab = cabs[pag] = parte.nome; marca(parte.nome, 0);
+      tituloP(parte.nome, `MATÉRIA ${++nParte}${parte.questoes ? `  |  ${parte.questoes} ${parte.questoes === 1 ? 'questão' : 'questões'} na prova` : ''}`);
       parte.topicos.forEach((tp, i) => {
-        cabe(alturaPar(T(tp.t, 't'), { tam: corpo + 2.5, f: 't', rec: 9, alt: 1.28 }) + 26 * k5); marca((i + 1) + '. ' + tp.t, 1);
-        par(T(tp.t, 't'), { tam: corpo + 2.5, f: 't', rec: 9, marca: (i + 1) + '.', mf: 't', mc: COR, alt: 1.28, depois: 2.2 });
+        const oT = { tam: corpo + 2, f: 't', rec: 11, alt: 1.28 }, hT = alturaPar(T(tp.t, 't'), { ...oT, depois: 0 });
+        cabe(hT + 32 * k5); marca((i + 1) + '. ' + tp.t, 1); if (y > mg.topo + 14) y += 2;
+        doc.setDrawColor(...LINHA); doc.setLineWidth(0.3); doc.line(x0(), y, x0() + larg(), y); y += 2.4; doc.setFillColor(...MARINHO); doc.rect(x0(), y, 1.6, hT, 'F');
+        par(T(tp.t, 't'), { ...oT, cor: COR, marca: String(i + 1), mx: 3.6, mf: 't', mc: MARINHO, depois: 3.4 });
         if (tp.txt) corpoTxt(tp.txt);
-        for (const l of tp.links || []) {
-          cabe(12); par([{ t: tp.fonte ? 'Fonte do texto: ' : 'Material gratuito: ', f: 't' }, { t: `${l.titulo} (${l.fonte})`, f: 's' }], { tam: corpo - 1.5, f: 's', depois: 0.3, rec: 4 });
-          par(T(l.url, 's'), { tam: corpo - 2.5, f: 's', cor: [27, 63, 168], url: l.url, rec: 4, depois: 3 });
-        }
-        if (tp.notas) { cabe(8 * tp.notas); y += 3; doc.setDrawColor(200, 200, 206); doc.setLineWidth(0.2); for (let i = 0; i < tp.notas; i++) { y += 7.5; doc.line(x0(), y, x0() + larg(), y); } y += 3; }
+        if (tp.ex?.length) exercicios(tp.ex);
+        for (const l of tp.links || []) if (!creditos.some(c => c.url === l.url)) creditos.push(l);
+        if (tp.notas) { cabe(8 * tp.notas); y += 3; doc.setDrawColor(...LINHA); doc.setLineWidth(0.2); for (let i = 0; i < tp.notas; i++) { y += 7.5; doc.line(x0(), y, x0() + larg(), y); } y += 3; }
         y += 4;
       });
+    }
+    function exercicios(ex) {
+      const te = corpo - 0.5; cabe(46); y += 1.5;
+      doc.setFillColor(...COR); doc.rect(x0(), y, larg(), 7, 'F'); usa('t', corpo - 0.5); doc.setTextColor(...BRANCO); doc.text(ex.length > 1 ? 'Exercícios de fixação' : 'Exercício de fixação', x0() + 3, y + 4.9); usa('s', 7.5); doc.setTextColor(...CEU); doc.text('escritos para esta apostila', x0() + larg() - 3, y + 4.7, { align: 'right' }); y += 10;
+      ex.forEach((q, i) => {
+        const oA = { tam: te, rec: 12, depois: 0.7 }; cabe(Math.min(120, alturaPar(T(q.e), { tam: te, rec: 6 }) + q.a.reduce((s, a) => s + alturaPar(T(a), oA), 0)));
+        q.e.split('\n').forEach((p, j) => par(trechos(p), { tam: te, rec: 6, marca: j ? null : (i + 1) + '.', mf: 't', mc: COR, depois: 1.2 })); q.a.forEach((a, j) => par(trechos(a), { ...oA, marca: 'ABCDE'[j] + ')', mx: 6 })); y += 2.4;
+      });
+      cabe(16); par(T('Respostas comentadas', 't'), { tam: te, f: 't', cor: MARINHO, depois: 1.2 });
+      ex.forEach((q, i) => par([{ t: `Letra ${q.g}. `, f: 'b' }, ...trechos(q.c)], { tam: te - 0.5, rec: 6, marca: (i + 1) + '.', mf: 't', mc: COR, depois: 1.2, just: true })); y += 2;
     }
 
     // Simulado
     if (M.sim) {
       const qs = ordenar(M.sim), tq = corpo - 1;
-      impar(); cab = 'Simulado'; marca('Simulado', 0);
-      par(T('Simulado', 't'), { tam: 22 * k5, f: 't', cor: COR, alt: 1.15, depois: 2 });
-      par(T(`${qs.length} questões de provas anteriores da banca ${M.banca}. A origem de cada questão aparece logo abaixo do número.`), { tam: tq, depois: 5 });
+      impar(); cab = cabs[pag] = 'Simulado'; marca('Simulado', 0); tituloP('Simulado');
+      const falta = (M.sim.total || 0) - qs.length;
+      par(T(`${falta > 0 ? `${qs.length} de ${M.sim.total}` : qs.length} questões reais de provas anteriores da banca ${M.sigla || M.banca}. A origem de cada uma aparece logo abaixo do número.${falta > 0 ? ` Faltaram ${falta} porque não achei questões da banca sobre a matéria. Nenhuma foi inventada nem trocada por outra matéria.` : ''}`), { tam: tq, depois: 5 });
       if (cfg.papel !== 'a5') { cols = 2; topoCol = y; }
       for (const q of qs) {
-        if (q.novaDisc) { cabe(30); par(T(q.disc, 't'), { tam: corpo + 1.5, f: 't', cor: COR, alt: 1.25, depois: 2.5 }); }
+        if (q.novaDisc) { cabe(30); par(T(q.disc, 't'), { tam: corpo + 1.5, f: 't', cor: MARINHO, alt: 1.25, depois: 2.5 }); }
         if (q.abre) {
           cabe(25); par(T(q.abre > 1 ? `Texto para as questões ${q.num} a ${q.num + q.abre - 1}` : `Texto para a questão ${q.num}`, 't'), { tam: tq, f: 't', depois: 1.5 });
           for (const p of q.base.split('\n').filter(Boolean)) par(T(p), { tam: tq - 0.5, just: true, depois: 1.3 });
@@ -224,7 +261,7 @@
         const pars = q.enunciado.split('\n').filter(Boolean), opE = { tam: tq, depois: 1.4 }, opA = { tam: tq, rec: 6.5, depois: 1 };
         const h = 11 + pars.reduce((s, p) => s + alturaPar(T(p), opE), 0) + q.alts.reduce((s, a) => s + alturaPar(T(a), opA), 0);
         cabe(Math.min(h, (fundo - mg.topo) * 0.8));
-        par(T('Questão ' + q.num, 't'), { tam: tq + 0.5, f: 't', depois: 0 });
+        doc.setFillColor(...COR); doc.rect(x0(), y, larg(), 0.5, 'F'); y += 1.6; par(T('Questão ' + q.num, 't'), { tam: tq + 0.5, f: 't', cor: COR, depois: 0 });
         par(T(fonteQ(q), 's'), { tam: 7.5, f: 's', cor: CINZA, depois: 1.6, alt: 1.25 });
         for (const p of pars) par(T(p), opE);
         q.alts.forEach((a, i) => par(T(a), { ...opA, marca: letra(q, i) + ')' }));
@@ -232,7 +269,7 @@
       }
       cols = 1; cab = 'Cartão-resposta';
       impar(); cab = 'Cartão-resposta'; cabs[pag] = cab; marca('Cartão-resposta', 0);
-      par(T('Cartão-resposta', 't'), { tam: 22 * k5, f: 't', cor: COR, alt: 1.15, depois: 6 });
+      tituloP('Cartão-resposta');
       const nc = cfg.papel === 'a5' ? 2 : 3, lh = 7.4 * k5, y1 = y, porCol = Math.floor((fundo - y1) / lh);
       let c = 0, ln = 0;
       for (const q of qs) {
@@ -244,10 +281,15 @@
         ln++;
       }
       cab = ''; novaPag(); cab = 'Gabarito'; cabs[pag] = cab; marca('Gabarito e fontes', 0);
-      par(T('Gabarito e fontes', 't'), { tam: 22 * k5, f: 't', cor: COR, alt: 1.15, depois: 5 });
+      tituloP('Gabarito e fontes');
       for (const q of qs) {
         cabe(9); par([{ t: (q.gab || 'sem gabarito localizado') + '   ', f: 't' }, { t: fonteQ(q), f: 's' }], { tam: 9, f: 's', rec: 10, marca: q.num + '.', mf: 't', mc: COR, depois: 0.8, url: q.url, alt: 1.3 });
       }
+    }
+
+    if (creditos.length) {
+      cab = ''; novaPag(); cab = cabs[pag] = 'Créditos'; marca('Créditos dos textos', 0); tituloP('Créditos dos textos'); par(T('Alguns tópicos usam textos livres de outras fontes, com adaptação de formato. Verbetes da Wikipédia seguem a licença CC BY-SA 4.0.'), { depois: 4 });
+      for (const l of creditos) { cabe(10); par([{ t: `${l.titulo} (${l.fonte})`, f: 't' }], { tam: corpo - 1.5, f: 's', depois: 0 }); par(T(l.url, 's'), { tam: corpo - 2.5, f: 's', cor: CINZA, depois: 2.5 }); }
     }
 
     // Sumário
@@ -259,20 +301,28 @@
       usa('s', tam); const wn = doc.getTextWidth(String(it.p)); usa(f, tam);
       let t = [...it.t.normalize('NFC')].filter(ch => tem(f, ch) || /\s/.test(ch)).join('').replace(/\s+/g, ' '); const max = dir - X - wn - 8;
       if (doc.getTextWidth(t) > max) { while (doc.getTextWidth(t + '…') > max) t = t.slice(0, -1); t = t.trimEnd() + '…'; }
-      doc.setTextColor(...TINTA); doc.text(t, X, y + 4); const fimT = X + doc.getTextWidth(t);
+      doc.setTextColor(...(it.nivel ? TINTA : COR)); doc.text(t, X, y + 4); const fimT = X + doc.getTextWidth(t);
       usa('s', tam); doc.text(String(it.p), dir, y + 4, { align: 'right' });
-      doc.setDrawColor(190, 180, 178); doc.setLineWidth(0.2); doc.setLineDashPattern([0.3, 1.2], 0); doc.line(fimT + 2, y + 4, dir - wn - 2, y + 4); doc.setLineDashPattern([], 0);
+      doc.setDrawColor(...LINHA); doc.setLineWidth(0.2); doc.setLineDashPattern([0.3, 1.2], 0); doc.line(fimT + 2, y + 4, dir - wn - 2, y + 4); doc.setLineDashPattern([], 0);
       doc.link(X, y, dir - X, linSum, { pageNumber: it.p }); y += linSum;
     });
     let pai = null; for (const it of itens) { if (!it.nivel) pai = doc.outline.add(null, it.t, { pageNumber: it.p }); else doc.outline.add(pai, it.t, { pageNumber: it.p }); }
 
-    // Cabeçalho e número de página do lado de fora
+    // Aba da matéria na borda de fora, cada uma em uma altura; rodapé com o cargo e a página
+    const abas = [...new Set(Object.values(cabs).filter(Boolean))], hAba = 54 * k5, wAba = 7 * k5, vaoAba = abas.length > 1 ? Math.min(hAba + 2, (H - mg.topo - mg.base - hAba) / (abas.length - 1)) : 0;
     for (let p = 2; p <= total; p++) {
       if (vazias.has(p)) continue; doc.setPage(p);
-      const par2 = duplex && p % 2 === 0, l = esq(p), X = par2 ? l : l + util, al = par2 ? 'left' : 'right';
-      usa('s', 8.5); doc.setTextColor(...CINZA);
-      if (cabs[p]) { let t = cabs[p]; while (doc.getTextWidth(t) > util) t = t.slice(0, -2); doc.text(t, X, mg.topo - 8 * k5, { align: al }); }
-      usa('t', 10); doc.setTextColor(...TINTA); doc.text(String(p), X, H - mg.base + 11 * k5, { align: al });
+      const par2 = duplex && p % 2 === 0, l = esq(p), ext = par2 ? l : l + util, al = par2 ? 'left' : 'right', yR = H - mg.base + 7 * k5;
+      doc.setFillColor(...COR); doc.rect(par2 ? 0 : W - 46 * k5, 0, 46 * k5, 4 * k5, 'F'); doc.setFillColor(...MARINHO); doc.rect(0, H - 3 * k5, W, 3 * k5, 'F');
+      const c = cabs[p];
+      if (c) {
+        const Y = mg.topo + abas.indexOf(c) * vaoAba, X = par2 ? 0 : W - wAba; doc.setFillColor(...COR); doc.rect(X, Y, wAba, hAba, 'F');
+        usa('t', 7.6 * k5); doc.setTextColor(...BRANCO); let t = c.toUpperCase(); const max = hAba - 5 * k5; if (doc.getTextWidth(t) > max) { while (doc.getTextWidth(t + '…') > max) t = t.slice(0, -1); t = t.trimEnd() + '…'; }
+        doc.text(t, X + wAba * 0.64, Y + hAba - (hAba - doc.getTextWidth(t)) / 2, { angle: 90 });
+      }
+      doc.setDrawColor(...LINHA); doc.setLineWidth(0.25); doc.line(l, yR, l + util, yR);
+      usa('s', 7.8 * k5); doc.setTextColor(...CINZA); let r = M.cargo; while (doc.getTextWidth(r) > util * 0.75) r = r.slice(0, -2); doc.text(r, par2 ? l + util : l, yR + 5 * k5, { align: par2 ? 'right' : 'left' });
+      usa('t', 11 * k5); doc.setTextColor(...COR); doc.text(String(p), ext, yR + 5.4 * k5, { align: al });
     }
     if (imprimir) doc.autoPrint();
     return { blob: doc.output('blob'), paginas: total };
@@ -285,11 +335,13 @@
     const fecha = () => { if (lista) out += `</${lista}>`; lista = ''; };
     for (const b of blocos(txt)) {
       if (b.k === 'li') { const t = b.m === '•' ? 'ul' : 'ol'; if (lista !== t) { fecha(); out += `<${t}>`; lista = t; } out += `<li>${rhtml(b.r)}</li>`; continue; }
-      fecha(); out += b.k === 'h' ? `<h3>${rhtml(b.r)}</h3>` : b.k === 'q' ? `<blockquote><p>${rhtml(b.r)}</p></blockquote>` : `<p>${rhtml(b.r)}</p>`;
+      fecha(); if (b.k === 'tab') { out += '<table>' + b.l.map((l, i) => '<tr>' + l.map(c => i ? `<td>${rhtml(c)}</td>` : `<th>${rhtml(c)}</th>`).join('') + '</tr>').join('') + '</table>'; continue; }
+      out += b.k === 'h' ? `<h3>${rhtml(b.r)}</h3>` : b.k === 'q' ? `<blockquote><p><strong>${e(b.h)}.</strong> ${rhtml(b.r)}</p></blockquote>` : `<p>${rhtml(b.r)}</p>`;
     }
     fecha(); return out;
   }
 
+  const exHtml = ex => !ex?.length ? '' : `<div class="ex"><h3>Exercícios de fixação</h3><p class="fonte">Escritos para esta apostila; não são questões da banca.</p>${ex.map((q, i) => q.e.split('\n').map((p, j) => `<p>${j ? '' : `<strong>${i + 1}.</strong> `}${rhtml(trechos(p))}</p>`).join('') + q.a.map((a, j) => `<p class="alt"><strong>${'ABCDE'[j]})</strong> ${rhtml(trechos(a))}</p>`).join('')).join('')}<h3>Respostas comentadas</h3>${ex.map((q, i) => `<p><strong>${i + 1}. Letra ${q.g}.</strong> ${rhtml(trechos(q.c))}</p>`).join('')}</div>`;
   async function epub(M) {
     const z = new JSZip(), id = 'urn:uuid:' + crypto.randomUUID();
     z.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
@@ -298,7 +350,7 @@
     const caps = [];
     caps.push(['capa', 'Capa', `<div class="capa"><p>Apostila de estudos</p><h1>${e(M.cargo)}</h1><p>${e(M.orgao)}</p>${M.banca ? `<p>Banca: ${e(M.banca)}</p>` : ''}${M.dataProva ? `<p>Data da prova: ${e(M.dataProva)}</p>` : ''}</div>`]);
     M.partes.forEach((p, i) => caps.push(['parte' + (i + 1), p.nome, `<h1>${e(p.nome)}</h1>` + p.topicos.map((t, j) =>
-      `<h2 id="t${j + 1}">${j + 1}. ${e(t.t)}</h2>${html(t.txt)}` + (t.links || []).map(l => `<p class="mat"><strong>${t.fonte ? 'Fonte do texto' : 'Material gratuito'}:</strong> <a href="${e(l.url)}">${e(l.titulo)}</a> (${e(l.fonte)})</p>`).join('')).join(''), p.topicos.map(t => t.t)]));
+      `<h2 id="t${j + 1}">${j + 1}. ${e(t.t)}</h2>${html(t.txt)}${exHtml(t.ex)}`).join(''), p.topicos.map(t => t.t)]));
     if (M.sim) {
       const qs = ordenar(M.sim), ps = t => t.split('\n').filter(Boolean).map(p => `<p>${e(p)}</p>`).join('');
       caps.push(['simulado', 'Simulado', '<h1>Simulado</h1>' + qs.map(q => (q.novaDisc ? `<h2>${e(q.disc)}</h2>` : '') +
@@ -306,13 +358,14 @@
         `<div class="q"><h3 id="q${q.num}">Questão ${q.num}</h3><p class="fonte">${e(fonteQ(q))}</p>${ps(q.enunciado)}${q.alts.map((a, i) => `<p class="alt"><strong>${letra(q, i)})</strong> ${e(a)}</p>`).join('')}<p class="fonte"><a href="gabarito.xhtml#g${q.num}">Ver resposta</a></p></div>`).join('')]);
       caps.push(['gabarito', 'Gabarito e fontes', '<h1>Gabarito e fontes</h1>' + qs.map(q => `<p id="g${q.num}"><a href="simulado.xhtml#q${q.num}">${q.num}</a>: <strong>${e(q.gab || 'sem gabarito localizado')}</strong> <span class="fonte">${q.url ? `<a href="${e(q.url)}">${e(fonteQ(q))}</a>` : e(fonteQ(q))}</span></p>`).join('')]);
     }
+    const cr = [...new Map(M.partes.flatMap(p => p.topicos.flatMap(t => t.links || [])).map(l => [l.url, l])).values()]; if (cr.length) caps.push(['creditos', 'Créditos dos textos', '<h1>Créditos dos textos</h1><p>Verbetes da Wikipédia seguem a licença CC BY-SA 4.0.</p>' + cr.map(l => `<p class="mat"><a href="${e(l.url)}">${e(l.titulo)}</a> (${e(l.fonte)})</p>`).join('')]);
     for (const [n, t, c] of caps) z.file(`OEBPS/${n}.xhtml`, pg(t, c));
-    z.file('OEBPS/estilo.css', 'body{font-family:serif;line-height:1.5}h1,h2,h3{font-family:sans-serif;line-height:1.2}h1{color:#2438e0}.capa{text-align:center;margin-top:20%}.mat,.fonte{font-size:.85em}blockquote{margin:1em 0;padding:.4em 1em;background:#eceefd}.base{font-size:.95em;margin:1em 0}.q{margin:1.6em 0}.alt{margin:.4em 0 .4em 1em}');
+    z.file('OEBPS/estilo.css', 'body{font-family:serif;line-height:1.5}h1,h2,h3{font-family:sans-serif;line-height:1.2}h1{color:#1f3fa8;border-bottom:3px solid #14213d;padding-bottom:.2em}h2{color:#1f3fa8;border-left:4px solid #14213d;padding-left:.5em}h3{color:#14213d}.capa{text-align:center;margin-top:20%}table{border-collapse:collapse;width:100%;font-size:.9em;margin:1em 0}th{background:#1f3fa8;color:#fff;text-align:left}th,td{padding:.4em .5em;border-bottom:1px solid #c5ccdc;vertical-align:top}.ex{margin:1.2em 0;padding:.2em 1em;border:1px solid #c5ccdc}.mat,.fonte{font-size:.85em}blockquote{margin:1em 0;padding:.4em 1em;background:#eaeff9;border-left:4px solid #1f3fa8}.base{font-size:.95em;margin:1em 0}.q{margin:1.6em 0}.alt{margin:.4em 0 .4em 1em}');
     z.file('OEBPS/sumario.xhtml', pg('Sumário', `<nav epub:type="toc" id="toc"><h1>Sumário</h1><ol>${caps.map(([n, t, , sub]) => `<li><a href="${n}.xhtml">${e(t)}</a>${sub?.length ? `<ol>${sub.map((s, j) => `<li><a href="${n}.xhtml#t${j + 1}">${e(s)}</a></li>`).join('')}</ol>` : ''}</li>`).join('')}</ol></nav>`));
     let ord = 0; z.file('OEBPS/toc.ncx', `<?xml version="1.0" encoding="utf-8"?><ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head><meta name="dtb:uid" content="${id}"/></head><docTitle><text>${e(M.cargo)}</text></docTitle><navMap>${caps.map(([n, t]) => `<navPoint id="n${++ord}" playOrder="${ord}"><navLabel><text>${e(t)}</text></navLabel><content src="${n}.xhtml"/></navPoint>`).join('')}</navMap></ncx>`);
     z.file('OEBPS/livro.opf', `<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id" xml:lang="pt-BR"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">${id}</dc:identifier><dc:title>${e(M.titulo)}: ${e(M.cargo)}</dc:title><dc:language>pt-BR</dc:language><dc:creator>Do edital à apostila</dc:creator><meta property="dcterms:modified">${new Date().toISOString().slice(0, 19)}Z</meta></metadata><manifest><item id="nav" href="sumario.xhtml" media-type="application/xhtml+xml" properties="nav"/><item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/><item id="css" href="estilo.css" media-type="text/css"/>${caps.map(([n]) => `<item id="${n}" href="${n}.xhtml" media-type="application/xhtml+xml"/>`).join('')}</manifest><spine toc="ncx"><itemref idref="capa"/><itemref idref="nav"/>${caps.slice(1).map(([n]) => `<itemref idref="${n}"/>`).join('')}</spine></package>`);
     return z.generateAsync({ type: 'blob', mimeType: 'application/epub+zip', compression: 'DEFLATE' });
   }
 
-  window.Saida = { pdf, epub, html, ordenar, margens, letra, fonteQ };
+  window.Saida = { pdf, epub, html, exHtml, ordenar, margens, letra, fonteQ };
 })();
