@@ -7,7 +7,7 @@ window.OCR = (() => {
   const prepara = () => pecas ??= (async () => {
     await LIBS('x/tesseract.min.js'); const pega = async n => { const r = await fetch('libs/' + n); if (!r.ok) throw new Error(n); return r; };
     const url = async (n, muda = x => x) => URL.createObjectURL(new Blob([muda(await (await pega(n)).text())], { type: 'text/javascript' }));
-    return { trabalhador: await url('ocr-trabalhador.js', x => x.replace('?t:t.data})).join("+")', '?t:t.code})).join("+")')), nucleo: await url('ocr-nucleo.js') + '#.js', lingua: new Uint8Array(await (await pega('ocr-por.gz')).arrayBuffer()) };
+    return { trabalhador: await url('ocr-trabalhador.js', x => x.replace('?t:t.data})).join("+")', '?t:t.code})).join("+")')), nucleo: await url('ocr-nucleo.js') + '#.js', lingua: new Uint8Array(await (await pega('ocr-por.dat')).arrayBuffer()) };
   })().catch(e => { pecas = null; throw e; });
   async function novo() {
     let falhou; const p = await prepara(), erro = new Promise((_, no) => { falhou = no; }), w = await Promise.race([erro, Tesseract.createWorker([{ code: 'por', data: p.lingua.slice() }], 1, { workerPath: p.trabalhador, workerBlobURL: false, corePath: p.nucleo, cacheMethod: 'none', gzip: true, errorHandler: e => falhou(new Error(String(e))) })]); erro.catch(() => { });

@@ -6,7 +6,7 @@ Funciona sem conta e sem assinatura de IA. A leitura é feita no próprio aparel
 
 ## Instalar
 
-1. No celular, toque em [baixar edital-apostila.apk](https://github.com/mvleitetoledo/edital-apostila/raw/main/instalar/edital-apostila.apk) (versão 1.4).
+1. No celular, toque em [baixar edital-apostila.apk](https://github.com/mvleitetoledo/edital-apostila/raw/main/instalar/edital-apostila.apk) (versão 1.5).
 2. Abra o arquivo baixado. Se o Android avisar, permita a instalação por esse navegador.
 3. Para atualizar, instale a versão nova por cima. Os estudos continuam salvos.
 

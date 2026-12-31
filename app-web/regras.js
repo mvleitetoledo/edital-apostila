@@ -47,7 +47,7 @@
   const codCargo = l => { const m = l.match(COD); return m && !/[.;,]$/.test(l) && (CARGO.test(m[1]) || /^(cargo|emprego|fun[cç])/i.test(l) || maiusc(m[1])) ? m[1].replace(/:$/, '') : null; };
   const semNum = l => l.replace(/^[\d.]+[.)]?\s*[-–]?\s*(?=\D)/, '');
   function lerConteudo(texto, colado) {
-    const cru = colado ? texto : blocoConteudo(texto), ls = arruma(cru), rep = {}; ls.forEach(l => { const k = l.replace(/\d+/g, ''); rep[k] = (rep[k] || 0) + 1; });
+    const cru = colado ? texto : blocoConteudo(texto).replace(/\n\s*[A-ZÀ-Ý][A-ZÀ-Ý' ]{7,60}\n\s*(?:Defensor|Secret[aá]ri|President|Diretor|Ministr|Prefeit|Reitor|Procurador|Comandante|Controlador|Superintendente)[^\n.;:]{0,90}\s*$/, '\n'), ls = arruma(cru), rep = {}; ls.forEach(l => { const k = l.replace(/\d+/g, ''); rep[k] = (rep[k] || 0) + 1; });
     const fixo = l => rep[l.replace(/\d+/g, '')] >= 4 && maiusc(l) && !MATERIA.test(l), larg = ls.map(l => l.length).sort((a, b) => a - b)[Math.floor(ls.length * 0.8)] || 90;
     const vazia = new Set(); { let v = false; for (const l of cru.replace(/\f/g, '\n').split('\n')) { const x = l.trim(); if (!x) v = true; else { if (v) vazia.add(x); v = false; } } }
     const tipoCab = l => l.length < 160 && maiusc(l) && !/[.;]$/.test(l) && !/\d{4,}|NBR|ISO/.test(l) && !/^(obs|anexo|total)\b|[.;]\s+\d/i.test(l);
@@ -161,7 +161,7 @@
   const melhorCrono = (a, b) => { const ruim = c => c.filter(x => /^[a-zà-ÿ]|^.{0,7}$|\s\d{1,2}\s*(\)|$|[A-ZÀ-Ý][a-zà-ÿ]{3})|[a-zà-ÿ]\d{1,2}\s[a-z]|\/20\d\d\D/.test(x.evento)).length / Math.max(1, c.length); return b.length > 3 && ruim(b) < 0.25 && ruim(a) > 0.12 ? b.filter(x => !ruim([x])) : a; };
   const dinheiro = v => +v.replace(/\./g, '').replace(',', '.');
   function achaOrgao(t, linhas, b) {
-    const TIPO = /prefeitura|c[aâ]mara|tribunal|instituto|secretaria|companhia|universidade|minist[eé]rio|assembleia|pol[ií]cia|conselho|empresa|banco|funda[cç]|ag[eê]ncia|departamento|servi[cç]o\b|autarquia|defensoria|procuradoria|munic[ií]pio|corpo|hospital|\s-\s/i, daBanca = l => (b || []).some(n => palavras(l).includes(palavras(n)));
+    const TIPO = /prefeitura|c[aâ]mara|tribunal|instituto|secretaria|companhia|universidade|minist[eé]rio|assembleia|pol[ií]cia|conselho|empresa|banco|funda[cç]|ag[eê]ncia|departamento|servi[cç]o\b|autarquia|defensoria|procuradoria|controladoria|advocacia|superintend[eê]ncia|munic[ií]pio|corpo|hospital|\s-\s/i, daBanca = l => (b || []).some(n => palavras(l).includes(palavras(n)));
     const peso = l => 2 * /\(|\s[-–]\s/.test(l) - /^secretaria/i.test(l);
     const c = linhas.slice(0, 45).map(l => l.replace(/^quadro de (servidores|pessoal)\S*\s+d[aoe]s?\s+/i, '')).filter(l => maiusc(l) && l.length > 8 && l.length < 130 && !daBanca(l) && !/^[AO]\s|tendo em vista|torna p|edital|concurso|anexo|^governo d|^estado d|retific|processo|instru[cç]|cap[ií]tulo|provimento|abertura|reserva/i.test(l) && TIPO.test(l)).sort((x, y) => peso(y) - peso(x))[0];
     if (c) return c;
@@ -183,7 +183,8 @@
   const ETAPAS = [[/provas?\s+(?:escritas?\s+)?objetivas?/gi, 'prova objetiva'], [/provas?\s+(discursivas?|dissertativas?)|estudo\s+de\s+caso/gi, 'prova discursiva'], [/prova\s+de\s+reda[cç][aã]o/gi, 'redação'], [/prova\s+oral/gi, 'prova oral'], [/prova\s+pr[aá]tica/gi, 'prova prática'], [/(teste|prova|exame)\s+de\s+(aptid[aã]o|capacidade)\s+f[ií]sica/gi, 'teste físico'], [/avalia[cç][aã]o\s+psicol[oó]gica/gi, 'avaliação psicológica'], [/investiga[cç][aã]o\s+social/gi, 'investigação social'], [/(avalia[cç][aã]o|prova)\s+de\s+t[ií]tulos/gi, 'avaliação de títulos'], [/curso\s+de\s+forma[cç][aã]o/gi, 'curso de formação']];
   function lerEdital(texto, pags) {
     const t = texto.replace(/\f/g, '\n'), cab = t.slice(0, 6000), linhas = t.split('\n').map(l => l.trim()).filter(Boolean), b = achaBanca(t), c = lerConteudo(texto), bl = blocoConteudo(texto).replace(/\f/g, '\n'), iBl = bl.length > 800 ? t.indexOf(bl.slice(0, 200)) : -1, corpo = iBl > 0 ? t.slice(0, iBl) + t.slice(iBl + bl.length) : t, regras = iBl > 0 ? t.slice(0, iBl) : t;
-    const edital = (cab.match(/edital[^\n]{0,40}?n[.ºo°]*\s*(\d{1,4}\s*\/\s*\d{4})/i) || cab.match(/n[ºo°]\s*(\d{1,4}\s*\/\s*20\d\d)/i) || [])[1]?.replace(/\s/g, '') || '';
+    const daAbertura = cab.match(/^\s*edital\s+(?:normativo\s+)?n[.ºo°]*\s*(\d{1,4})\b(?!\s*\/)[^\n]{0,90}(?:\n[^\n]{0,60})?\bde\s+(20\d\d)\b/im); // "EDITAL Nº 1 – DPU, DE 30 DE DEZEMBRO DE 2026"
+    const edital = daAbertura ? daAbertura[1] + '/' + daAbertura[2] : (cab.match(/edital[^\n]{0,40}?n[.ºo°]*\s*(\d{1,4}\s*\/\s*\d{4})/i) || cab.match(/n[ºo°]\s*(\d{1,4}\s*\/\s*20\d\d)/i) || [])[1]?.replace(/\s/g, '') || '';
     const org0 = achaOrgao(t, linhas, b), uf = /\bestado$/i.test(org0) && t.match(/Estado (d[eoa] [A-ZÀ-Ý][a-zà-ÿ]+(?: (?:d[eoa] )?[A-ZÀ-Ý][a-zà-ÿ]+){0,3})/)?.[1], orgao = org0 + (uf ? ' ' + uf : ''), crono = melhorCrono(lerCronograma(linhas), cronogramaPosicoes(pags)), evento = (re, nao = /^$/) => crono.find(x => re.test(x.evento) && !nao.test(x.evento))?.data || '';
     const prova = evento(/^(aplica|realiza)[cç][aã]o[^|]*\bprovas?\b(?!.*(discursiva|oral|pr[aá]tica))|^provas?\s+(escritas?\s+)?\(?objetivas?|dia da prova/i, /recurso|convoca|gabarito|resultado|divulga/i) || perto(t, new RegExp('provas?\\s+(?:objetivas?|escritas?)[^.\\n]{0,80}(?:\\n[^.\\n]{0,60})?(?:previst|realizad|aplicad|ser[aã]o|dia)', 'i')) || evento(/(aplica|realiza)[cç]?[aã]?o?[^|]*provas?/i, /recurso|convoca|gabarito|resultado|divulga/i);
     const tx0 = t.match(/\n[\d.\s]*TAXAS?\s*:?[^\n]*\n((?:[a-z]\)[^\n]*R\$[^\n]*\n)+)/)?.[1];
