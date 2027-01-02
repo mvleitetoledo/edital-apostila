@@ -5,9 +5,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import android.annotation.TargetApi;
 import android.content.Context;
-import android.net.http.HttpEngine;
 import android.os.Build;
 
 import java.net.HttpURLConnection;
@@ -26,16 +24,16 @@ final class Rede {
     private Rede() { }
 
     /** Links "http" são tentados primeiro em "https"; o endereço original só é usado se o site não atender em "https". */
-    private static Resposta baixa(String endereco, File destino, long limite, String agente, String cookies, String origem, HttpEngine motor, int espera) throws IOException {
+    private static Resposta baixa(String endereco, File destino, long limite, String agente, String cookies, String origem, int espera) throws IOException {
         if (endereco.toLowerCase(Locale.ROOT).startsWith("http://")) {
             try {
-                Resposta r = segue("https://" + endereco.substring(7), destino, limite, agente, cookies, origem, motor, espera);
+                Resposta r = segue("https://" + endereco.substring(7), destino, limite, agente, cookies, origem, espera);
                 if (r.codigo < 400) return r;
             } catch (IOException e) {
                 if (e instanceof Grande) throw e;
             }
         }
-        return segue(endereco, destino, limite, agente, cookies, origem, motor, espera);
+        return segue(endereco, destino, limite, agente, cookies, origem, espera);
     }
 
     static final class Grande extends IOException {
@@ -50,14 +48,11 @@ final class Rede {
         IOException primeira = null;
         for (int n = 1; n <= 3; n++) {
             try {
-                HttpEngine motor = n == 2 && Build.VERSION.SDK_INT >= 34 ? chrome(tela) : null;
-                try {
-                    Resposta r = baixa(endereco, destino, limite, agente, cookies, origem, motor, n == 1 ? 12000 : 25000);
-                    r.tentativa = n;
-                    return r;
-                } finally {
-                    if (motor != null) desliga(motor);
-                }
+                Resposta r = n == 2 && Build.VERSION.SDK_INT >= 34
+                    ? Chrome.baixa(tela, endereco, destino, limite, agente, cookies, origem)
+                    : baixa(endereco, destino, limite, agente, cookies, origem, n == 1 ? 12000 : 25000);
+                r.tentativa = n;
+                return r;
             } catch (Grande | UnknownHostException e) {
                 throw e;
             } catch (IOException e) {
@@ -67,36 +62,13 @@ final class Rede {
         throw primeira;
     }
 
-    @TargetApi(34)
-    private static HttpEngine chrome(Context tela) {
-        try {
-            return new HttpEngine.Builder(tela.getApplicationContext()).build();
-        } catch (RuntimeException | LinkageError e) {
-            return null;
-        }
-    }
-
-    @TargetApi(34)
-    private static void desliga(HttpEngine motor) {
-        try {
-            motor.shutdown();
-        } catch (IllegalStateException e) {
-            // ainda há um pedido terminando; o sistema encerra depois
-        }
-    }
-
-    @TargetApi(34)
-    private static HttpURLConnection liga(HttpEngine motor, URL u) throws IOException {
-        return (HttpURLConnection) motor.openConnection(u);
-    }
-
-    private static Resposta segue(String endereco, File destino, long limite, String agente, String cookies, String origem, HttpEngine motor, int espera) throws IOException {
+    private static Resposta segue(String endereco, File destino, long limite, String agente, String cookies, String origem, int espera) throws IOException {
         URL u = new URL(endereco);
         String casa = u.getHost();
         for (int salto = 0; salto < 8; salto++) {
             String p = u.getProtocol();
             if (!"http".equals(p) && !"https".equals(p)) throw new IOException("endereço não aceito");
-            HttpURLConnection c = motor != null ? liga(motor, u) : (HttpURLConnection) u.openConnection();
+            HttpURLConnection c = (HttpURLConnection) u.openConnection();
             try {
                 c.setInstanceFollowRedirects(false);
                 c.setConnectTimeout(12000);
@@ -134,7 +106,7 @@ final class Rede {
         throw new IOException("redirecionamentos demais");
     }
 
-    private static String nome(String disposicao, URL u) {
+    static String nome(String disposicao, URL u) {
         if (disposicao != null) {
             int i = disposicao.toLowerCase(Locale.ROOT).indexOf("filename=");
             if (i >= 0) return disposicao.substring(i + 9).split(";")[0].replace("\"", "").trim();
