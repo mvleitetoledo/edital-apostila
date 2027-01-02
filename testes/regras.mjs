@@ -39,3 +39,9 @@ for (const [nome, ts] of JSON.parse(le(new URL('psicologia.json', import.meta.ur
 }
 assert.equal(topicos, 133); assert.ok(Redacao.capitulo('').length > 3);
 console.log('Aulas de Psicologia: ok');
+// Cebraspe: "EDITAL Nº 1 – DPU, DE 30 DE DEZEMBRO DE 2026", e não a resolução citada logo depois
+assert.equal(Regras.lerEdital('DEFENSORIA PÚBLICA DA UNIÃO\nEDITAL Nº 1 – DPU, DE 30 DE DEZEMBRO DE 2026\nA Defensora, tendo em vista a Resolução CSDPU nº 255/2026, torna pública a realização de concurso.\n' + t).edital, '1/2026');
+// o empacotador do Android tira o ".gz" do nome dos arquivos, e o app deixa de achar
+import { readdirSync } from 'node:fs';
+assert.deepEqual(readdirSync(new URL('../app-web', import.meta.url), { recursive: true }).filter(f => /\.gz$/.test(f)), []);
+console.log('Cebraspe e arquivos do aplicativo: ok');

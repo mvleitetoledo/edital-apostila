@@ -13,7 +13,7 @@
 
   // ---------- log ----------
   // Registra etapas, tempos, tamanhos e códigos de erro. Nunca guarda o texto do edital, das provas ou das respostas.
-  const VERSAO = '1.4 (29/12/2026)', LOG = []; let logAntes = [], tLog, logPronto = false;
+  const VERSAO = '1.5 (31/12/2026)', LOG = []; let logAntes = [], tLog, logPronto = false;
   const corta = (x, n = 300) => String(x ?? '').replace(/\s+/g, ' ').slice(0, n);
   function log(tipo, txt, d = {}) {
     const l = { em: Date.now(), tipo, txt: corta(txt) }; for (const k in d) if (d[k] != null && d[k] !== '') l[k] = typeof d[k] === 'number' ? d[k] : corta(d[k], 400);
@@ -110,7 +110,7 @@
   async function abreDoc(url, eu, nivel = 0) {
     const g = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/); if (g) url = `https://drive.google.com/uc?export=download&id=${g[1]}`;
     ondeAbrir = url; const t0 = Date.now(); let r; try { r = await Rede.pega(url, eu.ctl.signal); } catch (e) { log('erro', 'Link não abriu', { site: hostDe(url), motivo: e?.rede || e?.code, detalhe: e?.detalhe }); throw e; }
-    log('link', 'Link aberto', { site: hostDe(r.url), forma: r.forma, bytes: r.bytes.length, segundos: +((Date.now() - t0) / 1000).toFixed(1) }); vivo(eu);
+    log('link', 'Link aberto', { site: hostDe(r.url), forma: r.forma, bytes: r.bytes.length, segundos: +((Date.now() - t0) / 1000).toFixed(1), ...(r.tentativa > 1 ? { tentativa: r.tentativa } : {}) }); vivo(eu);
     const arq = (b, n, tipo) => textoDoArquivo(new File([b], n, { type: tipo || '' }), eu);
     if (r.forma === 'pdf') return arq(r.bytes, 'edital.pdf', 'application/pdf');
     if (r.forma === 'doc') throw falha('Esse link leva a um arquivo .doc antigo, que não abre aqui. Salve como PDF ou .docx e envie.');

@@ -8,8 +8,8 @@ android {
         minSdk 26
         targetSdk 36
         // A cada atualização, aumente os dois números
-        versionCode 5
-        versionName '1.4'
+        versionCode 6
+        versionName '1.5'
     }
     signingConfigs {
         assinatura {
