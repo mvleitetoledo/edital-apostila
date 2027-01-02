@@ -5,8 +5,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import android.content.Context;
-import android.os.Build;
+import android.util.Log;
 
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -40,22 +39,18 @@ final class Rede {
         Grande() { super("grande"); }
     }
 
-    /**
-     * Alguns sites aceitam a ligação e não respondem. Em vez de esperar 45 segundos e desistir, tenta de novo com uma
-     * ligação nova; no Android 14 ou mais novo, a segunda tentativa usa o mesmo motor de rede do Chrome.
-     */
-    static Resposta insiste(Context tela, String endereco, File destino, long limite, String agente, String cookies, String origem) throws IOException {
+    /** Alguns sites aceitam a ligação e não respondem. Em vez de esperar 45 segundos e desistir, tenta até três vezes, sempre com uma ligação nova. */
+    static Resposta insiste(String endereco, File destino, long limite, String agente, String cookies, String origem) throws IOException {
         IOException primeira = null;
         for (int n = 1; n <= 3; n++) {
             try {
-                Resposta r = n == 2 && Build.VERSION.SDK_INT >= 34
-                    ? Chrome.baixa(tela, endereco, destino, limite, agente, cookies, origem)
-                    : baixa(endereco, destino, limite, agente, cookies, origem, n == 1 ? 12000 : 25000);
+                Resposta r = baixa(endereco, destino, limite, agente, cookies, origem, n == 1 ? 12000 : 25000);
                 r.tentativa = n;
                 return r;
             } catch (Grande | UnknownHostException e) {
                 throw e;
             } catch (IOException e) {
+                Log.i("Rede", "tentativa " + n + ": " + e);
                 if (primeira == null) primeira = e;
             }
         }
@@ -76,6 +71,7 @@ final class Rede {
                 c.setRequestProperty("User-Agent", agente);
                 c.setRequestProperty("Accept-Language", "pt-BR,pt;q=0.9");
                 c.setRequestProperty("Accept", "*/*");
+                c.setRequestProperty("Connection", "close");
                 if (origem != null) c.setRequestProperty("Referer", origem);
                 if (cookies != null && casa.equals(u.getHost())) c.setRequestProperty("Cookie", cookies);
                 int s = c.getResponseCode();

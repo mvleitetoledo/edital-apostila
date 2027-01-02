@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 const alvo = (await (await fetch('http://127.0.0.1:9333/json')).json()).find(x => x.type === 'page'), ws = new WebSocket(alvo.webSocketDebuggerUrl);
 await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no; });
-setTimeout(() => { console.log('o passo passou de 10 minutos'); process.exit(1); }, 6e5).unref();
+setTimeout(() => { console.log('o passo passou de 7 minutos'); process.exit(1); }, 42e4).unref();
 let id = 0; const esp = {}; ws.onmessage = m => { const d = JSON.parse(m.data); esp[d.id]?.(d); };
 const roda = async x => { const r = await new Promise(ok => { esp[++id] = ok; ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: x, awaitPromise: true, returnByValue: true, userGesture: true } })); }); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || 'erro na página'); return r.result?.result?.value; };
 const ate = async (x, n = 60) => { for (let i = 0; i < n; i++) { if (await roda(x)) return; await new Promise(r => setTimeout(r, 1000)); } console.log(await roda('document.body.innerText')); throw new Error('não aconteceu: ' + x); };

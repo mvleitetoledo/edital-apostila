@@ -114,7 +114,7 @@ public class Navegador extends Activity {
         new Thread(() -> {
             JSONObject o = null;
             try {
-                Rede.Resposta r = Rede.insiste(this, u, f, Tela.LIMITE, agente, cookies, origem);
+                Rede.Resposta r = Rede.insiste(u, f, Tela.LIMITE, agente, cookies, origem);
                 if (r.codigo < 400 && f.length() > 500 && !r.tipo.contains("html")) o = new JSONObject().put("id", id).put("pedido", u).put("url", r.url).put("nome", r.nome);
             } catch (IOException | JSONException e) {
                 o = null;

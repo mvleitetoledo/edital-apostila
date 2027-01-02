@@ -196,7 +196,7 @@ public class Tela extends Activity {
                 JSONObject o = new JSONObject();
                 try {
                     try {
-                        Rede.Resposta r = Rede.insiste(Tela.this, endereco, daRede(Tela.this, id), LIMITE, agente, null, null);
+                        Rede.Resposta r = Rede.insiste(endereco, daRede(Tela.this, id), LIMITE, agente, null, null);
                         o.put("codigo", r.codigo).put("url", r.url).put("tipo", r.tipo).put("nome", r.nome).put("tentativa", r.tentativa);
                     } catch (IOException | RuntimeException e) {
                         o.put("erro", e instanceof Rede.Grande ? "grande" : e instanceof SSLException ? "certificado" : e instanceof SocketTimeoutException ? "demora" : "rede").put("detalhe", String.valueOf(e.getMessage()));
